@@ -1,0 +1,24 @@
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'content-type',
+        },
+      })
+    }
+    if (request.method === 'POST' && url.pathname === '/v1/sync') {
+      const body = await request.json()
+      await env.DB.prepare('INSERT INTO sync (d, t, v) VALUES (?, ?, ?)').bind(body.d, body.t, body.v).run()
+      return new Response(null, {
+        status: 204,
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      })
+    }
+    return new Response(null, { status: 404 })
+  },
+}
