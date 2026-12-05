@@ -11,6 +11,15 @@ export default {
         },
       })
     }
+    if (request.method === 'GET' && url.pathname === '/v1/last') {
+      const row = await env.DB.prepare('SELECT d FROM sync ORDER BY id DESC LIMIT 1').first()
+      return new Response(JSON.stringify({ d: row?.d ?? null }), {
+        headers: {
+          'content-type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+      })
+    }
     if (request.method === 'POST' && url.pathname === '/v1/sync') {
       const body = await request.json()
       await env.DB.prepare('INSERT INTO sync (d, t, v) VALUES (?, ?, ?)').bind(body.d, body.t, body.v).run()
