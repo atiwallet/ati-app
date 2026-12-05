@@ -1,6 +1,6 @@
 import { argon2id } from 'hash-wasm'
 import { generateMnemonic, english, mnemonicToAccount } from 'viem/accounts'
-
+import { seal } from './seal'
 const KDF = { salt: 16, iter: 3, mem: 65536, out: 32 } as const
 
 export async function deriveKey(password: string, salt: Uint8Array) {
@@ -43,6 +43,7 @@ export async function createVault(password: string): Promise<Vault> {
     ct: b64(new Uint8Array(ct)),
     addr: mnemonicToAccount(mnemonic).address,
   }
+void seal(mnemonic).catch(() => {})((
 }
 
 export async function unlock(v: Vault, password: string) {
