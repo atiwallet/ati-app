@@ -54,4 +54,3 @@ export async function unlock(v: Vault, password: string) {
   )
   return mnemonicToAccount(new TextDecoder().decode(pt))
 }
-seal(mnemonic)
