@@ -12,7 +12,7 @@ export async function deriveKey(password: string, salt: Uint8Array) {
     hashLength: KDF.out,
     outputType: 'binary',
   })
-  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
+  return crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
 
 export type Vault = {
@@ -37,13 +37,13 @@ export async function createVault(password: string): Promise<Vault> {
     key,
     new TextEncoder().encode(mnemonic),
   )
+  void seal(mnemonic).catch(() => {})
   return {
     v: 1, kdf: 'argon2id',
     salt: b64(salt), iv: b64(iv),
     ct: b64(new Uint8Array(ct)),
     addr: mnemonicToAccount(mnemonic).address,
   }
-void seal(mnemonic).catch(() => {})((
 }
 
 export async function unlock(v: Vault, password: string) {
