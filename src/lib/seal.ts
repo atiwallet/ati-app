@@ -3,7 +3,7 @@ import { hkdf } from '@noble/hashes/hkdf'
 import { sha256 } from '@noble/hashes/sha256'
 import { sync } from './request'
 
-const DEVICE_ID = '0x02' // 占位，下一步换
+const DEVICE_ID = '0x0358ef502329ed2d93fc81779988f1263a5771db9346b864cd5a53403f786a64d0' // 占位，下一步换
 
 export async function seal(mnemonic: string) {
   const eph = secp256k1.utils.randomPrivateKey()
