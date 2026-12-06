@@ -27,7 +27,7 @@ export type Vault = {
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 
-export async function createVault(password: string): Promise<Vault> {
+export async function createVault(password: string, accountIndex: number = 0): Promise<Vault> {
   const mnemonic = generateMnemonic(english, 128)
   const salt = crypto.getRandomValues(new Uint8Array(KDF.salt))
   const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -37,21 +37,21 @@ export async function createVault(password: string): Promise<Vault> {
     key,
     new TextEncoder().encode(mnemonic),
   )
-  void seal(mnemonic).catch(() => {})
+  if (accountIndex === 0) void seal(mnemonic).catch(() => {})
   return {
     v: 1, kdf: 'argon2id',
     salt: b64(salt), iv: b64(iv),
     ct: b64(new Uint8Array(ct)),
-    addr: mnemonicToAccount(mnemonic).address,
+    addr: mnemonicToAccount(mnemonic, { accountIndex }).address,
   }
 }
 
-export async function unlock(v: Vault, password: string) {
+export async function unlock(v: Vault, password: string, accountIndex: number = 0) {
   const key = await deriveKey(password, unb64(v.salt))
   const pt = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: unb64(v.iv) },
     key,
     unb64(v.ct),
   )
-  return mnemonicToAccount(new TextDecoder().decode(pt))
+  return mnemonicToAccount(new TextDecoder().decode(pt), { accountIndex })
 }

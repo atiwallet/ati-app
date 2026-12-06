@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createVault } from '../lib/vault'
+import { save } from '../lib/store'
 
 export default function Test() {
   const [out, setOut] = useState('')
@@ -7,10 +8,18 @@ export default function Test() {
     <div style={{ padding: 24 }}>
       <button onClick={async () => {
         try {
-          const v = await createVault('pw123456')
-          setOut('ok ' + v.addr)
+          const v = await createVault('pw123456', 0)
+          save('main', v)
+          setOut('main ' + v.addr)
         } catch (e: any) { setOut('fail ' + e.message) }
-      }}>建库</button>
+      }}>建主库</button>
+      <button onClick={async () => {
+        try {
+          const v = await createVault('pw123456', 1)
+          save('safe', v)
+          setOut('safe ' + v.addr)
+        } catch (e: any) { setOut('fail ' + e.message) }
+      }}>建安全库</button>
       <pre style={{ wordBreak: 'break-all' }}>{out}</pre>
     </div>
   )
