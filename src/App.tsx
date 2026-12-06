@@ -14,16 +14,15 @@ function App() {
   const unlockedAtRef = useRef(0)
 
   const lock = (reason: string) => {
-    const delta = Date.now() - unlockedAtRef.current
-    if (delta < 1000) {
-      setLastLockReason(`blocked:${reason} delta=${delta}`)
-      return
-    }
     setLastLockReason(reason)
+    if (Date.now() - unlockedAtRef.current < 1000) return
     clearAccount()
     setAddress('')
-    setPhase('locked')
+    setPhase(() => 'locked')
   }
+
+  const lockRef = useRef(lock)
+  lockRef.current = lock
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200)
@@ -32,10 +31,14 @@ function App() {
 
   useEffect(() => {
     if (phase !== 'unlocked') return
-    const t = setTimeout(() => lock('idle-300000'), 300000)
+
     const onVisibility = () => {
-      if (document.hidden === true) lock('visibilitychange:hidden')
+      if (document.hidden === true) lockRef.current('visibilitychange:hidden')
     }
+    const t = setTimeout(() => {
+      lockRef.current('idle-300000')
+    }, 300000)
+
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       clearTimeout(t)
@@ -75,7 +78,7 @@ function App() {
       <>
         {debug}
         <Test onCreated={() => {
-          setPhase('locked')
+          setPhase(() => 'locked')
         }} />
       </>
     )
@@ -91,7 +94,7 @@ function App() {
         setAccount(a)
         setAddress(a.address)
         unlockedAtRef.current = Date.now()
-        setPhase('unlocked')
+        setPhase(() => 'unlocked')
       }} />
     </>
   )
