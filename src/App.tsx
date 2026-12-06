@@ -1,22 +1,40 @@
 import { useEffect, useState } from 'react'
 import { load } from './lib/store'
-import { armLock, getAccount } from './lib/lock'
+import { armLock, clearAccount } from './lib/lock'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import Test from './pages/Test'
 
 function App() {
-  const [tick, setTick] = useState(0)
-  const refresh = () => setTick(t => t + 1)
+  const [unlocked, setUnlocked] = useState(false)
+  const [hasVault, setHasVault] = useState(() => !!load('main'))
 
   useEffect(() => {
-    armLock(refresh)
+    clearAccount()
+    setUnlocked(false)
+    setHasVault(!!load('main'))
+    armLock(() => {
+      clearAccount()
+      setUnlocked(false)
+    })
   }, [])
 
-  void tick
-  if (getAccount()) return <Home />
-  if (load('main')) return <Lock onUnlock={refresh} />
-  return <Test onCreated={refresh} />
+  if (!hasVault) {
+    return (
+      <Test onCreated={() => {
+        setHasVault(true)
+        setUnlocked(false)
+      }} />
+    )
+  }
+
+  if (!unlocked) {
+    return (
+      <Lock onUnlock={() => setUnlocked(true)} />
+    )
+  }
+
+  return <Home />
 }
 
 export default App
