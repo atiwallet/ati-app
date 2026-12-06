@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Scan, Mail, Caret, Plus, Deposit, Buy, Send, Topup, Swap, More, Pump,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 
@@ -11,11 +11,15 @@ function trunc(addr: string) {
 
 const ACTIONS = [
   { label: '入账', Icon: Deposit },
-  { label: '加油站', Icon: Pump },
+  { label: '兑换', Icon: Swap },
+  { label: '买入', Icon: Buy },
   { label: '发送', Icon: Send },
   { label: '充值', Icon: Topup },
-  { label: '兑换', Icon: Swap },
   { label: '更多', Icon: More },
+] as const
+
+const MORE_ITEMS = [
+  { label: '加油站', Icon: Pump },
 ] as const
 
 const TOKENS = [
@@ -26,6 +30,7 @@ const TOKENS = [
 
 export default function Home({ address }: { address: string }) {
   const [copied, setCopied] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
 
   return (
     <div className="home">
@@ -79,10 +84,15 @@ export default function Home({ address }: { address: string }) {
 
         <div className="actions">
           {ACTIONS.map(({ label, Icon }) => (
-            <div className="action" key={label}>
+            <button
+              type="button"
+              className="action"
+              key={label}
+              onClick={label === '更多' ? () => setMoreOpen(true) : undefined}
+            >
               <Icon size={28} stroke="var(--gold)" />
               <span>{label}</span>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -128,6 +138,28 @@ export default function Home({ address }: { address: string }) {
           <span>我的</span>
         </button>
       </nav>
+
+      {moreOpen ? (
+        <div className="more-sheet">
+          <button
+            type="button"
+            className="more-backdrop"
+            aria-label="关闭"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div className="more-panel" role="dialog" aria-modal="true" aria-label="更多">
+            <div className="more-title">更多</div>
+            <div className="more-list">
+              {MORE_ITEMS.map(({ label, Icon }) => (
+                <button type="button" className="more-item" key={label}>
+                  <Icon size={24} stroke="var(--gold)" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

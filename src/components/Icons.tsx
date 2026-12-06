@@ -71,8 +71,21 @@ export function Pump(props: IconProps) {
   const { size, stroke, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M5 17l4.5-6 3.5 3.5L19 7" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M14 7h5v5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="4" y="3.5" width="10" height="17" stroke={stroke} strokeWidth="1.6" />
+      <rect x="6.5" y="6" width="5" height="3.5" stroke={stroke} strokeWidth="1.4" />
+      <path d="M14 8h2.5a2.5 2.5 0 0 1 2.5 2.5V16a2 2 0 0 0 2 2" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 20.5h10" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function Buy(props: IconProps) {
+  const { size, stroke, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M3.5 5.5h2l1.2 1.8 1.8 9.2h9.5l2-7.5H8" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="10.5" cy="19" r="1.35" fill={stroke} />
+      <circle cx="16.5" cy="19" r="1.35" fill={stroke} />
     </svg>
   )
 }
