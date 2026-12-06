@@ -4,7 +4,6 @@ import { clearAccount, setAccount } from './lib/lock'
 import { unlock as unlockVault } from './lib/vault'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
-import Test from './pages/Test'
 
 function App() {
   const [phase, setPhase] = useState<'locked' | 'unlocked'>('locked')
@@ -69,17 +68,6 @@ function App() {
       <>
         {debug}
         <Home address={address} />
-      </>
-    )
-  }
-
-  if (!load('main')) {
-    return (
-      <>
-        {debug}
-        <Test onCreated={() => {
-          setPhase(() => 'locked')
-        }} />
       </>
     )
   }
