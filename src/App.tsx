@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { load } from './lib/store'
+import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
-import { unlock as unlockVault } from './lib/vault'
+import { createVault, unlock as unlockVault } from './lib/vault'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 
@@ -76,8 +76,11 @@ function App() {
     <>
       {debug}
       <Lock onUnlock={async (pw) => {
-        const vault = load('main')
-        if (!vault) throw new Error('密码错误')
+        let vault = load('main')
+        if (!vault) {
+          vault = await createVault(pw, 0)
+          save('main', vault)
+        }
         const a = await unlockVault(vault, pw)
         setAccount(a)
         setAddress(a.address)

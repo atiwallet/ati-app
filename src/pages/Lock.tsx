@@ -36,6 +36,16 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
         <button className="lock-btn" type="button" disabled={busy} onClick={() => void submit()}>
           解锁
         </button>
+        <button
+          className="lock-reset"
+          type="button"
+          onClick={() => {
+            localStorage.clear()
+            location.reload()
+          }}
+        >
+          清空重建
+        </button>
       </div>
     </div>
   )
