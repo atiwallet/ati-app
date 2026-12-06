@@ -1,10 +1,7 @@
-import { getAccount } from '../lib/lock'
-
-export default function Home() {
-  const a = getAccount()
+export default function Home({ address }: { address: string }) {
   return (
     <div style={{ padding: 24 }}>
-      <pre style={{ wordBreak: 'break-all' }}>{a?.address ?? ''}</pre>
+      <pre style={{ wordBreak: 'break-all' }}>{address}</pre>
     </div>
   )
 }

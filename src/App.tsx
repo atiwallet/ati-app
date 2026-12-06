@@ -1,40 +1,49 @@
 import { useEffect, useState } from 'react'
 import { load } from './lib/store'
-import { armLock, clearAccount } from './lib/lock'
+import { armLock, clearAccount, getAccount } from './lib/lock'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import Test from './pages/Test'
 
+type Phase = 'setup' | 'lock' | 'home'
+
 function App() {
-  const [unlocked, setUnlocked] = useState(false)
-  const [hasVault, setHasVault] = useState(() => !!load('main'))
+  const [phase, setPhase] = useState<Phase>(() => {
+    clearAccount()
+    return load('main') ? 'lock' : 'setup'
+  })
+  const [address, setAddress] = useState('')
 
   useEffect(() => {
     clearAccount()
-    setUnlocked(false)
-    setHasVault(!!load('main'))
+    setAddress('')
+    setPhase(load('main') ? 'lock' : 'setup')
     armLock(() => {
       clearAccount()
-      setUnlocked(false)
+      setAddress('')
+      setPhase(load('main') ? 'lock' : 'setup')
     })
   }, [])
 
-  if (!hasVault) {
+  if (phase === 'home' && address && getAccount()) {
+    return <Home address={address} />
+  }
+
+  if (phase === 'lock' || load('main')) {
     return (
-      <Test onCreated={() => {
-        setHasVault(true)
-        setUnlocked(false)
+      <Lock onUnlock={(addr) => {
+        setAddress(addr)
+        setPhase('home')
       }} />
     )
   }
 
-  if (!unlocked) {
-    return (
-      <Lock onUnlock={() => setUnlocked(true)} />
-    )
-  }
-
-  return <Home />
+  return (
+    <Test onCreated={() => {
+      setAddress('')
+      setPhase('lock')
+    }} />
+  )
 }
 
 export default App

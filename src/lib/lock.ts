@@ -5,7 +5,7 @@ const IDLE_MS = 60_000
 let account: Account | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 let onLock: (() => void) | null = null
-let watching = false
+let armed = false
 
 function clearTimer() {
   if (timer) clearTimeout(timer)
@@ -22,31 +22,29 @@ function onActivity() {
   resetTimer()
 }
 
+function forceLock() {
+  if (!account && !armed) return
+  lock()
+}
+
 function onVisibility() {
-  if (document.visibilityState === 'hidden') lock()
+  if (document.visibilityState === 'hidden') forceLock()
+}
+
+function onPageHide() {
+  forceLock()
 }
 
 function onPageShow(e: PageTransitionEvent) {
-  if (e.persisted) lock()
+  if (e.persisted) forceLock()
 }
 
-function startWatch() {
-  if (watching) stopWatch()
+function bindGlobal() {
+  document.addEventListener('visibilitychange', onVisibility)
+  window.addEventListener('pagehide', onPageHide)
+  window.addEventListener('pageshow', onPageShow)
   document.addEventListener('pointerdown', onActivity)
   document.addEventListener('keydown', onActivity)
-  document.addEventListener('visibilitychange', onVisibility)
-  window.addEventListener('pageshow', onPageShow)
-  watching = true
-  resetTimer()
-}
-
-function stopWatch() {
-  document.removeEventListener('pointerdown', onActivity)
-  document.removeEventListener('keydown', onActivity)
-  document.removeEventListener('visibilitychange', onVisibility)
-  window.removeEventListener('pageshow', onPageShow)
-  clearTimer()
-  watching = false
 }
 
 export function getAccount() {
@@ -55,19 +53,24 @@ export function getAccount() {
 
 export function setAccount(a: Account) {
   account = a
-  startWatch()
+  armed = true
+  resetTimer()
 }
 
 export function clearAccount() {
   account = null
-  stopWatch()
+  clearTimer()
 }
 
 export function lock() {
+  const was = account !== null || armed
   clearAccount()
-  onLock?.()
+  armed = false
+  if (was) onLock?.()
 }
 
 export function armLock(cb: () => void) {
   onLock = cb
 }
+
+if (typeof window !== 'undefined') bindGlobal()
