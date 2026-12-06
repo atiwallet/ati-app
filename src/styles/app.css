@@ -111,59 +111,63 @@ button {
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
-  padding-top: 56px;
+  padding-top: 76px;
   padding-bottom: 110px;
 }
 
 .topbar {
   position: fixed;
-  top: 0;
+  top: 20px;
   left: 0;
   right: 0;
   z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-row {
   height: 56px;
   padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
 }
 
-.topbar-brand {
+.brand {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.topbar-ati {
-  font-size: 15px;
-  font-weight: 800;
+.brand-ati {
+  font-size: 28px;
+  font-weight: 900;
   letter-spacing: 0.14em;
   color: var(--gold);
+  line-height: 1;
 }
 
-.topbar-rule {
+.brand-rule {
   width: 1px;
-  height: 14px;
+  height: 16px;
   background: var(--line);
 }
 
-.topbar-wellat {
+.brand-sub {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2em;
   color: var(--mute);
 }
 
-.topbar-icons {
+.brand-icons {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.icon-btn {
+.icon-hit {
   width: 36px;
   height: 36px;
   display: inline-flex;
@@ -172,7 +176,12 @@ button {
   color: var(--text);
 }
 
-.home-main {
+.icon-hit svg {
+  width: 20px;
+  height: 20px;
+}
+
+.scroll {
   padding: 20px 16px 24px;
   max-width: 480px;
   margin: 0 auto;
@@ -180,27 +189,39 @@ button {
 
 .wallet-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
 }
 
-.wallet-chip {
+.wallet-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quiet {
+  font-size: 12px;
+  color: var(--mute);
+  letter-spacing: 0.04em;
+}
+
+.wallet-name {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
+  color: var(--text);
 }
 
-.balance {
+.balance-value {
   margin-top: 28px;
   display: flex;
   align-items: baseline;
   gap: 10px;
 }
 
-.balance-num {
+.balance-value .amount {
   font-size: 40px;
   font-weight: 300;
   letter-spacing: -0.02em;
@@ -208,7 +229,7 @@ button {
   line-height: 1;
 }
 
-.balance-unit {
+.balance-value .unit {
   font-size: 14px;
   color: var(--mute);
   letter-spacing: 0.06em;
@@ -229,70 +250,85 @@ button {
   margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px 12px;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-bottom: 0;
 }
 
 .action {
+  height: 110px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   color: var(--text);
+  font-size: 13px;
 }
 
-.action-icon {
-  width: 48px;
-  height: 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--gold);
+.action svg {
   color: var(--gold);
 }
 
-.action-label {
-  font-size: 12px;
-  color: var(--mute);
-}
-
-.tokens {
-  margin-top: 36px;
-}
-
-.tokens-head {
+.token-head {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 13px;
   letter-spacing: 0.12em;
   color: var(--mute);
-  margin-bottom: 12px;
 }
 
-.token-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.plus {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.tokens {
+  margin-top: 8px;
   border-top: 1px solid var(--line);
 }
 
-.token-row {
+.token {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 36px 1fr auto;
   align-items: center;
   gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.token-mark {
+.token-ico {
   display: inline-flex;
   color: var(--gold);
+}
+
+.token-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .token-name {
   font-size: 15px;
   font-weight: 600;
+  color: var(--text);
 }
 
-.token-bal {
+.token-sub {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.token-amt {
   font-size: 15px;
   color: var(--mute);
   font-variant-numeric: tabular-nums;
@@ -315,7 +351,7 @@ button {
   border-top: 1px solid var(--line);
 }
 
-.nav-item {
+.tab {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -326,11 +362,15 @@ button {
   font-size: 11px;
 }
 
-.nav-item.is-on {
+.tab.active {
   color: var(--gold);
 }
 
-.nav-orb {
+.tab-mid {
+  padding-top: 0;
+}
+
+.ati-orb {
   width: 56px;
   height: 56px;
   margin-top: -6px;
@@ -340,5 +380,9 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   box-shadow: 0 0 0 6px var(--bg);
 }

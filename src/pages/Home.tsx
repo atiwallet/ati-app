@@ -5,114 +5,125 @@ import {
 } from '../components/Icons'
 
 function trunc(addr: string) {
-  if (!addr || addr.length < 12) return addr || '—'
-  return `${addr.slice(0, 6)}…${addr.slice(-4)}`
+  if (!addr || addr.length < 11) return addr || '—'
+  return `${addr.slice(0, 6)}…${addr.slice(-5)}`
 }
 
 const ACTIONS = [
-  { label: '充值', Icon: Deposit },
-  { label: 'Pump', Icon: Pump },
+  { label: '入账', Icon: Deposit },
+  { label: '加油站', Icon: Pump },
   { label: '发送', Icon: Send },
-  { label: '加油', Icon: Topup },
+  { label: '充值', Icon: Topup },
   { label: '兑换', Icon: Swap },
   { label: '更多', Icon: More },
 ] as const
 
 const TOKENS = [
-  { name: 'USDT', bal: '0.00', Icon: TokenCircle },
-  { name: 'ATI', bal: '0.00', Icon: TokenDiamond },
-  { name: 'ETH', bal: '0.00', Icon: TokenTriangle },
+  { name: 'USDT', sub: '泰达币', bal: '0.00', Icon: TokenCircle },
+  { name: 'BTC', sub: '比特币', bal: '0.00', Icon: TokenDiamond },
+  { name: 'ETH', sub: '以太坊', bal: '0.00', Icon: TokenTriangle },
 ] as const
 
 export default function Home({ address }: { address: string }) {
   const [copied, setCopied] = useState(false)
-  const [tab, setTab] = useState<'home' | 'explore' | 'card' | 'user'>('home')
-
-  const copy = async () => {
-    if (!address) return
-    try {
-      await navigator.clipboard.writeText(address)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1200)
-    } catch {
-      /* ignore */
-    }
-  }
 
   return (
     <div className="home">
       <header className="topbar">
-        <div className="topbar-brand">
-          <img src="/icon-a.svg" alt="" width={24} height={24} />
-          <span className="topbar-ati">ATI</span>
-          <span className="topbar-rule" aria-hidden />
-          <span className="topbar-wellat">WELLAT</span>
-        </div>
-        <div className="topbar-icons">
-          <button type="button" className="icon-btn" aria-label="搜索"><Search size={20} /></button>
-          <button type="button" className="icon-btn" aria-label="扫码"><Scan size={20} /></button>
-          <button type="button" className="icon-btn" aria-label="消息"><Mail size={20} /></button>
+        <div className="brand-row">
+          <div className="brand">
+            <img src="/icon-a.svg" alt="" width={24} height={24} />
+            <span className="brand-ati">ATI</span>
+            <span className="brand-rule" aria-hidden />
+            <span className="brand-sub">WELLAT</span>
+          </div>
+          <div className="brand-icons">
+            <span className="icon-hit" aria-hidden><Search size={20} /></span>
+            <span className="icon-hit" aria-hidden><Scan size={20} /></span>
+            <span className="icon-hit" aria-hidden><Mail size={20} /></span>
+          </div>
         </div>
       </header>
 
-      <main className="home-main">
+      <main className="scroll">
         <div className="wallet-row">
-          <button type="button" className="wallet-chip">
-            <span>主钱包</span>
-            <Caret size={16} />
-          </button>
-          <button type="button" className="icon-btn" aria-label="添加"><Plus size={18} /></button>
+          <div className="wallet-left">
+            <span className="quiet">钱包</span>
+            <span className="wallet-name">
+              Ati 1
+              <Caret size={12} />
+            </span>
+          </div>
+          <span className="quiet">未连接</span>
         </div>
 
-        <div className="balance">
-          <div className="balance-num">0.00</div>
-          <div className="balance-unit">USDT</div>
+        <div className="balance-value">
+          <span className="amount">0.00</span>
+          <span className="unit">USDT</span>
         </div>
 
-        <button type="button" className="addr-chip" onClick={() => void copy()}>
+        <button
+          type="button"
+          className="addr-chip"
+          onClick={async () => {
+            if (!address) return
+            try {
+              await navigator.clipboard.writeText(address)
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1200)
+            } catch { /* ignore */ }
+          }}
+        >
           {copied ? '已复制' : trunc(address)}
         </button>
 
         <div className="actions">
           {ACTIONS.map(({ label, Icon }) => (
-            <button type="button" className="action" key={label}>
-              <span className="action-icon"><Icon size={22} stroke="var(--gold)" /></span>
-              <span className="action-label">{label}</span>
-            </button>
+            <div className="action" key={label}>
+              <Icon size={28} stroke="var(--gold)" />
+              <span>{label}</span>
+            </div>
           ))}
         </div>
 
-        <section className="tokens">
-          <div className="tokens-head">资产</div>
-          <ul className="token-list">
-            {TOKENS.map(({ name, bal, Icon }) => (
-              <li className="token-row" key={name}>
-                <span className="token-mark"><Icon size={28} stroke="var(--gold)" /></span>
+        <div className="token-head">
+          <span>代币</span>
+          <button type="button" className="plus" aria-label="添加">
+            <Plus size={20} />
+          </button>
+        </div>
+
+        <div className="tokens">
+          {TOKENS.map(({ name, sub, bal, Icon }) => (
+            <div className="token" key={name}>
+              <span className="token-ico"><Icon size={36} stroke="var(--gold)" /></span>
+              <span className="token-copy">
                 <span className="token-name">{name}</span>
-                <span className="token-bal">{bal}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                <span className="token-sub">{sub}</span>
+              </span>
+              <span className="token-amt">{bal}</span>
+            </div>
+          ))}
+        </div>
       </main>
 
-      <nav className="bottombar" aria-label="主导航">
-        <button type="button" className={`nav-item${tab === 'home' ? ' is-on' : ''}`} onClick={() => setTab('home')}>
+      <nav className="bottombar">
+        <button type="button" className="tab active">
           <HomeIcon size={22} />
-          <span>首页</span>
+          <span>主页</span>
         </button>
-        <button type="button" className={`nav-item${tab === 'explore' ? ' is-on' : ''}`} onClick={() => setTab('explore')}>
+        <button type="button" className="tab">
           <Explore size={22} />
-          <span>发现</span>
+          <span>探索</span>
         </button>
-        <button type="button" className="nav-orb" aria-label="ATI">
-          <img src="/icon-a.svg" alt="" width={28} height={28} />
+        <button type="button" className="tab tab-mid">
+          <span className="ati-orb">ATI</span>
         </button>
-        <button type="button" className={`nav-item${tab === 'card' ? ' is-on' : ''}`} onClick={() => setTab('card')}>
+        <button type="button" className="tab">
           <Card size={22} />
-          <span>卡片</span>
+          <span>Card</span>
         </button>
-        <button type="button" className={`nav-item${tab === 'user' ? ' is-on' : ''}`} onClick={() => setTab('user')}>
+        <button type="button" className="tab">
           <User size={22} />
           <span>我的</span>
         </button>
