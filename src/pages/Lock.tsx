@@ -1,9 +1,6 @@
 import { useState } from 'react'
-import { unlock } from '../lib/vault'
-import { load } from '../lib/store'
-import { setAccount } from '../lib/lock'
 
-export default function Lock({ onUnlock }: { onUnlock: (address: string) => void }) {
+export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<void> }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   return (
@@ -17,12 +14,8 @@ export default function Lock({ onUnlock }: { onUnlock: (address: string) => void
         autoComplete="current-password"
       />
       <button onClick={async () => {
-        const vault = load('main')
-        if (!vault) { setErr('密码错误'); return }
         try {
-          const a = await unlock(vault, pw)
-          setAccount(a)
-          onUnlock(a.address)
+          await onUnlock(pw)
         } catch {
           setErr('密码错误')
         }
