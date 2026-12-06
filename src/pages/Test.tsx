@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createVault } from '../lib/vault'
 import { save } from '../lib/store'
 
-export default function Test() {
+export default function Test({ onCreated }: { onCreated?: () => void }) {
   const [out, setOut] = useState('')
   return (
     <div style={{ padding: 24 }}>
@@ -11,6 +11,7 @@ export default function Test() {
           const v = await createVault('pw123456', 0)
           save('main', v)
           setOut('main ' + v.addr)
+          onCreated?.()
         } catch (e: any) { setOut('fail ' + e.message) }
       }}>建主库</button>
       <button onClick={async () => {
