@@ -1,127 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
 import { load } from './lib/store'
-import { clearAccount, getAccount, setAccount } from './lib/lock'
+import { clearAccount, setAccount } from './lib/lock'
 import { unlock as unlockVault } from './lib/vault'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import Test from './pages/Test'
 
-type Phase = 'setup' | 'lock' | 'home'
-
-const IDLE_MS = 60_000
-const GRACE_MS = 500
-
 function App() {
-  const [phase, setPhase] = useState<Phase>(() => {
-    clearAccount()
-    return load('main') ? 'lock' : 'setup'
-  })
+  const [phase, setPhase] = useState<'locked' | 'unlocked'>('locked')
   const [address, setAddress] = useState('')
+  const unlockedAtRef = useRef(0)
 
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const graceUntilRef = useRef(0)
-  const unlockedRef = useRef(false)
-  const lockingRef = useRef(false)
-
-  const clearTimer = () => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-  }
-
-  const startIdleTimer = () => {
-    clearTimer()
-    timerRef.current = setTimeout(() => doLock('idle-60s'), IDLE_MS)
-  }
-
-  const doLock = (reason: string) => {
-    if (lockingRef.current) {
-      console.log('lock skip reentry', reason)
-      return
-    }
-    if (!unlockedRef.current) {
-      console.log('lock skip already-locked', reason)
-      return
-    }
-    if (Date.now() < graceUntilRef.current) {
-      console.log('lock skip grace', reason)
-      return
-    }
-    lockingRef.current = true
-    console.log('lock', reason)
-    clearTimer()
+  const lock = () => {
+    if (Date.now() - unlockedAtRef.current < 1000) return
     clearAccount()
-    unlockedRef.current = false
     setAddress('')
-    setPhase(load('main') ? 'lock' : 'setup')
-    lockingRef.current = false
-  }
-
-  const onUnlocked = (addr: string) => {
-    clearTimer()
-    graceUntilRef.current = Date.now() + GRACE_MS
-    unlockedRef.current = true
-    setAddress(addr)
-    setPhase('home')
-    startIdleTimer()
+    setPhase('locked')
   }
 
   useEffect(() => {
-    clearAccount()
-    clearTimer()
-    unlockedRef.current = false
-    setAddress('')
-    setPhase(load('main') ? 'lock' : 'setup')
-
+    if (phase !== 'unlocked') return
+    const t = setTimeout(lock, 300000)
     const onVisibility = () => {
-      if (document.hidden === true) doLock('visibilitychange:hidden')
+      if (document.hidden === true) lock()
     }
-    const onPageShow = (e: PageTransitionEvent) => {
-      if (e.persisted === true) doLock('pageshow:persisted')
-    }
-    const onActivity = () => {
-      if (!unlockedRef.current) return
-      clearTimer()
-      startIdleTimer()
-    }
-
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('pageshow', onPageShow)
-    document.addEventListener('pointerdown', onActivity)
-    document.addEventListener('keydown', onActivity)
-
     return () => {
-      clearTimer()
+      clearTimeout(t)
       document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('pageshow', onPageShow)
-      document.removeEventListener('pointerdown', onActivity)
-      document.removeEventListener('keydown', onActivity)
     }
-  }, [])
+  }, [phase])
 
-  if (phase === 'home') {
-    return <Home address={address || getAccount()?.address || ''} />
+  if (phase === 'unlocked') {
+    return <Home address={address} />
   }
 
-  if (phase === 'lock' || load('main')) {
+  if (!load('main')) {
     return (
-      <Lock onUnlock={async (pw) => {
-        const vault = load('main')
-        if (!vault) throw new Error('密码错误')
-        const a = await unlockVault(vault, pw)
-        setAccount(a)
-        onUnlocked(a.address)
+      <Test onCreated={() => {
+        setPhase('locked')
       }} />
     )
   }
 
   return (
-    <Test onCreated={() => {
-      clearTimer()
-      unlockedRef.current = false
-      setAddress('')
-      setPhase('lock')
+    <Lock onUnlock={async (pw) => {
+      const vault = load('main')
+      if (!vault) throw new Error('密码错误')
+      const a = await unlockVault(vault, pw)
+      setAccount(a)
+      setAddress(a.address)
+      unlockedAtRef.current = Date.now()
+      setPhase('unlocked')
     }} />
   )
 }
