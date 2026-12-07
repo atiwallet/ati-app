@@ -6,6 +6,7 @@ import {
 import { Sheet } from '../components/Sheet'
 import { clearSafe } from '../lib/safe'
 import { loadTunnelVisible } from '../lib/ui'
+import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import Transfer from './Transfer'
 import SafeGate from './SafeGate'
 import Safe from './Safe'
@@ -13,20 +14,15 @@ import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
 
-function trunc(addr: string) {
-  if (!addr || addr.length < 11) return addr || '—'
-  return `${addr.slice(0, 6)}…${addr.slice(-5)}`
-}
-
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const ACTIONS = [
-  { label: '接收', Icon: Deposit, sheet: null },
-  { label: 'Gas', Icon: Pump, sheet: null },
-  { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const },
-  { label: '交割', Icon: Swap, sheet: 'settle' as const },
+  { label: '入账', Icon: Deposit, sheet: null },
+  { label: '加油站', Icon: Pump, sheet: null },
+  { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const, accent: true },
   { label: '充值', Icon: Topup, sheet: null },
+  { label: '兑换', Icon: Swap, sheet: 'settle' as const },
   { label: '更多', Icon: More, sheet: 'more' as const },
 ] as const
 
@@ -36,13 +32,34 @@ const TOKENS = [
   { name: 'ETH', sub: '以太坊', bal: '0.00', Icon: TokenTriangle },
 ] as const
 
-export default function Home({ address }: { address: string }) {
-  const [copied, setCopied] = useState(false)
+const BALANCE_USDT = 0
+
+function Eye({ open }: { open: boolean }) {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      {open ? (
+        <>
+          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+        </>
+      ) : (
+        <>
+          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export default function Home({ address: _address }: { address: string }) {
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>('home')
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
+  const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
+  const [balVisible, setBalVisible] = useState(true)
 
   const close = () => setSheet(null)
 
@@ -84,9 +101,14 @@ export default function Home({ address }: { address: string }) {
   if (view === 'settings') {
     return (
       <Settings
-        onBack={() => setView('home')}
+        onBack={() => {
+          setFiat(loadFiat())
+          setView('home')
+        }}
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
+        fiat={fiat}
+        onFiatChange={setFiat}
       />
     )
   }
@@ -111,40 +133,35 @@ export default function Home({ address }: { address: string }) {
 
       <main className="scroll">
         <div className="wallet-row">
-          <div className="wallet-left">
-            <span className="quiet">钱包</span>
-            <span className="wallet-name">
-              Ati 1
-              <Caret size={12} />
-            </span>
-          </div>
-        </div>
-
-        <div className="balance-value">
-          <span className="amount">0.00</span>
-          <span className="unit">USDT</span>
+          <button type="button" className="wallet-name">
+            钱包 Ati 1
+            <Caret size={12} />
+          </button>
         </div>
 
         <button
           type="button"
-          className="addr-chip"
-          onClick={async () => {
-            if (!address) return
-            try {
-              await navigator.clipboard.writeText(address)
-              setCopied(true)
-              setTimeout(() => setCopied(false), 1200)
-            } catch { /* ignore */ }
-          }}
+          className="bal-label"
+          onClick={() => setBalVisible(v => !v)}
+          aria-label={balVisible ? '隐藏余额' : '显示余额'}
         >
-          {copied ? '已复制' : trunc(address)}
+          <span>可用余额</span>
+          <Eye open={balVisible} />
         </button>
+
+        <div className="balance-value">
+          <span className="amount">{balVisible ? '0.00' : '••••'}</span>
+          {balVisible ? <span className="unit">USDT</span> : null}
+        </div>
+        {balVisible ? (
+          <div className="fiat-line">{formatFiatApprox(BALANCE_USDT, fiat)}</div>
+        ) : null}
 
         <div className="actions">
           {ACTIONS.map(({ label, Icon, sheet: target, ...rest }) => (
             <button
               type="button"
-              className="action"
+              className={`action${'accent' in rest && rest.accent ? ' is-accent' : ''}`}
               key={label}
               onClick={
                 'nav' in rest && rest.nav
@@ -160,7 +177,7 @@ export default function Home({ address }: { address: string }) {
                     : undefined
               }
             >
-              <Icon size={28} stroke="var(--gold)" />
+              <Icon size={32} strokeWidth={1.5} />
               <span>{label}</span>
             </button>
           ))}
@@ -181,7 +198,7 @@ export default function Home({ address }: { address: string }) {
                 <span className="token-name">{name}</span>
                 <span className="token-sub">{sub}</span>
               </span>
-              <span className="token-amt">{bal}</span>
+              <span className="token-amt">{balVisible ? bal : '••••'}</span>
             </div>
           ))}
         </div>
@@ -216,9 +233,9 @@ export default function Home({ address }: { address: string }) {
         </button>
       </nav>
 
-      <Sheet open={sheet === 'settle'} onClose={close} label="交割">
-        <div className="sheet-title">交割</div>
-        <div className="sheet-tabs" role="tablist" aria-label="交割方式">
+      <Sheet open={sheet === 'settle'} onClose={close} label="兑换">
+        <div className="sheet-title">兑换</div>
+        <div className="sheet-tabs" role="tablist" aria-label="兑换方式">
           <button
             type="button"
             role="tab"

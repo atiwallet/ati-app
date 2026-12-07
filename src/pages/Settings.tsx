@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Caret } from '../components/Icons'
 import {
   applyTheme,
   loadTheme,
@@ -6,11 +7,15 @@ import {
   saveTunnelVisible,
   type ThemeMode,
 } from '../lib/ui'
+import type { Fiat } from '../lib/fiat'
+import FiatSelect from './FiatSelect'
 
 type Props = {
   onBack: () => void
   tunnelVisible: boolean
   onTunnelVisible: (on: boolean) => void
+  fiat: Fiat
+  onFiatChange: (fiat: Fiat) => void
 }
 
 const THEME_OPTS: { value: ThemeMode; label: string }[] = [
@@ -19,9 +24,25 @@ const THEME_OPTS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: '跟随系统' },
 ]
 
-export default function Settings({ onBack, tunnelVisible, onTunnelVisible }: Props) {
+export default function Settings({
+  onBack,
+  tunnelVisible,
+  onTunnelVisible,
+  fiat,
+  onFiatChange,
+}: Props) {
   const [on, setOn] = useState(tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
+  const [page, setPage] = useState<'settings' | 'fiat'>('settings')
+
+  if (page === 'fiat') {
+    return (
+      <FiatSelect
+        onBack={() => setPage('settings')}
+        onSelect={onFiatChange}
+      />
+    )
+  }
 
   return (
     <div className="subpage">
@@ -34,6 +55,17 @@ export default function Settings({ onBack, tunnelVisible, onTunnelVisible }: Pro
         <h1 className="sub-title">设置</h1>
       </header>
       <main className="sub-body settings-body">
+        <div className="settings-group">
+          <div className="settings-group-title">货币</div>
+          <button type="button" className="settings-row" onClick={() => setPage('fiat')}>
+            <span className="settings-row-label">计价法币</span>
+            <span className="settings-row-value">
+              {fiat.symbol} {fiat.code}
+              <Caret size={14} />
+            </span>
+          </button>
+        </div>
+
         <div className="settings-group">
           <div className="settings-group-title">外观</div>
           <label className="settings-row">
