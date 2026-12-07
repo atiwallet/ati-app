@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Sheet, SheetOption } from '../components/Sheet'
-import { Quantum, Transfer, TokenCircle, Caret } from '../components/Icons'
+import { Quantum, Transfer } from '../components/Icons'
 
 type Props = {
   onBack: () => void
@@ -14,35 +14,71 @@ function Eye({ open }: { open: boolean }) {
     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
       {open ? (
         <>
-          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+          <path
+            d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.5" />
         </>
       ) : (
         <>
-          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </>
       )}
     </svg>
   )
 }
 
-function ReceiveIco() {
+function TokenT() {
   return (
-    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M12 4v11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M7.5 11.5 12 16l4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 20h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 9.25h8M12 9.25v6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }
 
-function SendIco() {
+function CaretDown() {
   return (
-    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M12 20V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M7.5 12.5 12 8l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 4h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M8 10l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function SwapArrows() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M7 7h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M15 4l3 3-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M17 17H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 14l-3 3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ReceiveArrow() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M7 7l10 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 17h8v-8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function SendArrow() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M7 17L17 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 7h8v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -52,64 +88,69 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
   const [sendOpen, setSendOpen] = useState(false)
 
   return (
-    <div className="safe-wallet">
-      <div className="safe-wallet-tex" aria-hidden />
-
-      <header className="safe-wallet-top">
-        <button type="button" className="safe-wallet-back" onClick={onBack} aria-label="返回">
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <div className="qw">
+      <header className="qw-top">
+        <span className="qw-top-spacer" aria-hidden />
+        <div className="qw-brand">ATI</div>
+        <button type="button" className="qw-back" onClick={onBack} aria-label="返回">
+          <svg width={26} height={26} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <div className="safe-wallet-brand">
-          <span className="safe-wallet-mark" aria-hidden>
-            <img src="/icon-a.svg" alt="" width={22} height={22} />
-            <img src="/icon-a.svg" alt="" width={22} height={22} />
-          </span>
-          <span className="safe-wallet-ati">ATI</span>
-        </div>
-        <span className="safe-wallet-back-spacer" aria-hidden />
       </header>
 
-      <main className="safe-wallet-main">
-        <div className="safe-wallet-center">
-          <button type="button" className="safe-wallet-label" onClick={() => setShowBal(v => !v)}>
-            <span>Wallet Balance</span>
+      <main className="qw-main">
+        <div className="qw-center">
+          <button type="button" className="qw-label" onClick={() => setShowBal(v => !v)}>
+            <span>Quantum Wallet</span>
             <Eye open={showBal} />
           </button>
-          <div className="safe-wallet-amount">{showBal ? '0.00' : '••••'}</div>
-          <button type="button" className="safe-wallet-pill">
-            <TokenCircle size={18} stroke="var(--gold)" />
+          <div className="qw-amount">{showBal ? '0.00' : '••••'}</div>
+          <button type="button" className="qw-pill">
+            <TokenT />
             <span>USDT</span>
-            <Caret size={12} />
+            <CaretDown />
           </button>
-          <button type="button" className="safe-wallet-tx">
-            <span className="safe-wallet-tx-ico" aria-hidden>⇄</span>
+          <button type="button" className="qw-tx">
+            <SwapArrows />
             <span>Transactions</span>
-            <span className="safe-wallet-tx-gt" aria-hidden>&gt;</span>
           </button>
         </div>
       </main>
 
-      <div className="safe-wallet-dock">
-        <div className="safe-wallet-dock-inner">
-          <button type="button" className="safe-wallet-dock-btn" onClick={onReceive}>
-            <ReceiveIco />
-            <span>Receive</span>
-          </button>
-          <span className="safe-wallet-dock-rule" aria-hidden />
-          <button type="button" className="safe-wallet-dock-btn" onClick={() => setSendOpen(true)}>
-            <SendIco />
-            <span>Send</span>
-          </button>
-        </div>
+      <div className="qw-dock">
+        <button type="button" className="qw-dock-btn" onClick={onReceive}>
+          <span>Receive</span>
+          <ReceiveArrow />
+        </button>
+        <span className="qw-dock-split" aria-hidden />
+        <button type="button" className="qw-dock-btn qw-dock-send" onClick={() => setSendOpen(true)}>
+          <span>Send</span>
+          <SendArrow />
+        </button>
       </div>
 
       <Sheet open={sendOpen} onClose={() => setSendOpen(false)} label="发送">
         <div className="sheet-title">发送</div>
         <div className="sheet-options">
-          <SheetOption icon={<Transfer size={24} stroke="var(--gold)" />} title="普通转账" desc="向链上地址发送资产" onClick={() => { setSendOpen(false); onTransfer() }} />
-          <SheetOption icon={<Quantum size={24} stroke="var(--gold)" />} title="量子支票" desc="签发加密支票完成支付" onClick={() => { setSendOpen(false); onChecks() }} />
+          <SheetOption
+            icon={<Transfer size={24} stroke="var(--gold)" />}
+            title="普通转账"
+            desc="向链上地址发送资产"
+            onClick={() => {
+              setSendOpen(false)
+              onTransfer()
+            }}
+          />
+          <SheetOption
+            icon={<Quantum size={24} stroke="var(--gold)" />}
+            title="量子支票"
+            desc="签发加密支票完成支付"
+            onClick={() => {
+              setSendOpen(false)
+              onChecks()
+            }}
+          />
         </div>
       </Sheet>
     </div>
