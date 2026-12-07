@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
-  BrandMark, Share, Dots, Close,
+  Share, Dots, Close,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -131,7 +131,7 @@ export default function Home({ address: _address }: { address: string }) {
         </div>
         <div className="brand-row">
           <div className="brand">
-            <BrandMark size={24} strokeWidth={2} gradientId="ati-brand-gold" />
+            <span className="gold-fill gold-fill--brand" aria-hidden />
             <span className="brand-ati">ATI</span>
             <span className="brand-rule" aria-hidden />
             <span className="brand-sub">WELLAT</span>
@@ -163,7 +163,18 @@ export default function Home({ address: _address }: { address: string }) {
         </button>
 
         <div className="balance-value">
-          <span className="amount">{balVisible ? '0.00' : '••••'}</span>
+          <span className="amount" lang="en">
+            {balVisible ? (
+              <>
+                <span>0</span>
+                <span>.</span>
+                <span>0</span>
+                <span>0</span>
+              </>
+            ) : (
+              '••••'
+            )}
+          </span>
           {balVisible ? <span className="unit">USDT</span> : null}
         </div>
         {balVisible ? (
@@ -191,7 +202,7 @@ export default function Home({ address: _address }: { address: string }) {
               }
             >
               {'accent' in rest && rest.accent ? (
-                <Send size={32} strokeWidth={2} gradientId="ati-send-gold" />
+                <span className="gold-fill gold-fill--send" aria-hidden />
               ) : (
                 <Icon size={32} strokeWidth={2} stroke="#EDEAE4" />
               )}

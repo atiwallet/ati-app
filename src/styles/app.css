@@ -268,16 +268,53 @@ button {
   gap: 10px;
 }
 
+.gold-fill {
+  display: inline-block;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #F0D89A, #C08A3E);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.gold-fill--brand {
+  width: 24px;
+  height: 24px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='3' y='3' width='18' height='18' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 5.5L18.5 12 12 18.5 5.5 12Z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='3' y='3' width='18' height='18' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 5.5L18.5 12 12 18.5 5.5 12Z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.gold-fill--send {
+  width: 32px;
+  height: 32px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 17L17 7' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 7h8v8' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 17L17 7' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 7h8v8' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .balance-value .amount {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  display: inline-flex;
+  gap: 0;
+  font-family: 'Courier New', Courier, monospace;
   font-size: 40px;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0;
   color: #EDEAE4;
-  line-height: 1.15;
+  line-height: 1.2;
   font-variant-ligatures: none;
-  font-feature-settings: 'liga' 0, 'clig' 0, 'calt' 0, 'kern' 0;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: normal;
+  -webkit-text-fill-color: #EDEAE4;
+}
+
+.balance-value .amount > span {
+  display: inline-block;
+  letter-spacing: 0;
+  font: inherit;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
 }
 
 .balance-value .unit {
