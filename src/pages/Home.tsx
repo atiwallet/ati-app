@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Search, Scan, Mail, Caret, Plus, Deposit, Buy, Send, Topup, Swap, More,
+  Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -22,10 +22,10 @@ type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const ACTIONS = [
-  { label: '入账', Icon: Deposit, sheet: null },
-  { label: '兑换', Icon: Swap, sheet: 'settle' as const },
-  { label: '买入', Icon: Buy, sheet: null },
+  { label: '接收', Icon: Deposit, sheet: null },
+  { label: 'Gas', Icon: Pump, sheet: null },
   { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const },
+  { label: '交割', Icon: Swap, sheet: 'settle' as const },
   { label: '充值', Icon: Topup, sheet: null },
   { label: '更多', Icon: More, sheet: 'more' as const },
 ] as const

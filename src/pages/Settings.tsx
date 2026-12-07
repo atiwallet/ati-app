@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { saveTunnelVisible } from '../lib/ui'
+import {
+  applyTheme,
+  loadTheme,
+  saveTheme,
+  saveTunnelVisible,
+  type ThemeMode,
+} from '../lib/ui'
 
 type Props = {
   onBack: () => void
@@ -7,8 +13,15 @@ type Props = {
   onTunnelVisible: (on: boolean) => void
 }
 
+const THEME_OPTS: { value: ThemeMode; label: string }[] = [
+  { value: 'dark', label: '深色' },
+  { value: 'light', label: '米白' },
+  { value: 'system', label: '跟随系统' },
+]
+
 export default function Settings({ onBack, tunnelVisible, onTunnelVisible }: Props) {
   const [on, setOn] = useState(tunnelVisible)
+  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
 
   return (
     <div className="subpage">
@@ -21,6 +34,27 @@ export default function Settings({ onBack, tunnelVisible, onTunnelVisible }: Pro
         <h1 className="sub-title">设置</h1>
       </header>
       <main className="sub-body settings-body">
+        <div className="settings-group">
+          <div className="settings-group-title">外观</div>
+          <label className="settings-row">
+            <span className="settings-row-label">主题颜色</span>
+            <select
+              className="settings-select"
+              value={theme}
+              onChange={e => {
+                const v = e.target.value as ThemeMode
+                setTheme(v)
+                saveTheme(v)
+                applyTheme(v)
+              }}
+            >
+              {THEME_OPTS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         <div className="settings-group">
           <div className="settings-group-title">安全</div>
           <label className="settings-row">

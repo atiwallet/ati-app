@@ -920,6 +920,22 @@ button {
   color: var(--text);
 }
 
+.settings-select {
+  appearance: none;
+  min-width: 120px;
+  height: 36px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background:
+    var(--bg)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none'><path d='M6 9l6 6 6-6' stroke='%239A9A9A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+    no-repeat right 10px center;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
 .settings-switch {
   appearance: none;
   width: 44px;
