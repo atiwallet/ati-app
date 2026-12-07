@@ -81,16 +81,20 @@ export default function Safe({ onBack, onChecks }: Props) {
     }
   }
 
+  const back = (
+    <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+      <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+
   if (!unlocked) {
     const exists = hasSafe()
     return (
       <div className="subpage">
         <header className="sub-top">
-          <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
-            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          {back}
           <h1 className="sub-title">Ati量子安全</h1>
         </header>
         <main className="sub-body safe-gate">
@@ -116,15 +120,16 @@ export default function Safe({ onBack, onChecks }: Props) {
   return (
     <div className="subpage">
       <header className="sub-top">
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        {back}
         <h1 className="sub-title">Ati量子安全</h1>
       </header>
       <main className="sub-body safe-body">
         <p className="safe-sub">独立金库 · 与主库隔离</p>
+
+        <div className="balance-value safe-balance">
+          <span className="amount">0.00</span>
+          <span className="unit">USDT</span>
+        </div>
 
         <div className="safe-qr-wrap">
           <span className="safe-corner safe-corner-tl" aria-hidden />
@@ -148,6 +153,15 @@ export default function Safe({ onBack, onChecks }: Props) {
         <button type="button" className="safe-link" onClick={onChecks}>
           量子支票
         </button>
+
+        <div className="safe-recent">
+          <div className="safe-recent-head">最近记录</div>
+          <div className="safe-recent-empty">
+            <div className="safe-recent-row" />
+            <div className="safe-recent-row" />
+            <div className="safe-recent-row" />
+          </div>
+        </div>
       </main>
     </div>
   )

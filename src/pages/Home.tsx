@@ -5,10 +5,12 @@ import {
   Tunnel,
 } from '../components/Icons'
 import { Sheet, SheetOption } from '../components/Sheet'
+import { loadTunnelVisible } from '../lib/ui'
 import Transfer from './Transfer'
 import TunnelPage from './Tunnel'
 import Safe from './Safe'
 import Checks from './Checks'
+import Settings from './Settings'
 
 function trunc(addr: string) {
   if (!addr || addr.length < 11) return addr || '—'
@@ -16,7 +18,7 @@ function trunc(addr: string) {
 }
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'transfer' | 'tunnel' | 'safe' | 'checks'
+type View = 'home' | 'transfer' | 'tunnel' | 'safe' | 'checks' | 'settings'
 
 const ACTIONS = [
   { label: '入账', Icon: Deposit, sheet: null },
@@ -38,6 +40,7 @@ export default function Home({ address }: { address: string }) {
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>('home')
+  const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
 
   const close = () => setSheet(null)
 
@@ -63,6 +66,15 @@ export default function Home({ address }: { address: string }) {
   }
   if (view === 'checks') {
     return <Checks onBack={() => setView('tunnel')} />
+  }
+  if (view === 'settings') {
+    return (
+      <Settings
+        onBack={() => setView('home')}
+        tunnelVisible={tunnelVisible}
+        onTunnelVisible={setTunnelVisible}
+      />
+    )
   }
 
   return (
@@ -92,13 +104,15 @@ export default function Home({ address }: { address: string }) {
               <Caret size={12} />
             </span>
           </div>
-          <button
-            type="button"
-            className="tunnel-entry"
-            onClick={() => setView('tunnel')}
-          >
-            量子隧道
-          </button>
+          {tunnelVisible ? (
+            <button
+              type="button"
+              className="tunnel-entry"
+              onClick={() => setView('tunnel')}
+            >
+              量子隧道
+            </button>
+          ) : null}
         </div>
 
         <div className="balance-value">
@@ -165,7 +179,7 @@ export default function Home({ address }: { address: string }) {
         </div>
       </main>
 
-      <nav className="bottombar">
+      <nav className={`bottombar${tunnelVisible ? '' : ' no-orb'}`}>
         <button type="button" className="tab active">
           <HomeIcon size={22} />
           <span>主页</span>
@@ -174,14 +188,21 @@ export default function Home({ address }: { address: string }) {
           <Explore size={22} />
           <span>探索</span>
         </button>
-        <button type="button" className="tab tab-mid">
-          <span className="ati-orb">ATI</span>
-        </button>
+        {tunnelVisible ? (
+          <button
+            type="button"
+            className="tab tab-mid"
+            onClick={() => setView('tunnel')}
+            aria-label="量子隧道"
+          >
+            <span className="ati-orb">ATI</span>
+          </button>
+        ) : null}
         <button type="button" className="tab">
           <Card size={22} />
           <span>Card</span>
         </button>
-        <button type="button" className="tab">
+        <button type="button" className="tab" onClick={() => setView('settings')}>
           <User size={22} />
           <span>我的</span>
         </button>
