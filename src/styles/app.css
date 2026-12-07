@@ -341,13 +341,13 @@ button {
 }
 
 .action {
-  height: 140px;
+  height: 88px;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   border: 0;
   border-right: 1px solid #2A2A2A;
   border-bottom: 1px solid #2A2A2A;
@@ -603,7 +603,19 @@ button {
 }
 
 .tab.active {
-  color: var(--gold);
+  color: #EDEAE4;
+  position: relative;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 1px;
+  background: #EDEAE4;
 }
 
 .tab-mid {
@@ -732,12 +744,11 @@ button {
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 26%,
-    var(--quantum-beam) 44%,
-    var(--quantum-beam) 56%,
-    transparent 74%
+    transparent 32%,
+    rgba(198, 200, 205, 0.44) 50%,
+    transparent 68%
   );
-  filter: blur(64px);
+  filter: blur(80px);
   opacity: 1;
 }
 
@@ -813,7 +824,7 @@ button {
 .qw-amount {
   margin-top: 18px;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 132px;
+  font-size: 88px;
   font-weight: 200;
   line-height: 0.95;
   letter-spacing: 0.01em;
