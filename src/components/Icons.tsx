@@ -1,12 +1,33 @@
-type IconProps = { size?: number; className?: string; stroke?: string; strokeWidth?: number }
+type IconProps = {
+  size?: number
+  className?: string
+  stroke?: string
+  strokeWidth?: number
+  gradientId?: string
+}
 
 const defaults = { size: 20, stroke: 'currentColor', strokeWidth: 1.6 }
+
+const GOLD_STOPS = [
+  { offset: '0%', color: '#F0D89A' },
+  { offset: '100%', color: '#C08A3E' },
+] as const
+
+function GoldGradient({ id }: { id: string }) {
+  return (
+    <linearGradient id={id} x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+      {GOLD_STOPS.map(({ offset, color }) => (
+        <stop key={offset} offset={offset} stopColor={color} />
+      ))}
+    </linearGradient>
+  )
+}
 
 function base(props: IconProps) {
   const size = props.size ?? defaults.size
   const stroke = props.stroke ?? defaults.stroke
   const strokeWidth = props.strokeWidth ?? defaults.strokeWidth
-  return { size, stroke, strokeWidth, className: props.className }
+  return { size, stroke, strokeWidth, className: props.className, gradientId: props.gradientId }
 }
 
 export function Search(props: IconProps) {
@@ -109,11 +130,68 @@ export function Buy(props: IconProps) {
 
 /** Diagonal up-right arrow */
 export function Send(props: IconProps) {
+  const { size, stroke, strokeWidth, className, gradientId } = base(props)
+  const paint = gradientId ? `url(#${gradientId})` : stroke
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      {gradientId ? (
+        <defs>
+          <GoldGradient id={gradientId} />
+        </defs>
+      ) : null}
+      <path d="M7 17L17 7" stroke={paint} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <path d="M9 7h8v8" stroke={paint} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Square frame + diamond — brand mark */
+export function BrandMark(props: IconProps) {
+  const { size, strokeWidth, className, gradientId } = base(props)
+  const id = gradientId ?? 'ati-brand-gold'
+  const paint = `url(#${id})`
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <defs>
+        <GoldGradient id={id} />
+      </defs>
+      <rect x="3" y="3" width="18" height="18" stroke={paint} strokeWidth={strokeWidth} />
+      <path d="M12 5.5L18.5 12 12 18.5 5.5 12 12 5.5z" stroke={paint} strokeWidth={strokeWidth} strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Share / export (box + up arrow) */
+export function Share(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M7 17L17 7" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <path d="M9 7h8v8" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 4v10" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <path d="M8.5 7.5 12 4l3.5 3.5" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 12v6.5h12V12" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Three horizontal dots */
+export function Dots(props: IconProps) {
+  const { size, stroke, className } = base(props)
+  const r = 1.5
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <circle cx="6" cy="12" r={r} fill={stroke} />
+      <circle cx="12" cy="12" r={r} fill={stroke} />
+      <circle cx="18" cy="12" r={r} fill={stroke} />
+    </svg>
+  )
+}
+
+/** Close / X */
+export function Close(props: IconProps) {
+  const { size, stroke, strokeWidth, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M6 6l12 12M18 6L6 18" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   )
 }
@@ -172,16 +250,20 @@ export function Swap(props: IconProps) {
   )
 }
 
-/** 3×3 dots */
+/** 2×2 outlined squares */
 export function More(props: IconProps) {
-  const { size, stroke, className } = base(props)
-  const r = 1.35
-  const pts = [6, 12, 18]
+  const { size, stroke, strokeWidth, className } = base(props)
+  const cells = [
+    [5, 5],
+    [13, 5],
+    [5, 13],
+    [13, 13],
+  ] as const
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      {pts.map(y => pts.map(x => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={stroke} />
-      )))}
+      {cells.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" stroke={stroke} strokeWidth={strokeWidth} />
+      ))}
     </svg>
   )
 }

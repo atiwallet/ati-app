@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  BrandMark, Share, Dots, Close,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -116,9 +117,21 @@ export default function Home({ address: _address }: { address: string }) {
   return (
     <div className="home">
       <header className="topbar">
+        <div className="chrome-row">
+          <button type="button" className="chrome-btn" aria-label="返回">
+            <Close size={20} stroke="#000" strokeWidth={1.75} />
+          </button>
+          <span className="chrome-spacer" aria-hidden />
+          <button type="button" className="chrome-btn" aria-label="分享">
+            <Share size={20} stroke="#000" strokeWidth={1.75} />
+          </button>
+          <button type="button" className="chrome-btn" aria-label="更多">
+            <Dots size={20} stroke="#000" />
+          </button>
+        </div>
         <div className="brand-row">
           <div className="brand">
-            <img src="/icon-a.svg" alt="" width={24} height={24} />
+            <BrandMark size={24} strokeWidth={2} gradientId="ati-brand-gold" />
             <span className="brand-ati">ATI</span>
             <span className="brand-rule" aria-hidden />
             <span className="brand-sub">WELLAT</span>
@@ -177,7 +190,11 @@ export default function Home({ address: _address }: { address: string }) {
                     : undefined
               }
             >
-              <Icon size={32} strokeWidth={1.5} />
+              {'accent' in rest && rest.accent ? (
+                <Send size={32} strokeWidth={2} gradientId="ati-send-gold" />
+              ) : (
+                <Icon size={32} strokeWidth={2} stroke="#EDEAE4" />
+              )}
               <span>{label}</span>
             </button>
           ))}
