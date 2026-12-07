@@ -1,11 +1,11 @@
 :root,
 [data-quantum="silver"] {
-  --quantum-beam: rgba(198, 200, 205, 0.44);
+  --quantum-beam: rgba(220, 224, 230, 0.55);
   --qw-send: rgba(198, 200, 205, 0.22);
 }
 
 [data-quantum="green"] {
-  --quantum-beam: rgba(96, 126, 100, 0.34);
+  --quantum-beam: rgba(120, 150, 125, 0.48);
   --qw-send: rgba(96, 126, 100, 0.17);
 }
 
@@ -723,8 +723,15 @@ button {
   position: absolute;
   inset: -40%;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 32%, var(--quantum-beam) 50%, transparent 68%);
-  filter: blur(80px);
+  background: linear-gradient(
+    115deg,
+    transparent 26%,
+    var(--quantum-beam) 44%,
+    var(--quantum-beam) 56%,
+    transparent 74%
+  );
+  filter: blur(64px);
+  opacity: 1;
 }
 
 .qw-top {
