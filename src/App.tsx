@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
-import { createVault, unlock as unlockVault } from './lib/vault'
+import { clearSafe } from './lib/safe'
+import { createVault, unlock as unlockVault, type Vault } from './lib/vault'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 
@@ -16,6 +17,7 @@ function App() {
     setLastLockReason(reason)
     if (Date.now() - unlockedAtRef.current < 1000) return
     clearAccount()
+    clearSafe()
     setAddress('')
     setPhase(() => 'locked')
   }
@@ -76,7 +78,7 @@ function App() {
     <>
       {debug}
       <Lock onUnlock={async (pw) => {
-        let vault = load('main')
+        let vault = load('main') as Vault | null
         if (!vault) {
           vault = await createVault(pw, 0)
           save('main', vault)

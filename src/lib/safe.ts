@@ -1,0 +1,92 @@
+import { argon2id } from 'hash-wasm'
+import { generateMnemonic, english, mnemonicToAccount } from 'viem/accounts'
+import { load, save } from './store'
+
+const KDF = { salt: 32, iter: 4, mem: 262144, out: 32 } as const
+
+async function deriveKey(password: string, salt: Uint8Array) {
+  const raw = await argon2id({
+    password,
+    salt,
+    parallelism: 1,
+    iterations: KDF.iter,
+    memorySize: KDF.mem,
+    hashLength: KDF.out,
+    outputType: 'binary',
+  })
+  return crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt'])
+}
+
+type SafeBlob = {
+  v: 1
+  kdf: 'argon2id'
+  salt: string
+  iv: string
+  ct: string
+}
+
+const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
+const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+
+let mnemonic: string | null = null
+let addressIndex = 0
+
+export function hasSafe() {
+  return load('safe') != null
+}
+
+export function isSafeUnlocked() {
+  return mnemonic != null
+}
+
+export function clearSafe() {
+  mnemonic = null
+  addressIndex = 0
+}
+
+export async function createSafe(pw: string) {
+  const phrase = generateMnemonic(english, 128)
+  const salt = crypto.getRandomValues(new Uint8Array(KDF.salt))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const key = await deriveKey(pw, salt)
+  const ct = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    key,
+    new TextEncoder().encode(phrase),
+  )
+  const blob: SafeBlob = {
+    v: 1,
+    kdf: 'argon2id',
+    salt: b64(salt),
+    iv: b64(iv),
+    ct: b64(new Uint8Array(ct)),
+  }
+  save('safe', blob)
+  mnemonic = phrase
+  addressIndex = 0
+}
+
+export async function unlockSafe(pw: string) {
+  const raw = load('safe')
+  if (!raw || typeof raw !== 'object') throw new Error('no safe')
+  const v = raw as SafeBlob
+  if (!v.salt || !v.iv || !v.ct) throw new Error('no safe')
+  const key = await deriveKey(pw, unb64(v.salt))
+  const pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(v.iv) },
+    key,
+    unb64(v.ct),
+  )
+  mnemonic = new TextDecoder().decode(pt)
+  addressIndex = 0
+}
+
+export function nextAddress(): `0x${string}` {
+  if (!mnemonic) throw new Error('safe locked')
+  const account = mnemonicToAccount(mnemonic, {
+    accountIndex: 1,
+    addressIndex,
+  })
+  addressIndex += 1
+  return account.address
+}

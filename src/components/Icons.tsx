@@ -32,8 +32,22 @@ export function Mail(props: IconProps) {
   const { size, stroke, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <rect x="3.5" y="5.5" width="17" height="13" stroke={stroke} strokeWidth="1.6" />
-      <path d="M4 7l8 6 8-6" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* rear envelope — upper half peeking top-right */}
+      <path
+        d="M8 4.5h12v7"
+        stroke={stroke}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 4.5l6 4.2 6-4.2"
+        stroke={stroke}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      {/* front envelope — full outline */}
+      <rect x="3" y="7.5" width="15" height="11.5" stroke={stroke} strokeWidth="2" />
+      <path d="M3 9l7.5 5.5L18 9" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
     </svg>
   )
 }
