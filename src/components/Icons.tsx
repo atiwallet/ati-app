@@ -228,13 +228,14 @@ export function Tunnel(props: IconProps) {
   )
 }
 
-/** Rounded square + plus */
+/** Wallet outline — body + flap + clasp */
 export function Topup(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <rect x="4" y="4" width="16" height="16" rx="3.5" stroke={stroke} strokeWidth={strokeWidth} />
-      <path d="M12 8.5v7M8.5 12h7" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <rect x="3" y="8" width="18" height="12" rx="1.5" stroke={stroke} strokeWidth={strokeWidth} />
+      <path d="M3 10V8.5L12 3.5l9 5V10" stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <circle cx="16.5" cy="14" r="1.4" fill={stroke} />
     </svg>
   )
 }

@@ -193,7 +193,7 @@ button {
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: var(--gold);
+  color: #EDEAE4;
   line-height: 1;
 }
 
@@ -222,12 +222,13 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text);
+  color: #C9A96A;
 }
 
 .icon-hit svg {
   width: 20px;
   height: 20px;
+  color: #C9A96A;
 }
 
 .scroll {
@@ -288,8 +289,8 @@ button {
 }
 
 .gold-fill--send {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 17L17 7' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 7h8v8' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 17L17 7' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 7h8v8' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
@@ -334,7 +335,7 @@ button {
   margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 2px solid #2A2A2A;
+  border: 1px solid #2A2A2A;
   border-right: 0;
   border-bottom: 0;
 }
@@ -346,10 +347,10 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   border: 0;
-  border-right: 2px solid #2A2A2A;
-  border-bottom: 2px solid #2A2A2A;
+  border-right: 1px solid #2A2A2A;
+  border-bottom: 1px solid #2A2A2A;
   border-radius: 0;
   background: transparent;
   color: #EDEAE4;
@@ -357,11 +358,17 @@ button {
 }
 
 .action svg {
+  width: 28px;
+  height: 28px;
   color: #EDEAE4;
 }
 
 .action.is-accent {
-  color: #EDEAE4;
+  color: #C08A3E;
+}
+
+.action.is-accent span {
+  color: #C08A3E;
 }
 
 /* —— Sheet —— */
@@ -742,21 +749,6 @@ button {
   box-sizing: border-box;
 }
 
-.qw-close {
-  position: absolute;
-  top: 40px;
-  left: 24px;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #8C8C8C;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000;
-  z-index: 1;
-}
-
 .qw-brand {
   position: absolute;
   top: 96px;
@@ -772,14 +764,15 @@ button {
   padding-left: 0.18em;
   z-index: 1;
   overflow: visible;
+  pointer-events: none;
 }
 
 .qw-menu {
   position: absolute;
   top: 52px;
   right: 24px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

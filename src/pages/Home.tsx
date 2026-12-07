@@ -137,9 +137,9 @@ export default function Home({ address: _address }: { address: string }) {
             <span className="brand-sub">WELLAT</span>
           </div>
           <div className="brand-icons">
-            <span className="icon-hit" aria-hidden><Search size={20} /></span>
-            <span className="icon-hit" aria-hidden><Scan size={20} /></span>
-            <span className="icon-hit" aria-hidden><Mail size={20} stroke="var(--gold2)" /></span>
+            <span className="icon-hit" aria-hidden><Search size={20} stroke="#C9A96A" /></span>
+            <span className="icon-hit" aria-hidden><Scan size={20} stroke="#C9A96A" /></span>
+            <span className="icon-hit" aria-hidden><Mail size={20} stroke="#C9A96A" /></span>
           </div>
         </div>
       </header>
@@ -204,7 +204,7 @@ export default function Home({ address: _address }: { address: string }) {
               {'accent' in rest && rest.accent ? (
                 <span className="gold-fill gold-fill--send" aria-hidden />
               ) : (
-                <Icon size={32} strokeWidth={2} stroke="#EDEAE4" />
+                <Icon size={28} strokeWidth={2} stroke="#EDEAE4" />
               )}
               <span>{label}</span>
             </button>

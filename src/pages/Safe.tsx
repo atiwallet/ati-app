@@ -83,14 +83,6 @@ function SendArrow() {
   )
 }
 
-function CloseX() {
-  return (
-    <svg width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M6 6l12 12M18 6L6 18" stroke="#000" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 function MenuBars() {
   return (
     <svg width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -107,11 +99,8 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     <div className="qw">
       <div className="qw-beam" aria-hidden />
       <header className="qw-top">
-        <button type="button" className="qw-close" onClick={onBack} aria-label="关闭">
-          <CloseX />
-        </button>
         <div className="qw-brand">ATI</div>
-        <button type="button" className="qw-menu" aria-label="菜单">
+        <button type="button" className="qw-menu" onClick={onBack} aria-label="返回">
           <MenuBars />
         </button>
       </header>
