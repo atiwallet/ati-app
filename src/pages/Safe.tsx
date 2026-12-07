@@ -89,6 +89,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   return (
     <div className="qw">
+      <div className="qw-beam" aria-hidden />
       <header className="qw-top">
         <span className="qw-top-spacer" aria-hidden />
         <div className="qw-brand">ATI</div>

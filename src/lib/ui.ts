@@ -1,7 +1,9 @@
 const TUNNEL_KEY = 'ui:tunnel'
 const THEME_KEY = 'ui:theme'
+const QUANTUM_KEY = 'ui:quantum'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
+export type QuantumTheme = 'silver' | 'green'
 
 export function loadTunnelVisible(): boolean {
   const s = localStorage.getItem(TUNNEL_KEY)
@@ -25,4 +27,18 @@ export function saveTheme(mode: ThemeMode) {
 
 export function applyTheme(mode: ThemeMode) {
   document.documentElement.dataset.theme = mode
+}
+
+export function loadQuantum(): QuantumTheme {
+  const s = localStorage.getItem(QUANTUM_KEY)
+  if (s === 'green' || s === 'silver') return s
+  return 'silver'
+}
+
+export function saveQuantum(theme: QuantumTheme) {
+  localStorage.setItem(QUANTUM_KEY, theme)
+}
+
+export function applyQuantum(theme: QuantumTheme) {
+  document.documentElement.dataset.quantum = theme
 }

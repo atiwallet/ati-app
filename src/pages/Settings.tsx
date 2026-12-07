@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Caret } from '../components/Icons'
 import {
+  applyQuantum,
   applyTheme,
+  loadQuantum,
   loadTheme,
+  saveQuantum,
   saveTheme,
   saveTunnelVisible,
+  type QuantumTheme,
   type ThemeMode,
 } from '../lib/ui'
 import type { Fiat } from '../lib/fiat'
@@ -33,6 +37,7 @@ export default function Settings({
 }: Props) {
   const [on, setOn] = useState(tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
+  const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
   const [page, setPage] = useState<'settings' | 'fiat'>('settings')
 
   if (page === 'fiat') {
@@ -85,6 +90,25 @@ export default function Settings({
               ))}
             </select>
           </label>
+          <div className="settings-row">
+            <span className="settings-row-label">量子主题</span>
+            <div className="quantum-swatches" role="group" aria-label="量子主题">
+              {(['green', 'silver'] as const).map(q => (
+                <button
+                  key={q}
+                  type="button"
+                  className={`quantum-swatch quantum-swatch-${q}${quantum === q ? ' is-on' : ''}`}
+                  aria-label={q === 'green' ? '绿色' : '银色'}
+                  aria-pressed={quantum === q}
+                  onClick={() => {
+                    setQuantum(q)
+                    saveQuantum(q)
+                    applyQuantum(q)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="settings-group">

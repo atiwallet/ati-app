@@ -1,3 +1,14 @@
+:root,
+[data-quantum="silver"] {
+  --qw-beam: rgba(198, 200, 205, 0.44);
+  --qw-send: rgba(198, 200, 205, 0.22);
+}
+
+[data-quantum="green"] {
+  --qw-beam: rgba(96, 126, 100, 0.34);
+  --qw-send: rgba(96, 126, 100, 0.17);
+}
+
 *,
 *::before,
 *::after {
@@ -118,11 +129,22 @@ button {
 
 /* —— Home —— */
 .home {
+  position: relative;
+  overflow: hidden;
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
   padding-top: 76px;
   padding-bottom: 110px;
+}
+
+.home-beam {
+  position: absolute;
+  inset: -40%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, var(--qw-beam) 50%, transparent 68%);
+  filter: blur(80px);
 }
 
 .topbar {
@@ -619,9 +641,16 @@ button {
   flex-direction: column;
   overflow: hidden;
   color: #edeae4;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(122, 96, 58, 0.2), transparent 62%),
-    #0a0a0a;
+  background: #0a0a0a;
+}
+
+.qw-beam {
+  position: absolute;
+  inset: -40%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, var(--qw-beam) 50%, transparent 68%);
+  filter: blur(80px);
 }
 
 .qw-top {
@@ -759,7 +788,7 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse, rgba(200, 170, 110, 0.18), transparent 70%);
+  background: radial-gradient(ellipse, var(--qw-send), transparent 70%);
 }
 
 .qw-dock-split {
@@ -898,6 +927,34 @@ button {
   color: var(--text);
   font-size: 14px;
   outline: none;
+}
+
+.quantum-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.quantum-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-sizing: border-box;
+}
+
+.quantum-swatch-green {
+  background: #607e64;
+}
+
+.quantum-swatch-silver {
+  background: #c6c8cd;
+}
+
+.quantum-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--gold, #c8aa6e);
+  border-color: var(--bg, #0a0a0a);
 }
 
 .settings-switch {
