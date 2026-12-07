@@ -1,168 +1,117 @@
-import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
-import {
-  createSafe,
-  hasSafe,
-  isSafeUnlocked,
-  nextAddress,
-  unlockSafe,
-} from '../lib/safe'
+import { useState } from 'react'
+import { Sheet, SheetOption } from '../components/Sheet'
+import { Quantum, Transfer, TokenCircle, Caret } from '../components/Icons'
 
 type Props = {
   onBack: () => void
+  onReceive: () => void
+  onTransfer: () => void
   onChecks: () => void
 }
 
-const ROTATE_S = 180
-
-export default function Safe({ onBack, onChecks }: Props) {
-  const [unlocked, setUnlocked] = useState(() => isSafeUnlocked())
-  const [pw, setPw] = useState('')
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [qr, setQr] = useState<string | null>(null)
-  const [left, setLeft] = useState(ROTATE_S)
-
-  useEffect(() => {
-    if (!unlocked) return
-
-    let alive = true
-    let remaining = ROTATE_S
-    let timer: number | undefined
-
-    const paint = async () => {
-      try {
-        const addr = nextAddress()
-        const dataUrl = await QRCode.toDataURL(addr, {
-          width: 200,
-          margin: 1,
-          color: { dark: '#1A1A1A', light: '#EDE9DE' },
-        })
-        if (!alive) return
-        setQr(dataUrl)
-        remaining = ROTATE_S
-        setLeft(ROTATE_S)
-      } catch {
-        if (alive) setQr(null)
-      }
-    }
-
-    void paint()
-
-    timer = window.setInterval(() => {
-      remaining -= 1
-      if (remaining <= 0) {
-        void paint()
-        return
-      }
-      setLeft(remaining)
-    }, 1000)
-
-    return () => {
-      alive = false
-      if (timer != null) window.clearInterval(timer)
-      setQr(null)
-    }
-  }, [unlocked])
-
-  const submit = async () => {
-    if (busy) return
-    setBusy(true)
-    setErr('')
-    try {
-      if (hasSafe()) await unlockSafe(pw)
-      else await createSafe(pw)
-      setUnlocked(true)
-      setPw('')
-    } catch {
-      setErr('密码错误')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const back = (
-    <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
-      <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-        <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </button>
+function Eye({ open }: { open: boolean }) {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" aria-hidden>
+      {open ? (
+        <>
+          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+        </>
+      ) : (
+        <>
+          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+    </svg>
   )
+}
 
-  if (!unlocked) {
-    const exists = hasSafe()
-    return (
-      <div className="subpage">
-        <header className="sub-top">
-          {back}
-          <h1 className="sub-title">Ati量子安全</h1>
-        </header>
-        <main className="sub-body safe-gate">
-          <p className="safe-sub">独立金库 · 与主库隔离</p>
-          <input
-            className={`lock-input${err ? ' is-err' : ''}`}
-            type="password"
-            value={pw}
-            onChange={e => { setPw(e.target.value); setErr('') }}
-            onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-            placeholder={exists ? '输入金库密码' : '设置金库密码'}
-            autoComplete="current-password"
-          />
-          {err ? <div className="lock-err">{err}</div> : null}
-          <button className="lock-btn" type="button" disabled={busy} onClick={() => void submit()}>
-            {exists ? '解锁' : '创建'}
-          </button>
-        </main>
-      </div>
-    )
-  }
+function ReceiveIco() {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M12 4v11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M7.5 11.5 12 16l4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 20h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function SendIco() {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M12 20V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M7.5 12.5 12 8l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 4h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props) {
+  const [showBal, setShowBal] = useState(true)
+  const [sendOpen, setSendOpen] = useState(false)
 
   return (
-    <div className="subpage">
-      <header className="sub-top">
-        {back}
-        <h1 className="sub-title">Ati量子安全</h1>
-      </header>
-      <main className="sub-body safe-body">
-        <p className="safe-sub">独立金库 · 与主库隔离</p>
+    <div className="safe-wallet">
+      <div className="safe-wallet-tex" aria-hidden />
 
-        <div className="balance-value safe-balance">
-          <span className="amount">0.00</span>
-          <span className="unit">USDT</span>
-        </div>
-
-        <div className="safe-qr-wrap">
-          <span className="safe-corner safe-corner-tl" aria-hidden />
-          <span className="safe-corner safe-corner-tr" aria-hidden />
-          <span className="safe-corner safe-corner-bl" aria-hidden />
-          <span className="safe-corner safe-corner-br" aria-hidden />
-          {qr ? (
-            <img className="safe-qr" src={qr} alt="" width={200} height={200} />
-          ) : (
-            <div className="safe-qr safe-qr-empty" />
-          )}
-        </div>
-        <p className="safe-scan">扫码收款</p>
-        <p className="safe-timer">{left}s</p>
-
-        <div className="safe-actions">
-          <button type="button" className="safe-btn" onClick={() => {}}>转入</button>
-          <button type="button" className="safe-btn" onClick={() => {}}>转出</button>
-        </div>
-
-        <button type="button" className="safe-link" onClick={onChecks}>
-          量子支票
+      <header className="safe-wallet-top">
+        <button type="button" className="safe-wallet-back" onClick={onBack} aria-label="返回">
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
+        <div className="safe-wallet-brand">
+          <span className="safe-wallet-mark" aria-hidden>
+            <img src="/icon-a.svg" alt="" width={22} height={22} />
+            <img src="/icon-a.svg" alt="" width={22} height={22} />
+          </span>
+          <span className="safe-wallet-ati">ATI</span>
+        </div>
+        <span className="safe-wallet-back-spacer" aria-hidden />
+      </header>
 
-        <div className="safe-recent">
-          <div className="safe-recent-head">最近记录</div>
-          <div className="safe-recent-empty">
-            <div className="safe-recent-row" />
-            <div className="safe-recent-row" />
-            <div className="safe-recent-row" />
-          </div>
+      <main className="safe-wallet-main">
+        <div className="safe-wallet-center">
+          <button type="button" className="safe-wallet-label" onClick={() => setShowBal(v => !v)}>
+            <span>Wallet Balance</span>
+            <Eye open={showBal} />
+          </button>
+          <div className="safe-wallet-amount">{showBal ? '0.00' : '••••'}</div>
+          <button type="button" className="safe-wallet-pill">
+            <TokenCircle size={18} stroke="var(--gold)" />
+            <span>USDT</span>
+            <Caret size={12} />
+          </button>
+          <button type="button" className="safe-wallet-tx">
+            <span className="safe-wallet-tx-ico" aria-hidden>⇄</span>
+            <span>Transactions</span>
+            <span className="safe-wallet-tx-gt" aria-hidden>&gt;</span>
+          </button>
         </div>
       </main>
+
+      <div className="safe-wallet-dock">
+        <div className="safe-wallet-dock-inner">
+          <button type="button" className="safe-wallet-dock-btn" onClick={onReceive}>
+            <ReceiveIco />
+            <span>Receive</span>
+          </button>
+          <span className="safe-wallet-dock-rule" aria-hidden />
+          <button type="button" className="safe-wallet-dock-btn" onClick={() => setSendOpen(true)}>
+            <SendIco />
+            <span>Send</span>
+          </button>
+        </div>
+      </div>
+
+      <Sheet open={sendOpen} onClose={() => setSendOpen(false)} label="发送">
+        <div className="sheet-title">发送</div>
+        <div className="sheet-options">
+          <SheetOption icon={<Transfer size={24} stroke="var(--gold)" />} title="普通转账" desc="向链上地址发送资产" onClick={() => { setSendOpen(false); onTransfer() }} />
+          <SheetOption icon={<Quantum size={24} stroke="var(--gold)" />} title="量子支票" desc="签发加密支票完成支付" onClick={() => { setSendOpen(false); onChecks() }} />
+        </div>
+      </Sheet>
     </div>
   )
 }

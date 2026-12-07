@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
+import { nextAddress } from '../lib/safe'
+
+type Props = { onBack: () => void }
+
+const ROTATE_S = 180
+
+export default function SafeReceive({ onBack }: Props) {
+  const [qr, setQr] = useState<string | null>(null)
+  const [left, setLeft] = useState(ROTATE_S)
+
+  useEffect(() => {
+    let alive = true
+    let remaining = ROTATE_S
+    let timer: number | undefined
+
+    const paint = async () => {
+      try {
+        const addr = nextAddress()
+        const dataUrl = await QRCode.toDataURL(addr, {
+          width: 200,
+          margin: 1,
+          color: { dark: '#1A1A1A', light: '#EDE9DE' },
+        })
+        if (!alive) return
+        setQr(dataUrl)
+        remaining = ROTATE_S
+        setLeft(ROTATE_S)
+      } catch {
+        if (alive) setQr(null)
+      }
+    }
+
+    void paint()
+    timer = window.setInterval(() => {
+      remaining -= 1
+      if (remaining <= 0) {
+        void paint()
+        return
+      }
+      setLeft(remaining)
+    }, 1000)
+
+    return () => {
+      alive = false
+      if (timer != null) window.clearInterval(timer)
+      setQr(null)
+    }
+  }, [])
+
+  return (
+    <div className="subpage">
+      <header className="sub-top">
+        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <h1 className="sub-title">收款</h1>
+      </header>
+      <main className="sub-body safe-receive-body">
+        <div className="safe-qr-wrap">
+          <span className="safe-corner safe-corner-tl" aria-hidden />
+          <span className="safe-corner safe-corner-tr" aria-hidden />
+          <span className="safe-corner safe-corner-bl" aria-hidden />
+          <span className="safe-corner safe-corner-br" aria-hidden />
+          {qr ? (
+            <img className="safe-qr" src={qr} alt="" width={200} height={200} />
+          ) : (
+            <div className="safe-qr safe-qr-empty" />
+          )}
+        </div>
+        <p className="safe-scan">扫码收款</p>
+        <p className="safe-timer">{left}s</p>
+      </main>
+    </div>
+  )
+}

@@ -2,13 +2,14 @@ import { useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Buy, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
-  Tunnel,
 } from '../components/Icons'
-import { Sheet, SheetOption } from '../components/Sheet'
+import { Sheet } from '../components/Sheet'
+import { clearSafe } from '../lib/safe'
 import { loadTunnelVisible } from '../lib/ui'
 import Transfer from './Transfer'
-import TunnelPage from './Tunnel'
+import SafeGate from './SafeGate'
 import Safe from './Safe'
+import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
 
@@ -18,7 +19,7 @@ function trunc(addr: string) {
 }
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'transfer' | 'tunnel' | 'safe' | 'checks' | 'settings'
+type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const ACTIONS = [
   { label: '入账', Icon: Deposit, sheet: null },
@@ -40,32 +41,45 @@ export default function Home({ address }: { address: string }) {
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>('home')
+  const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
 
   const close = () => setSheet(null)
 
-  if (view === 'transfer') {
-    return <Transfer onBack={() => setView('home')} />
+  const leaveSafe = () => {
+    clearSafe()
+    setView('home')
   }
-  if (view === 'tunnel') {
+
+  if (view === 'transfer') {
+    return <Transfer onBack={() => setView(transferBack)} />
+  }
+  if (view === 'safe-gate') {
     return (
-      <TunnelPage
+      <SafeGate
         onBack={() => setView('home')}
-        onSafe={() => setView('safe')}
-        onChecks={() => setView('checks')}
+        onUnlock={() => setView('safe')}
       />
     )
   }
   if (view === 'safe') {
     return (
       <Safe
-        onBack={() => setView('tunnel')}
+        onBack={leaveSafe}
+        onReceive={() => setView('safe-receive')}
+        onTransfer={() => {
+          setTransferBack('safe')
+          setView('transfer')
+        }}
         onChecks={() => setView('checks')}
       />
     )
   }
+  if (view === 'safe-receive') {
+    return <SafeReceive onBack={() => setView('safe')} />
+  }
   if (view === 'checks') {
-    return <Checks onBack={() => setView('tunnel')} />
+    return <Checks onBack={() => setView('safe')} />
   }
   if (view === 'settings') {
     return (
@@ -104,15 +118,6 @@ export default function Home({ address }: { address: string }) {
               <Caret size={12} />
             </span>
           </div>
-          {tunnelVisible ? (
-            <button
-              type="button"
-              className="tunnel-entry"
-              onClick={() => setView('tunnel')}
-            >
-              量子隧道
-            </button>
-          ) : null}
         </div>
 
         <div className="balance-value">
@@ -143,7 +148,10 @@ export default function Home({ address }: { address: string }) {
               key={label}
               onClick={
                 'nav' in rest && rest.nav
-                  ? () => setView(rest.nav)
+                  ? () => {
+                      setTransferBack('home')
+                      setView(rest.nav)
+                    }
                   : target
                     ? () => {
                         if (target === 'settle') setSettleTab('swap')
@@ -192,7 +200,7 @@ export default function Home({ address }: { address: string }) {
           <button
             type="button"
             className="tab tab-mid"
-            onClick={() => setView('tunnel')}
+            onClick={() => setView('safe-gate')}
             aria-label="量子隧道"
           >
             <span className="ati-orb">ATI</span>
@@ -239,17 +247,7 @@ export default function Home({ address }: { address: string }) {
 
       <Sheet open={sheet === 'more'} onClose={close} label="更多">
         <div className="sheet-title">更多</div>
-        <div className="sheet-options">
-          <SheetOption
-            icon={<Tunnel size={24} stroke="var(--gold)" />}
-            title="量子隧道"
-            desc="打开跨域资产通道"
-            onClick={() => {
-              close()
-              setView('tunnel')
-            }}
-          />
-        </div>
+        <p className="sheet-panel-copy">更多功能即将开放</p>
       </Sheet>
     </div>
   )
