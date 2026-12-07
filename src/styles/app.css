@@ -286,16 +286,22 @@ button {
   color: var(--gold);
 }
 
-.more-sheet {
+/* —— Sheet —— */
+.sheet {
   position: fixed;
   inset: 0;
   z-index: 40;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  pointer-events: none;
 }
 
-.more-backdrop {
+.sheet.is-open {
+  pointer-events: auto;
+}
+
+.sheet-backdrop {
   position: absolute;
   inset: 0;
   border: 0;
@@ -304,47 +310,115 @@ button {
   padding: 0;
 }
 
-.more-panel {
+.sheet-panel {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 480px;
-  background: var(--bg2);
-  border-top: 1px solid var(--line);
-  padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+  background: color-mix(in srgb, var(--bg2) 96%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  will-change: transform;
 }
 
-.more-title {
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 20px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-title {
   font-size: 13px;
   letter-spacing: 0.14em;
   color: var(--mute);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
-.more-list {
+.sheet-options {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
 }
 
-.more-item {
+.sheet-option {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 16px 0;
+  height: 56px;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font-size: 15px;
   text-align: left;
+  padding: 0;
 }
 
-.more-item svg {
-  color: var(--gold);
+.sheet-option-ico {
+  display: inline-flex;
   flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+
+.sheet-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sheet-option-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.sheet-option-desc {
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.2;
+}
+
+.sheet-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.sheet-tab {
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.sheet-tab.is-active {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.sheet-panel-copy {
+  padding: 16px 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mute);
 }
 
 .token-head {

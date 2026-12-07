@@ -99,6 +99,38 @@ export function Send(props: IconProps) {
   )
 }
 
+export function Transfer(props: IconProps) {
+  const { size, stroke, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M4 8h13l-2.5-2.5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 16H7l2.5 2.5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function Quantum(props: IconProps) {
+  const { size, stroke, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <rect x="5" y="7" width="14" height="10" stroke={stroke} strokeWidth="1.6" />
+      <path d="M8 7V5.5h8V7M9.5 11h5M9.5 14h3" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="17" cy="14" r="1.2" fill={stroke} />
+    </svg>
+  )
+}
+
+export function Tunnel(props: IconProps) {
+  const { size, stroke, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M4 18c0-5.5 3.5-10 8-10s8 4.5 8 10" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M7 18c0-3.6 2.2-6.5 5-6.5s5 2.9 5 6.5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M12 8V4.5M10 5.5l2-2 2 2" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function Topup(props: IconProps) {
   const { size, stroke, className } = base(props)
   return (

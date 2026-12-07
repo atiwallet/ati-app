@@ -1,25 +1,25 @@
 import { useState } from 'react'
 import {
-  Search, Scan, Mail, Caret, Plus, Deposit, Buy, Send, Topup, Swap, More, Pump,
+  Search, Scan, Mail, Caret, Plus, Deposit, Buy, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
+  Transfer, Quantum, Tunnel,
 } from '../components/Icons'
+import { Sheet, SheetOption } from '../components/Sheet'
 
 function trunc(addr: string) {
   if (!addr || addr.length < 11) return addr || '—'
   return `${addr.slice(0, 6)}…${addr.slice(-5)}`
 }
 
-const ACTIONS = [
-  { label: '入账', Icon: Deposit },
-  { label: '兑换', Icon: Swap },
-  { label: '买入', Icon: Buy },
-  { label: '发送', Icon: Send },
-  { label: '充值', Icon: Topup },
-  { label: '更多', Icon: More },
-] as const
+type SheetKind = 'send' | 'settle' | 'more' | 'tunnel' | null
 
-const MORE_ITEMS = [
-  { label: '加油站', Icon: Pump },
+const ACTIONS = [
+  { label: '入账', Icon: Deposit, sheet: null },
+  { label: '兑换', Icon: Swap, sheet: 'settle' as const },
+  { label: '买入', Icon: Buy, sheet: null },
+  { label: '发送', Icon: Send, sheet: 'send' as const },
+  { label: '充值', Icon: Topup, sheet: null },
+  { label: '更多', Icon: More, sheet: 'more' as const },
 ] as const
 
 const TOKENS = [
@@ -30,7 +30,10 @@ const TOKENS = [
 
 export default function Home({ address }: { address: string }) {
   const [copied, setCopied] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [sheet, setSheet] = useState<SheetKind>(null)
+  const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
+
+  const close = () => setSheet(null)
 
   return (
     <div className="home">
@@ -83,12 +86,19 @@ export default function Home({ address }: { address: string }) {
         </button>
 
         <div className="actions">
-          {ACTIONS.map(({ label, Icon }) => (
+          {ACTIONS.map(({ label, Icon, sheet: target }) => (
             <button
               type="button"
               className="action"
               key={label}
-              onClick={label === '更多' ? () => setMoreOpen(true) : undefined}
+              onClick={
+                target
+                  ? () => {
+                      if (target === 'settle') setSettleTab('swap')
+                      setSheet(target)
+                    }
+                  : undefined
+              }
             >
               <Icon size={28} stroke="var(--gold)" />
               <span>{label}</span>
@@ -139,27 +149,82 @@ export default function Home({ address }: { address: string }) {
         </button>
       </nav>
 
-      {moreOpen ? (
-        <div className="more-sheet">
+      <Sheet open={sheet === 'send'} onClose={close} label="发送">
+        <div className="sheet-title">发送</div>
+        <div className="sheet-options">
+          <SheetOption
+            icon={<Transfer size={24} stroke="var(--gold)" />}
+            title="普通转账"
+            desc="向链上地址发送资产"
+            onClick={close}
+          />
+          <SheetOption
+            icon={<Quantum size={24} stroke="var(--gold)" />}
+            title="量子支票"
+            desc="签发加密支票完成支付"
+            onClick={close}
+          />
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === 'settle'} onClose={close} label="交割">
+        <div className="sheet-title">交割</div>
+        <div className="sheet-tabs" role="tablist" aria-label="交割方式">
           <button
             type="button"
-            className="more-backdrop"
-            aria-label="关闭"
-            onClick={() => setMoreOpen(false)}
-          />
-          <div className="more-panel" role="dialog" aria-modal="true" aria-label="更多">
-            <div className="more-title">更多</div>
-            <div className="more-list">
-              {MORE_ITEMS.map(({ label, Icon }) => (
-                <button type="button" className="more-item" key={label}>
-                  <Icon size={24} stroke="var(--gold)" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+            role="tab"
+            className={`sheet-tab${settleTab === 'swap' ? ' is-active' : ''}`}
+            aria-selected={settleTab === 'swap'}
+            onClick={() => setSettleTab('swap')}
+          >
+            兑换
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={`sheet-tab${settleTab === 'bridge' ? ' is-active' : ''}`}
+            aria-selected={settleTab === 'bridge'}
+            onClick={() => setSettleTab('bridge')}
+          >
+            跨链
+          </button>
         </div>
-      ) : null}
+        <div className="sheet-panel-copy" role="tabpanel">
+          {settleTab === 'swap'
+            ? '在同链资产之间兑换，即时交割。'
+            : '跨链桥接资产，完成后自动入账。'}
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === 'more'} onClose={close} label="更多">
+        <div className="sheet-title">更多</div>
+        <div className="sheet-options">
+          <SheetOption
+            icon={<Tunnel size={24} stroke="var(--gold)" />}
+            title="量子隧道"
+            desc="打开跨域资产通道"
+            onClick={() => setSheet('tunnel')}
+          />
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === 'tunnel'} onClose={close} label="量子隧道">
+        <div className="sheet-title">量子隧道</div>
+        <div className="sheet-options">
+          <SheetOption
+            icon={<Tunnel size={24} stroke="var(--gold)" />}
+            title="建立隧道"
+            desc="创建加密跨域通道"
+            onClick={close}
+          />
+          <SheetOption
+            icon={<Quantum size={24} stroke="var(--gold)" />}
+            title="通道状态"
+            desc="查看活跃隧道与额度"
+            onClick={close}
+          />
+        </div>
+      </Sheet>
     </div>
   )
 }
