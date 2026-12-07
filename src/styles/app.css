@@ -1,11 +1,11 @@
 :root,
 [data-quantum="silver"] {
-  --qw-beam: rgba(198, 200, 205, 0.44);
+  --quantum-beam: rgba(198, 200, 205, 0.44);
   --qw-send: rgba(198, 200, 205, 0.22);
 }
 
 [data-quantum="green"] {
-  --qw-beam: rgba(96, 126, 100, 0.34);
+  --quantum-beam: rgba(96, 126, 100, 0.34);
   --qw-send: rgba(96, 126, 100, 0.17);
 }
 
@@ -26,7 +26,7 @@ body,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -134,7 +134,7 @@ button {
   min-height: 100svh;
   background: #111111;
   color: var(--text);
-  padding-top: 132px;
+  padding-top: 146px;
   padding-bottom: 110px;
 }
 
@@ -144,7 +144,7 @@ button {
   left: 0;
   right: 0;
   z-index: 20;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
   background: #111111;
   border-bottom: 1px solid #2A2A2A;
 }
@@ -297,15 +297,15 @@ button {
 .balance-value .amount {
   display: inline-flex;
   gap: 0;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: Inter, system-ui, sans-serif;
   font-size: 40px;
   font-weight: 700;
   letter-spacing: 0;
   color: #EDEAE4;
   line-height: 1.2;
   font-variant-ligatures: none;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
   -webkit-text-fill-color: #EDEAE4;
 }
 
@@ -558,7 +558,9 @@ button {
 .token-amt {
   font-size: 15px;
   color: var(--mute);
-  font-variant-numeric: tabular-nums;
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
 }
 
 .bottombar {
@@ -696,17 +698,32 @@ button {
   flex-direction: column;
   overflow: hidden;
   color: #edeae4;
-  background:
-    radial-gradient(circle at 50% 34%, rgba(74, 54, 34, 0.55), transparent 58%),
-    #0A0908;
+  background: #0A0908;
+}
+
+.qw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 34%, rgba(74, 54, 34, 0.55), transparent 58%);
 }
 
 .qw-beam {
   position: absolute;
-  inset: -40%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 32%, var(--qw-beam) 50%, transparent 68%);
+  overflow: visible;
+}
+
+.qw-beam::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, var(--quantum-beam) 50%, transparent 68%);
   filter: blur(80px);
 }
 
@@ -739,7 +756,7 @@ button {
   left: 0;
   right: 0;
   text-align: center;
-  font-family: 'Times New Roman', Times, 'Noto Serif', Georgia, serif;
+  font-family: Inter, system-ui, sans-serif;
   font-size: 88px;
   font-weight: 200;
   line-height: 1;
@@ -795,13 +812,14 @@ button {
 
 .qw-amount {
   margin-top: 18px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-family: Inter, system-ui, sans-serif;
   font-size: 132px;
   font-weight: 200;
   line-height: 0.95;
   letter-spacing: 0.01em;
   color: #fff;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
 }
 
 .qw-pill {
@@ -845,7 +863,7 @@ button {
   right: 0;
   bottom: 0;
   z-index: 1;
-  height: 56px;
+  height: 48px;
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
   align-items: stretch;
