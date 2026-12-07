@@ -115,7 +115,6 @@ export default function Home({ address: _address }: { address: string }) {
 
   return (
     <div className="home">
-      <div className="home-beam" aria-hidden />
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">

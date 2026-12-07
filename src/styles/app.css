@@ -132,19 +132,10 @@ button {
   position: relative;
   overflow: hidden;
   min-height: 100svh;
-  background: var(--bg);
+  background: #111111;
   color: var(--text);
   padding-top: 76px;
   padding-bottom: 110px;
-}
-
-.home-beam {
-  position: absolute;
-  inset: -40%;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 32%, var(--qw-beam) 50%, transparent 68%);
-  filter: blur(80px);
 }
 
 .topbar {
@@ -153,8 +144,8 @@ button {
   left: 0;
   right: 0;
   z-index: 20;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  background: #111111;
+  border-bottom: 1px solid #2A2A2A;
 }
 
 .brand-row {
@@ -252,11 +243,13 @@ button {
 }
 
 .balance-value .amount {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   font-size: 40px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--text);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .balance-value .unit {
@@ -276,7 +269,7 @@ button {
   margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--line);
+  border: 1px solid #2A2A2A;
   border-right: 0;
   border-bottom: 0;
 }
@@ -290,8 +283,8 @@ button {
   justify-content: center;
   gap: 10px;
   border: 0;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid #2A2A2A;
+  border-bottom: 1px solid #2A2A2A;
   border-radius: 0;
   background: transparent;
   color: var(--text);
@@ -299,11 +292,11 @@ button {
 }
 
 .action svg {
-  color: currentColor;
+  color: #EDEAE4;
 }
 
 .action.is-accent {
-  color: var(--brown);
+  color: #EDEAE4;
 }
 
 .action.is-accent svg {
@@ -636,12 +629,15 @@ button {
 /* —— Quantum Wallet (Safe) —— */
 .qw {
   position: relative;
+  isolation: isolate;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   color: #edeae4;
-  background: #0a0a0a;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(74, 54, 34, 0.55), transparent 58%),
+    #0A0908;
 }
 
 .qw-beam {
@@ -655,43 +651,60 @@ button {
 
 .qw-top {
   position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  min-height: 72px;
-  padding: 8px 12px 0;
-  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 1;
+  height: 200px;
+  padding-top: 56px;
+  box-sizing: border-box;
 }
 
-.qw-top-spacer {
-  width: 44px;
-  height: 44px;
-}
-
-.qw-brand {
-  text-align: center;
-  font-family: 'Times New Roman', Times, 'Noto Serif', Georgia, serif;
-  font-size: 64px;
-  font-weight: 200;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  color: #5a5a5a;
-  padding-left: 0.16em;
-}
-
-.qw-back {
-  width: 44px;
-  height: 44px;
+.qw-close {
+  position: absolute;
+  top: 40px;
+  left: 24px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #8C8C8C;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #d8d3c7;
+  color: #000;
+  z-index: 1;
+}
+
+.qw-brand {
+  position: absolute;
+  top: 96px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Times New Roman', Times, 'Noto Serif', Georgia, serif;
+  font-size: 88px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: #5A5A5A;
+  padding-left: 0.18em;
+  z-index: 1;
+  overflow: visible;
+}
+
+.qw-menu {
+  position: absolute;
+  top: 52px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #B8B3A8;
+  z-index: 1;
 }
 
 .qw-main {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   flex: 1;
   display: flex;
   align-items: center;
@@ -700,6 +713,8 @@ button {
 }
 
 .qw-center {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 360px;
   display: flex;
@@ -711,7 +726,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #bdb8ac;
+  color: #A8A399;
   font-size: 20px;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -719,25 +734,29 @@ button {
 
 .qw-amount {
   margin-top: 18px;
-  font-size: 110px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 132px;
   font-weight: 200;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 
 .qw-pill {
   margin-top: 22px;
+  box-sizing: border-box;
+  width: 300px;
+  height: 56px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 10px 18px;
-  border: 1px solid #333;
+  border: 1px solid #3A3A3A;
   border-radius: 999px;
   background: transparent;
   color: #edeae4;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
@@ -747,10 +766,16 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #8c8c8c;
-  font-size: 18px;
+  color: #8C8C8C;
+  font-size: 19px;
   font-weight: 400;
   letter-spacing: 0.02em;
+}
+
+.qw-tx-caret {
+  font-size: 19px;
+  line-height: 1;
+  color: #8C8C8C;
 }
 
 .qw-dock {
@@ -758,14 +783,14 @@ button {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 10;
-  height: 60px;
+  z-index: 1;
+  height: 56px;
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
   align-items: stretch;
-  border-top: 1px solid #2a2a2a;
-  border-bottom: 1px solid #2a2a2a;
-  background: #0a0a0a;
+  border-top: 1px solid #2A2A2A;
+  border-bottom: 1px solid #2A2A2A;
+  background: transparent;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   box-sizing: content-box;
 }
@@ -776,8 +801,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #edeae4;
-  font-size: 20px;
+  color: #EDEAE4;
+  font-size: 19px;
   font-weight: 400;
   letter-spacing: 0.02em;
   overflow: hidden;
@@ -788,12 +813,12 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse, var(--qw-send), transparent 70%);
+  background: radial-gradient(ellipse, rgba(200, 170, 110, 0.22), transparent 70%);
 }
 
 .qw-dock-split {
   width: 1px;
-  background: #2a2a2a;
+  background: #2A2A2A;
 }
 
 /* —— Safe receive QR —— */
