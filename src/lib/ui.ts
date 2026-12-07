@@ -27,6 +27,13 @@ export function saveTheme(mode: ThemeMode) {
 
 export function applyTheme(mode: ThemeMode) {
   document.documentElement.dataset.theme = mode
+  const resolved =
+    mode === 'system'
+      ? window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark'
+      : mode
+  document.documentElement.style.colorScheme = resolved
 }
 
 export function loadQuantum(): QuantumTheme {

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
-  Share, Dots, Close,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -117,18 +116,6 @@ export default function Home({ address: _address }: { address: string }) {
   return (
     <div className="home">
       <header className="topbar">
-        <div className="chrome-row">
-          <button type="button" className="chrome-btn" aria-label="返回">
-            <Close size={20} stroke="#000" strokeWidth={1.75} />
-          </button>
-          <span className="chrome-spacer" aria-hidden />
-          <button type="button" className="chrome-btn" aria-label="分享">
-            <Share size={20} stroke="#000" strokeWidth={1.75} />
-          </button>
-          <button type="button" className="chrome-btn" aria-label="更多">
-            <Dots size={20} stroke="#000" />
-          </button>
-        </div>
         <div className="brand-row">
           <div className="brand">
             <span className="gold-fill gold-fill--brand" aria-hidden />
@@ -137,9 +124,9 @@ export default function Home({ address: _address }: { address: string }) {
             <span className="brand-sub">WELLAT</span>
           </div>
           <div className="brand-icons">
-            <span className="icon-hit" aria-hidden><Search size={20} stroke="#C9A96A" /></span>
-            <span className="icon-hit" aria-hidden><Scan size={20} stroke="#C9A96A" /></span>
-            <span className="icon-hit" aria-hidden><Mail size={20} stroke="#C9A96A" /></span>
+            <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
+            <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
+            <span className="icon-hit" aria-hidden><Mail size={20} stroke="currentColor" /></span>
           </div>
         </div>
       </header>
@@ -204,7 +191,7 @@ export default function Home({ address: _address }: { address: string }) {
               {'accent' in rest && rest.accent ? (
                 <span className="gold-fill gold-fill--send" aria-hidden />
               ) : (
-                <Icon size={28} strokeWidth={2} stroke="#EDEAE4" />
+                <Icon size={28} strokeWidth={2} stroke="currentColor" />
               )}
               <span>{label}</span>
             </button>

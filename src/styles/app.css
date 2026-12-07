@@ -132,9 +132,9 @@ button {
   position: relative;
   overflow: hidden;
   min-height: 100svh;
-  background: #111111;
+  background: var(--bg);
   color: var(--text);
-  padding-top: 146px;
+  padding-top: 90px;
   padding-bottom: 110px;
 }
 
@@ -145,33 +145,8 @@ button {
   right: 0;
   z-index: 20;
   padding-top: calc(14px + env(safe-area-inset-top, 0px));
-  background: #111111;
-  border-bottom: 1px solid #2A2A2A;
-}
-
-.chrome-row {
-  height: 56px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.chrome-spacer {
-  flex: 1;
-  min-width: 0;
-}
-
-.chrome-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #8C8C8C;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000;
-  flex-shrink: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .brand-row {
@@ -193,7 +168,7 @@ button {
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: #EDEAE4;
+  color: var(--text);
   line-height: 1;
 }
 
@@ -222,13 +197,13 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #C9A96A;
+  color: var(--gold);
 }
 
 .icon-hit svg {
   width: 20px;
   height: 20px;
-  color: #C9A96A;
+  color: var(--gold);
 }
 
 .scroll {
@@ -302,12 +277,12 @@ button {
   font-size: 40px;
   font-weight: 700;
   letter-spacing: 0;
-  color: #EDEAE4;
+  color: var(--text);
   line-height: 1.2;
   font-variant-ligatures: none;
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: "zero" 0;
-  -webkit-text-fill-color: #EDEAE4;
+  -webkit-text-fill-color: var(--text);
 }
 
 .balance-value .amount > span {
@@ -327,7 +302,7 @@ button {
 .fiat-line {
   margin-top: 8px;
   font-size: 17px;
-  color: #8C8C8C;
+  color: var(--mute);
   letter-spacing: 0.02em;
 }
 
@@ -335,7 +310,7 @@ button {
   margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid #2A2A2A;
+  border: 1px solid var(--line);
   border-right: 0;
   border-bottom: 0;
 }
@@ -349,26 +324,26 @@ button {
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-right: 1px solid #2A2A2A;
-  border-bottom: 1px solid #2A2A2A;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
-  color: #EDEAE4;
+  color: var(--text);
   font-size: 13px;
 }
 
 .action svg {
   width: 28px;
   height: 28px;
-  color: #EDEAE4;
+  color: var(--text);
 }
 
 .action.is-accent {
-  color: #C08A3E;
+  color: var(--gold2);
 }
 
 .action.is-accent span {
-  color: #C08A3E;
+  color: var(--gold2);
 }
 
 /* —— Sheet —— */
@@ -603,7 +578,7 @@ button {
 }
 
 .tab.active {
-  color: #EDEAE4;
+  color: var(--text);
   position: relative;
 }
 
@@ -615,7 +590,7 @@ button {
   transform: translateX(-50%);
   width: 18px;
   height: 1px;
-  background: #EDEAE4;
+  background: var(--text);
 }
 
 .tab-mid {

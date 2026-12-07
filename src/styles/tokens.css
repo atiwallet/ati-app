@@ -1,5 +1,6 @@
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #111111;
   --bg2: #171717;
   --line: #2A2A2A;
@@ -15,6 +16,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #F2EFE8;
   --bg2: #EDE9DE;
   --line: #D9D3C6;
@@ -31,6 +33,7 @@
 
 @media (prefers-color-scheme: light) {
   [data-theme="system"] {
+    color-scheme: light;
     --bg: #F2EFE8;
     --bg2: #EDE9DE;
     --line: #D9D3C6;
@@ -48,6 +51,7 @@
 
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
+    color-scheme: dark;
     --bg: #111111;
     --bg2: #171717;
     --line: #2A2A2A;
