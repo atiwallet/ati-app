@@ -121,6 +121,10 @@ export default function Home({ address: _address }: { address: string }) {
         <div className="brand-row">
           <div className="brand">
             <HeaderLogo />
+            <button type="button" className="wallet-name">
+              钱包 Ati 1
+              <Caret size={12} />
+            </button>
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
@@ -138,13 +142,6 @@ export default function Home({ address: _address }: { address: string }) {
         }}
       />
       <main className="scroll">
-        <div className="wallet-row">
-          <button type="button" className="wallet-name">
-            钱包 Ati 1
-            <Caret size={12} />
-          </button>
-        </div>
-
         <button
           type="button"
           className="bal-label"

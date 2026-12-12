@@ -254,12 +254,6 @@ html.is-pulling textarea {
   margin: 0 auto;
 }
 
-.wallet-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
 .wallet-name {
   display: inline-flex;
   align-items: center;
@@ -267,10 +261,11 @@ html.is-pulling textarea {
   font-size: 16px;
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .bal-label {
-  margin-top: 28px;
+  margin-top: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
