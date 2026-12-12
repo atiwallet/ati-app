@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ASSETS, AVAILABLE, canAdvance, exceedsFreeCap, pushKey, type CheckAsset } from '../lib/check'
+import { ASSETS, AVAILABLE, canAdvance, exceedsFreeCap, pushKey, type CheckAsset, type ExpiryId } from '../lib/check'
 import { loadPro } from '../lib/ui'
+import CheckExpiry from './CheckExpiry'
 import Subscribe from './Subscribe'
 
 type Props = { onBack: () => void }
@@ -21,9 +22,11 @@ export default function CreateCheck({ onBack }: Props) {
   const [asset, setAsset] = useState<CheckAsset>('USDT')
   const [subscribed, setSubscribed] = useState(() => loadPro())
   const [showSub, setShowSub] = useState(false)
+  const [step, setStep] = useState<1 | 2>(1)
+  const [expiry, setExpiry] = useState<ExpiryId | null>(null)
 
   useEffect(() => {
-    if (showSub) return
+    if (showSub || step !== 1) return
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (/^[0-9]$/.test(e.key) || e.key === '.') {
@@ -38,7 +41,7 @@ export default function CreateCheck({ onBack }: Props) {
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [showSub])
+  }, [showSub, step])
 
   if (showSub) {
     return (
@@ -47,6 +50,18 @@ export default function CreateCheck({ onBack }: Props) {
           setSubscribed(loadPro())
           setShowSub(false)
         }}
+      />
+    )
+  }
+
+  if (step === 2) {
+    return (
+      <CheckExpiry
+        subscribed={subscribed}
+        selected={expiry}
+        onSelect={setExpiry}
+        onBack={() => setStep(1)}
+        onSubscribe={() => setShowSub(true)}
       />
     )
   }
@@ -123,7 +138,12 @@ export default function CreateCheck({ onBack }: Props) {
       </div>
 
       <div className="check-footer">
-        <button type="button" className="check-next" disabled={!ready}>
+        <button
+          type="button"
+          className="check-next"
+          disabled={!ready}
+          onClick={() => { if (ready) setStep(2) }}
+        >
           下一步
         </button>
       </div>

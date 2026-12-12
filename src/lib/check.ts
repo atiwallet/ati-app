@@ -51,3 +51,15 @@ export function exceedsFreeCap(raw: string, asset: CheckAsset, subscribed: boole
   if (subscribed) return false
   return amountValue(raw) * USDT_PER_UNIT[asset] > FREE_CAP_U
 }
+
+export const EXPIRY_TIERS = [
+  { id: '24h', name: '24 小时', brief: '当天可领取', pro: false },
+  { id: '7d', name: '7 天', brief: '一周内可领取', pro: true },
+  { id: '30d', name: '30 天', brief: '一月内可领取', pro: true },
+] as const
+
+export type ExpiryId = (typeof EXPIRY_TIERS)[number]['id']
+
+export function canSelectExpiry(pro: boolean, subscribed: boolean): boolean {
+  return !pro || subscribed
+}
