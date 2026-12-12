@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import HeaderLogo from '../components/HeaderLogo'
 
 export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<void> }) {
   const [pw, setPw] = useState('')
@@ -21,8 +22,8 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
   return (
     <div className="lock">
       <div className="lock-inner">
-        <img className="header-logo lock-logo" src="/logo_arms.png" alt="" />
-        <img className="lock-splash" src="/splash_smirk.png" alt="" />
+        <HeaderLogo className="lock-logo" />
+        <img className="lock-splash" src="/entry_arms.png" alt="" />
         <div className="lock-brand">ATI</div>
         <input
           className={`lock-input${err ? ' is-err' : ''}`}

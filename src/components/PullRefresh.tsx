@@ -93,7 +93,7 @@ export default function PullRefresh({ top, onRefresh }: Props) {
 
   return (
     <div className="pull-zone" style={{ top, height: pull }}>
-      <img className="pull-mark" src="/refresh_color.png" alt="" />
+      <img className="pull-mark" src="/pull_walking.png" alt="" />
     </div>
   )
 }

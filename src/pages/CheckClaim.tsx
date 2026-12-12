@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { clipNote, placeholderClaim, type ClaimMethod } from '../lib/check'
+import HeaderLogo from '../components/HeaderLogo'
 
 type Props = {
   subscribed: boolean
@@ -53,6 +54,7 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
   return (
     <div className="subpage check-create">
       <header className="sub-top">
+        <HeaderLogo />
         <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

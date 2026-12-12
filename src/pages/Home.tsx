@@ -14,6 +14,7 @@ import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
 import PullRefresh from '../components/PullRefresh'
+import HeaderLogo from '../components/HeaderLogo'
 
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
@@ -119,7 +120,7 @@ export default function Home({ address: _address }: { address: string }) {
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">
-            <img className="header-logo" src="/logo_arms.png" alt="" />
+            <HeaderLogo />
             <span className="brand-ati">ATI</span>
             <span className="brand-rule" aria-hidden />
             <span className="brand-sub">WELLAT</span>

@@ -56,10 +56,10 @@ button {
 
 .lock-splash {
   display: block;
-  width: 180px;
-  height: 180px;
+  width: 200px;
+  height: 220px;
   object-fit: contain;
-  background: #000;
+  background: transparent;
   margin-bottom: 20px;
 }
 
@@ -67,8 +67,20 @@ button {
   width: 30px;
   height: 30px;
   object-fit: contain;
-  background: #000;
   flex: 0 0 30px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.header-logo.is-line {
+  background: #000;
+}
+
+.header-logo.is-color,
+.header-logo.is-ring {
+  background: transparent;
 }
 
 .lock-logo {
@@ -102,11 +114,12 @@ html.is-pulling textarea {
 }
 
 .pull-mark {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #000;
+  width: 96px;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  background: transparent;
+  pointer-events: none;
 }
 
 .lock-inner {
@@ -678,14 +691,6 @@ html.is-pulling textarea {
   gap: 8px;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
-}
-
-.sub-top::before {
-  content: '';
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  background: #000 url('/logo_arms.png') center / contain no-repeat;
 }
 
 .sub-back {

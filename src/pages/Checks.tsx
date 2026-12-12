@@ -5,6 +5,7 @@ import { loadPro } from '../lib/ui'
 import CreateCheck from './CreateCheck'
 import Subscribe from './Subscribe'
 import PullRefresh from '../components/PullRefresh'
+import HeaderLogo from '../components/HeaderLogo'
 
 type Props = { onBack: () => void }
 type Page = 'list' | 'create' | 'subscribe'
@@ -45,6 +46,7 @@ export default function Checks({ onBack }: Props) {
   return (
     <div className="subpage check-list">
       <header className="sub-top">
+        <HeaderLogo />
         <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
