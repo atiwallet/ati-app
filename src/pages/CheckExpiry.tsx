@@ -7,6 +7,7 @@ type Props = {
   onSelect: (id: ExpiryId) => void
   onBack: () => void
   onSubscribe: () => void
+  onNext: () => void
 }
 
 function ClockIcon() {
@@ -43,7 +44,7 @@ const ICONS = {
   '30d': MonthIcon,
 } as const
 
-export default function CheckExpiry({ subscribed, selected, onSelect, onBack, onSubscribe }: Props) {
+export default function CheckExpiry({ subscribed, selected, onSelect, onBack, onSubscribe, onNext }: Props) {
   const [hint, setHint] = useState(false)
   const refs = useRef<Partial<Record<ExpiryId, HTMLButtonElement | null>>>({})
   const picked = EXPIRY_TIERS.find(t => t.id === selected)
@@ -122,7 +123,12 @@ export default function CheckExpiry({ subscribed, selected, onSelect, onBack, on
       </div>
 
       <div className="check-footer">
-        <button type="button" className="check-next" disabled={!canNext}>
+        <button
+          type="button"
+          className="check-next"
+          disabled={!canNext}
+          onClick={() => { if (canNext) onNext() }}
+        >
           下一步
         </button>
       </div>

@@ -1447,3 +1447,106 @@ button {
   color: var(--mute);
   text-align: center;
 }
+
+.check-claim-card {
+  align-items: flex-start;
+  min-height: 88px;
+}
+
+.check-claim-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.check-claim-copy .check-tier-name {
+  flex: none;
+}
+
+.check-claim-sub {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+.check-claim-hold {
+  margin: 14px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-all;
+  text-align: center;
+}
+
+.check-claim-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.check-claim-caption {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--mute);
+  text-align: center;
+}
+
+.check-note {
+  margin-top: 18px;
+}
+
+.check-note-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.check-note-opt,
+.check-note-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mute);
+}
+
+.check-note-count {
+  margin-left: auto;
+}
+
+.check-note-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8C8C8C;
+}
+
+.check-note-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  outline: none;
+}
+
+.check-note.is-locked .check-note-head {
+  color: var(--mute);
+}
+
+.check-note.is-locked .check-note-input {
+  color: var(--mute);
+  opacity: 0.55;
+  cursor: default;
+}

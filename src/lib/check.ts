@@ -63,3 +63,17 @@ export type ExpiryId = (typeof EXPIRY_TIERS)[number]['id']
 export function canSelectExpiry(pro: boolean, subscribed: boolean): boolean {
   return !pro || subscribed
 }
+
+export const CLAIM_METHODS = ['link', 'scan'] as const
+
+export type ClaimMethod = (typeof CLAIM_METHODS)[number]
+
+export const NOTE_MAX = 30
+
+export function clipNote(value: string): string {
+  return [...value].slice(0, NOTE_MAX).join('')
+}
+
+export function placeholderClaim(token: string): string {
+  return `placeholder://ati-check/${token}`
+}

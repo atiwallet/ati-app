@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ASSETS, AVAILABLE, canAdvance, exceedsFreeCap, pushKey, type CheckAsset, type ExpiryId } from '../lib/check'
+import { ASSETS, AVAILABLE, canAdvance, exceedsFreeCap, pushKey, type CheckAsset, type ClaimMethod, type ExpiryId } from '../lib/check'
 import { loadPro } from '../lib/ui'
+import CheckClaim from './CheckClaim'
 import CheckExpiry from './CheckExpiry'
 import Subscribe from './Subscribe'
 
@@ -22,8 +23,14 @@ export default function CreateCheck({ onBack }: Props) {
   const [asset, setAsset] = useState<CheckAsset>('USDT')
   const [subscribed, setSubscribed] = useState(() => loadPro())
   const [showSub, setShowSub] = useState(false)
-  const [step, setStep] = useState<1 | 2>(1)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
   const [expiry, setExpiry] = useState<ExpiryId | null>(null)
+  const [claim, setClaim] = useState<ClaimMethod>('link')
+  const [note, setNote] = useState('')
+  const [claimToken] = useState(() => {
+    const bytes = crypto.getRandomValues(new Uint8Array(8))
+    return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
+  })
 
   useEffect(() => {
     if (showSub || step !== 1) return
@@ -54,6 +61,20 @@ export default function CreateCheck({ onBack }: Props) {
     )
   }
 
+  if (step === 3) {
+    return (
+      <CheckClaim
+        subscribed={subscribed}
+        method={claim}
+        onMethod={setClaim}
+        note={note}
+        onNote={setNote}
+        token={claimToken}
+        onBack={() => setStep(2)}
+      />
+    )
+  }
+
   if (step === 2) {
     return (
       <CheckExpiry
@@ -62,6 +83,7 @@ export default function CreateCheck({ onBack }: Props) {
         onSelect={setExpiry}
         onBack={() => setStep(1)}
         onSubscribe={() => setShowSub(true)}
+        onNext={() => setStep(3)}
       />
     )
   }
