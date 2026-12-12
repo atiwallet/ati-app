@@ -1,14 +1,45 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { EXPIRY_MS, formatRemain } from '../lib/check'
+import { loadIssuedChecks, type IssuedCheck } from '../lib/issuedChecks'
+import { loadPro } from '../lib/ui'
 import CreateCheck from './CreateCheck'
+import Subscribe from './Subscribe'
 
 type Props = { onBack: () => void }
+type Page = 'list' | 'create' | 'subscribe'
+
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!active) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [active])
+  return now
+}
 
 export default function Checks({ onBack }: Props) {
-  const [creating, setCreating] = useState(false)
+  const [page, setPage] = useState<Page>('list')
+  const [rows, setRows] = useState<IssuedCheck[]>(() => loadIssuedChecks())
+  const [subscribed, setSubscribed] = useState(() => loadPro())
+  const now = useNow(page === 'list' && rows.length > 0)
 
-  if (creating) {
-    return <CreateCheck onBack={() => setCreating(false)} />
+  if (page === 'create') {
+    return <CreateCheck onBack={() => {
+      setRows(loadIssuedChecks())
+      setPage('list')
+    }} />
   }
+
+  if (page === 'subscribe') {
+    return <Subscribe onBack={() => {
+      setSubscribed(loadPro())
+      setPage('list')
+    }} />
+  }
+
+  const visible = subscribed ? rows : rows.slice(0, 3)
+  const archived = !subscribed && rows.length > 3
 
   return (
     <div className="subpage check-list">
@@ -21,10 +52,35 @@ export default function Checks({ onBack }: Props) {
         <h1 className="sub-title">量子支票</h1>
       </header>
       <main className="sub-body">
-        <p className="sub-placeholder">暂无支票</p>
+        {rows.length === 0 ? (
+          <p className="sub-placeholder">暂无支票</p>
+        ) : (
+          <>
+            <h2 className="check-mine-title">我的量子支票</h2>
+            <ul className="check-mine">
+              {visible.map(row => {
+                const remain = row.issuedAt + EXPIRY_MS[row.expiry] - now
+                return (
+                  <li className="check-mine-row" key={row.id}>
+                    <div className="check-mine-top">
+                      <span className="check-mine-amt">{row.amount} {row.asset}</span>
+                      <span className="check-mine-status">已签发</span>
+                    </div>
+                    <div className="check-mine-time">剩余 {formatRemain(remain)}</div>
+                  </li>
+                )
+              })}
+            </ul>
+            {archived ? (
+              <p className="check-archive">
+                历史记录已归档 · <button type="button" className="check-archive-link" onClick={() => setPage('subscribe')}>开通量子通道 PRO</button> 查看全部
+              </p>
+            ) : null}
+          </>
+        )}
       </main>
       <div className="check-list-bar">
-        <button type="button" className="check-next" onClick={() => setCreating(true)}>
+        <button type="button" className="check-next" onClick={() => setPage('create')}>
           新建量子支票
         </button>
       </div>

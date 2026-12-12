@@ -60,6 +60,22 @@ export const EXPIRY_TIERS = [
 
 export type ExpiryId = (typeof EXPIRY_TIERS)[number]['id']
 
+export const EXPIRY_MS: Record<ExpiryId, number> = {
+  '24h': 24 * 60 * 60 * 1000,
+  '7d': 7 * 24 * 60 * 60 * 1000,
+  '30d': 30 * 24 * 60 * 60 * 1000,
+}
+
+export function formatRemain(ms: number): string {
+  const left = Math.max(0, Math.floor(ms / 1000))
+  const days = Math.floor(left / 86400)
+  const hours = Math.floor((left % 86400) / 3600)
+  const mins = Math.floor((left % 3600) / 60)
+  const secs = left % 60
+  const clock = [hours, mins, secs].map(n => String(n).padStart(2, '0')).join(':')
+  return days > 0 ? `${days}天 ${clock}` : clock
+}
+
 export function canSelectExpiry(pro: boolean, subscribed: boolean): boolean {
   return !pro || subscribed
 }

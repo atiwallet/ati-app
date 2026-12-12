@@ -17,6 +17,7 @@ type Props = {
   method: ClaimMethod
   onBack: () => void
   onDone: () => void
+  onIssued: () => void
 }
 
 type Phase = 'form' | 'verify' | 'signing' | 'success'
@@ -30,11 +31,16 @@ function CheckMark() {
   )
 }
 
-export default function CheckConfirm({ amount, asset, expiry, method, onBack, onDone }: Props) {
+export default function CheckConfirm({ amount, asset, expiry, method, onBack, onDone, onIssued }: Props) {
   const [phase, setPhase] = useState<Phase>('form')
   const [verify, setVerify] = useState<FaceIdResult | 'pending'>('pending')
   const [netErr, setNetErr] = useState(false)
   const seq = useRef(0)
+  const onIssuedRef = useRef(onIssued)
+
+  useEffect(() => {
+    onIssuedRef.current = onIssued
+  }, [onIssued])
 
   useEffect(() => () => { seq.current += 1 }, [])
 
@@ -54,6 +60,7 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
         return
       }
       settled = true
+      onIssuedRef.current()
       setPhase('success')
     }
     window.addEventListener('offline', fail)

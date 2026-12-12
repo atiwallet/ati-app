@@ -1185,6 +1185,71 @@ button {
   bottom: 0;
 }
 
+.check-list .sub-body {
+  padding-bottom: 96px;
+}
+
+.check-mine-title {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.check-mine {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.check-mine-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.check-mine-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.check-mine-amt {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
+.check-mine-status {
+  flex-shrink: 0;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.check-mine-time {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.check-archive {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.check-archive-link {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .check-create {
   display: flex;
   flex-direction: column;

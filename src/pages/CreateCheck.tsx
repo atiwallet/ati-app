@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ASSETS, AVAILABLE, canAdvance, exceedsFreeCap, pushKey, type CheckAsset, type ClaimMethod, type ExpiryId } from '../lib/check'
+import { rememberIssuedCheck } from '../lib/issuedChecks'
 import { loadPro } from '../lib/ui'
 import CheckClaim from './CheckClaim'
 import CheckConfirm from './CheckConfirm'
@@ -28,6 +29,7 @@ export default function CreateCheck({ onBack }: Props) {
   const [expiry, setExpiry] = useState<ExpiryId | null>(null)
   const [claim, setClaim] = useState<ClaimMethod>('link')
   const [note, setNote] = useState('')
+  const savedIssue = useRef(false)
   const [claimToken] = useState(() => {
     const bytes = crypto.getRandomValues(new Uint8Array(8))
     return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -71,6 +73,17 @@ export default function CreateCheck({ onBack }: Props) {
         method={claim}
         onBack={() => setStep(3)}
         onDone={onBack}
+        onIssued={() => {
+          if (savedIssue.current || !expiry) return
+          savedIssue.current = true
+          rememberIssuedCheck({
+            id: crypto.randomUUID(),
+            amount: raw,
+            asset,
+            expiry,
+            issuedAt: Date.now(),
+          })
+        }}
       />
     )
   }
