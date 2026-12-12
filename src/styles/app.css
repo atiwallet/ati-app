@@ -54,16 +54,6 @@ button {
   padding: 24px 20px;
 }
 
-.lock-splash {
-  display: block;
-  width: 200px;
-  height: 220px;
-  object-fit: contain;
-  background: transparent;
-  margin-bottom: 20px;
-  image-rendering: auto;
-}
-
 .header-logo {
   width: 30px;
   height: 30px;
@@ -698,6 +688,17 @@ html.is-pulling textarea {
   flex-direction: column;
   align-items: stretch;
   max-width: 360px;
+}
+
+.vault-emblem {
+  display: block;
+  width: 108px;
+  height: 108px;
+  margin: 8px auto 20px;
+  object-fit: contain;
+  image-rendering: auto;
+  background: transparent;
+  pointer-events: none;
 }
 
 .safe-sub {

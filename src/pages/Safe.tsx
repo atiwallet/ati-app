@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Sheet, SheetOption } from '../components/Sheet'
-import HeaderLogo from '../components/HeaderLogo'
 import { Quantum, Transfer } from '../components/Icons'
 
 type Props = {
@@ -100,7 +99,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     <div className="qw">
       <div className="qw-beam" aria-hidden />
       <header className="qw-top">
-        <HeaderLogo className="qw-logo" />
+        <img className="header-logo qw-logo" src="/vault_garuda.png" alt="" draggable={false} />
         <div className="qw-brand">ATI</div>
         <button type="button" className="qw-menu" onClick={onBack} aria-label="返回">
           <MenuBars />
