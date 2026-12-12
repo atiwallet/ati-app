@@ -1,8 +1,17 @@
+import { useState } from 'react'
+import CreateCheck from './CreateCheck'
+
 type Props = { onBack: () => void }
 
 export default function Checks({ onBack }: Props) {
+  const [creating, setCreating] = useState(false)
+
+  if (creating) {
+    return <CreateCheck onBack={() => setCreating(false)} />
+  }
+
   return (
-    <div className="subpage">
+    <div className="subpage check-list">
       <header className="sub-top">
         <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -14,6 +23,11 @@ export default function Checks({ onBack }: Props) {
       <main className="sub-body">
         <p className="sub-placeholder">暂无支票</p>
       </main>
+      <div className="check-list-bar">
+        <button type="button" className="check-next" onClick={() => setCreating(true)}>
+          新建量子支票
+        </button>
+      </div>
     </div>
   )
 }

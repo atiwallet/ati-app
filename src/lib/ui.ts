@@ -1,9 +1,14 @@
 const TUNNEL_KEY = 'ui:tunnel'
 const THEME_KEY = 'ui:theme'
 const QUANTUM_KEY = 'ui:quantum'
+const PRO_KEY = 'ui:pro'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
 export type QuantumTheme = 'silver' | 'green'
+
+export function loadPro(): boolean {
+  return localStorage.getItem(PRO_KEY) === '1'
+}
 
 export function loadTunnelVisible(): boolean {
   const s = localStorage.getItem(TUNNEL_KEY)

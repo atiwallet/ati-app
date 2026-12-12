@@ -1,0 +1,53 @@
+export const ASSETS = ['USDT', 'ETH', 'BTC'] as const
+
+export type CheckAsset = (typeof ASSETS)[number]
+
+/** Same figures the wallet surfaces show today. */
+export const AVAILABLE: Record<CheckAsset, number> = {
+  USDT: 0,
+  ETH: 0,
+  BTC: 0,
+}
+
+/** Demo USDT price per 1 unit. USDT is exact; ETH/BTC match the fiat table's fixed-rate approach. */
+const USDT_PER_UNIT: Record<CheckAsset, number> = {
+  USDT: 1,
+  ETH: 3500,
+  BTC: 95000,
+}
+
+const FREE_CAP_U = 100
+
+export function amountValue(raw: string): number {
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : 0
+}
+
+export function pushKey(raw: string, key: string): string {
+  if (key === 'del') {
+    if (raw.length <= 1) return '0'
+    const next = raw.slice(0, -1)
+    return next === '' ? '0' : next
+  }
+  if (key === '.') {
+    if (raw.includes('.')) return raw
+    return `${raw}.`
+  }
+  if (!/^[0-9]$/.test(key)) return raw
+  const digits = raw.replace('.', '')
+  if (raw !== '0' && digits.length >= 12) return raw
+  const dot = raw.indexOf('.')
+  if (dot !== -1 && raw.length - dot - 1 >= 8) return raw
+  if (raw === '0') return key
+  return raw + key
+}
+
+export function canAdvance(raw: string, available: number): boolean {
+  const n = amountValue(raw)
+  return n > 0 && n <= available
+}
+
+export function exceedsFreeCap(raw: string, asset: CheckAsset, subscribed: boolean): boolean {
+  if (subscribed) return false
+  return amountValue(raw) * USDT_PER_UNIT[asset] > FREE_CAP_U
+}
