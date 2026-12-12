@@ -121,9 +121,6 @@ export default function Home({ address: _address }: { address: string }) {
         <div className="brand-row">
           <div className="brand">
             <HeaderLogo />
-            <span className="brand-ati">ATI</span>
-            <span className="brand-rule" aria-hidden />
-            <span className="brand-sub">WELLAT</span>
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>

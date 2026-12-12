@@ -74,10 +74,7 @@ button {
   -webkit-touch-callout: none;
 }
 
-.header-logo.is-line {
-  background: #000;
-}
-
+.header-logo.is-line,
 .header-logo.is-color,
 .header-logo.is-ring {
   background: transparent;
@@ -225,27 +222,6 @@ html.is-pulling textarea {
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-.brand-ati {
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: var(--text);
-  line-height: 1;
-}
-
-.brand-rule {
-  width: 1px;
-  height: 16px;
-  background: var(--line);
-}
-
-.brand-sub {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--mute);
 }
 
 .brand-icons {
