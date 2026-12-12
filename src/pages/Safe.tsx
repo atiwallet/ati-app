@@ -99,6 +99,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     <div className="qw">
       <div className="qw-beam" aria-hidden />
       <header className="qw-top">
+        <img className="header-logo qw-logo" src="/logo_arms.png" alt="" />
         <div className="qw-brand">ATI</div>
         <button type="button" className="qw-menu" onClick={onBack} aria-label="返回">
           <MenuBars />

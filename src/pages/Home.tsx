@@ -119,7 +119,7 @@ export default function Home({ address: _address }: { address: string }) {
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">
-            <span className="gold-fill gold-fill--brand" aria-hidden />
+            <img className="header-logo" src="/logo_arms.png" alt="" />
             <span className="brand-ati">ATI</span>
             <span className="brand-rule" aria-hidden />
             <span className="brand-sub">WELLAT</span>

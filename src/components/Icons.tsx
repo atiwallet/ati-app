@@ -145,22 +145,6 @@ export function Send(props: IconProps) {
   )
 }
 
-/** Square frame + diamond — brand mark */
-export function BrandMark(props: IconProps) {
-  const { size, strokeWidth, className, gradientId } = base(props)
-  const id = gradientId ?? 'ati-brand-gold'
-  const paint = `url(#${id})`
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <defs>
-        <GoldGradient id={id} />
-      </defs>
-      <rect x="3" y="3" width="18" height="18" stroke={paint} strokeWidth={strokeWidth} />
-      <path d="M12 5.5L18.5 12 12 18.5 5.5 12 12 5.5z" stroke={paint} strokeWidth={strokeWidth} strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 /** Share / export (box + up arrow) */
 export function Share(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)

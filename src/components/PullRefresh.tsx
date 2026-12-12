@@ -23,6 +23,8 @@ export default function PullRefresh({ top, onRefresh }: Props) {
     const stop = () => {
       active = false
       pointerId = -1
+      document.documentElement.classList.remove('is-pulling')
+      window.getSelection()?.removeAllRanges()
       if (dy > 64) {
         dy = 88
         setPull(88)
@@ -46,6 +48,9 @@ export default function PullRefresh({ top, onRefresh }: Props) {
       startY = e.clientY
       pointerId = e.pointerId
       active = true
+      document.documentElement.classList.add('is-pulling')
+      window.getSelection()?.removeAllRanges()
+      if (e.cancelable) e.preventDefault()
     }
 
     const onMove = (e: PointerEvent) => {
@@ -63,7 +68,7 @@ export default function PullRefresh({ top, onRefresh }: Props) {
         return
       }
       if (e.cancelable) e.preventDefault()
-      dy = Math.min((delta - 8) * 0.55, 120)
+      dy = Math.min((delta - 8) * 0.55, 140)
       setPull(dy)
     }
 
@@ -88,7 +93,7 @@ export default function PullRefresh({ top, onRefresh }: Props) {
 
   return (
     <div className="pull-zone" style={{ top, height: pull }}>
-      <img className="pull-mark" src="/refresh_noble.png" alt="" />
+      <img className="pull-mark" src="/refresh_color.png" alt="" />
     </div>
   )
 }
