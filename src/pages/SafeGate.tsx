@@ -28,7 +28,10 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   }
 
   return (
-    <div className="subpage">
+    <div className="subpage safe-gate-page">
+      <div className="vault-watermark" aria-hidden>
+        <img src="/vault_garuda.png" alt="" draggable={false} />
+      </div>
       <header className="sub-top">
         <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -38,7 +41,6 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         <h1 className="sub-title">量子隧道</h1>
       </header>
       <main className="sub-body safe-gate">
-        <img className="vault-emblem" src="/vault_garuda.png" alt="" draggable={false} />
         <p className="safe-sub">独立金库 · 与主库隔离</p>
         <input
           className={`lock-input${err ? ' is-err' : ''}`}
