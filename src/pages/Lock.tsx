@@ -23,7 +23,7 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
     <div className="lock">
       <div className="lock-inner">
         <HeaderLogo className="lock-logo" />
-        <img className="lock-splash" src="/entry_arms.png" alt="" />
+        <img className="lock-splash" src="/entry_arms.svg" alt="" />
         <div className="lock-brand">ATI</div>
         <input
           className={`lock-input${err ? ' is-err' : ''}`}

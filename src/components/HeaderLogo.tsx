@@ -4,7 +4,7 @@ const MODES = ['line', 'color', 'ring'] as const
 type Mode = (typeof MODES)[number]
 
 const SRC: Record<Mode, string> = {
-  line: '/logo_smirk_line.png',
+  line: '/logo_smirk_line.svg',
   color: '/logo_smirk_color.png',
   ring: '/logo_smirk_ring.png',
 }
