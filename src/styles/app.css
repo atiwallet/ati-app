@@ -1550,3 +1550,226 @@ button {
   opacity: 0.55;
   cursor: default;
 }
+
+.check-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.check-row > span:first-child {
+  color: var(--mute);
+  flex-shrink: 0;
+}
+
+.check-row > span:last-child,
+.check-row strong {
+  color: var(--text);
+  text-align: right;
+}
+
+.check-row-amt {
+  align-items: flex-end;
+  padding: 8px 0 16px;
+}
+
+.check-row-amt strong {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+
+.check-row-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.check-row-note {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.check-net-err {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #e24c4c;
+}
+
+.check-sign {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.check-spinner {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: check-spin 0.8s linear infinite;
+}
+
+@keyframes check-spin {
+  to { transform: rotate(360deg); }
+}
+
+.check-success {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+}
+
+.check-mark-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  transform-origin: 32px 32px;
+  animation: check-pop 0.45s ease;
+}
+
+.check-mark-tick {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+  animation: check-draw 0.55s ease 0.2s forwards;
+}
+
+@keyframes check-pop {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.check-success-title {
+  margin: 20px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.check-success-amt {
+  margin: 12px 0 0;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
+.check-success-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 36px;
+}
+
+.check-success-btn {
+  flex: 1;
+  height: 52px;
+  border: 1.5px solid var(--gold);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.check-success-btn.is-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.check-face {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+.check-face-card {
+  width: 100%;
+  max-width: 320px;
+  padding: 28px 20px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.check-face-icon {
+  color: var(--gold);
+}
+
+.check-face-title {
+  margin: 12px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.check-face-msg {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.check-face-card .check-next {
+  margin-top: 4px;
+}
+
+.check-face-cancel {
+  margin-top: 12px;
+  padding: 8px;
+  color: var(--mute);
+  font-size: 14px;
+  background: none;
+}

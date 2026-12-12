@@ -10,6 +10,7 @@ type Props = {
   onNote: (note: string) => void
   token: string
   onBack: () => void
+  onNext: () => void
 }
 
 function LinkIcon() {
@@ -30,7 +31,7 @@ function ScanIcon() {
   )
 }
 
-export default function CheckClaim({ subscribed, method, onMethod, note, onNote, token, onBack }: Props) {
+export default function CheckClaim({ subscribed, method, onMethod, note, onNote, token, onBack, onNext }: Props) {
   const link = placeholderClaim(token)
   const [qr, setQr] = useState<string | null>(null)
 
@@ -149,7 +150,7 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
       </div>
 
       <div className="check-footer">
-        <button type="button" className="check-next">
+        <button type="button" className="check-next" onClick={onNext}>
           下一步
         </button>
       </div>

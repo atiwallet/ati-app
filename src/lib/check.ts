@@ -77,3 +77,13 @@ export function clipNote(value: string): string {
 export function placeholderClaim(token: string): string {
   return `placeholder://ati-check/${token}`
 }
+
+export function claimLabel(method: ClaimMethod): string {
+  return method === 'link' ? '专属链接' : '当面扫码'
+}
+
+/** No chain fee oracle in the app. Display-only placeholder in the required estimate shape. */
+export const NETWORK_FEE_LABEL = '~0.21 USDT'
+
+/** No business fee schedule was specified. Placeholder, not a quoted tariff. */
+export const PAYABLE_FEE_LABEL = '0 USDT'
