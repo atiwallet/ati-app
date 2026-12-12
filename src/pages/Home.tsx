@@ -13,6 +13,7 @@ import Safe from './Safe'
 import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
+import PullRefresh from '../components/PullRefresh'
 
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
@@ -131,6 +132,13 @@ export default function Home({ address: _address }: { address: string }) {
         </div>
       </header>
 
+      <PullRefresh
+        top={78}
+        onRefresh={() => {
+          setFiat(loadFiat())
+          setTunnelVisible(loadTunnelVisible())
+        }}
+      />
       <main className="scroll">
         <div className="wallet-row">
           <button type="button" className="wallet-name">

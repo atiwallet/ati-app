@@ -13,6 +13,7 @@ import {
 } from '../lib/ui'
 import type { Fiat } from '../lib/fiat'
 import FiatSelect from './FiatSelect'
+import PullRefresh from '../components/PullRefresh'
 
 type Props = {
   onBack: () => void
@@ -59,6 +60,18 @@ export default function Settings({
         </button>
         <h1 className="sub-title">设置</h1>
       </header>
+      <PullRefresh
+        top={56}
+        onRefresh={() => {
+          setOn(tunnelVisible)
+          const nextTheme = loadTheme()
+          setTheme(nextTheme)
+          applyTheme(nextTheme)
+          const nextQuantum = loadQuantum()
+          setQuantum(nextQuantum)
+          applyQuantum(nextQuantum)
+        }}
+      />
       <main className="sub-body settings-body">
         <div className="settings-group">
           <div className="settings-group-title">货币</div>

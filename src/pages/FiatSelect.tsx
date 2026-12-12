@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { FIATS, loadFiat, saveFiat, type Fiat } from '../lib/fiat'
+import PullRefresh from '../components/PullRefresh'
 
 type Props = {
   onBack: () => void
@@ -31,6 +32,7 @@ export default function FiatSelect({ onBack, onSelect }: Props) {
         <h1 className="sub-title">计价法币</h1>
       </header>
 
+      <PullRefresh top={56} onRefresh={() => setCurrent(loadFiat().code)} />
       <main className="sub-body fiat-select-body">
         <div className="fiat-search-wrap">
           <input

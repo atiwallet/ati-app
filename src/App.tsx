@@ -40,10 +40,17 @@ function App() {
   }, [phase])
 
   if (phase === 'unlocked') {
-    return <Home address={address} />
+    return (
+      <>
+        <img className="app-logo" src="/logo_arms.png" alt="" />
+        <Home address={address} />
+      </>
+    )
   }
 
   return (
+    <>
+      <img className="app-logo" src="/logo_arms.png" alt="" />
     <Lock onUnlock={async (pw) => {
       let vault = load('main') as Vault | null
       if (!vault) {
@@ -56,6 +63,7 @@ function App() {
       unlockedAtRef.current = Date.now()
       setPhase(() => 'unlocked')
     }} />
+    </>
   )
 }
 

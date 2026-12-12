@@ -21,6 +21,7 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
   return (
     <div className="lock">
       <div className="lock-inner">
+        <img className="lock-splash" src="/splash_smirk.png" alt="" />
         <img className="lock-mark" src="/icon-a.svg" alt="" width={64} height={64} />
         <div className="lock-brand">ATI</div>
         <input

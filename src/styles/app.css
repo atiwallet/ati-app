@@ -46,11 +46,51 @@ button {
 /* —— Lock —— */
 .lock {
   min-height: 100svh;
-  background: var(--bg);
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px 20px;
+}
+
+.lock-splash {
+  display: block;
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  background: #000;
+  margin-bottom: 20px;
+}
+
+.app-logo {
+  position: fixed;
+  z-index: 30;
+  top: calc(13px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  background: #000;
+  pointer-events: none;
+}
+
+.pull-zone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+.pull-mark {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #000;
 }
 
 .lock-inner {
@@ -151,7 +191,7 @@ button {
 
 .brand-row {
   height: 56px;
-  padding: 0 16px;
+  padding: 0 16px 0 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -629,7 +669,7 @@ button {
   right: 0;
   z-index: 20;
   height: 56px;
-  padding: 0 8px;
+  padding: 0 8px 0 52px;
   display: flex;
   align-items: center;
   gap: 4px;

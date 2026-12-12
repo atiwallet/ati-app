@@ -4,6 +4,7 @@ import { loadIssuedChecks, type IssuedCheck } from '../lib/issuedChecks'
 import { loadPro } from '../lib/ui'
 import CreateCheck from './CreateCheck'
 import Subscribe from './Subscribe'
+import PullRefresh from '../components/PullRefresh'
 
 type Props = { onBack: () => void }
 type Page = 'list' | 'create' | 'subscribe'
@@ -51,6 +52,13 @@ export default function Checks({ onBack }: Props) {
         </button>
         <h1 className="sub-title">量子支票</h1>
       </header>
+      <PullRefresh
+        top={56}
+        onRefresh={() => {
+          setRows(loadIssuedChecks())
+          setSubscribed(loadPro())
+        }}
+      />
       <main className="sub-body">
         {rows.length === 0 ? (
           <p className="sub-placeholder">暂无支票</p>
