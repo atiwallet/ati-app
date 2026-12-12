@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-const KEY = 'ui:logo'
 const MODES = ['line', 'color', 'ring'] as const
 type Mode = (typeof MODES)[number]
 
@@ -10,28 +9,22 @@ const SRC: Record<Mode, string> = {
   ring: '/logo_smirk_ring.png',
 }
 
-function readMode(): Mode {
-  try {
-    const v = localStorage.getItem(KEY)
-    if (v === 'line' || v === 'color' || v === 'ring') return v
-  } catch {
-    /* private mode */
-  }
-  return 'line'
+let sessionMode: Mode = 'line'
+
+try {
+  localStorage.removeItem('ui:logo')
+} catch {
+  /* private mode */
 }
 
 export default function HeaderLogo({ className = '' }: { className?: string }) {
-  const [mode, setMode] = useState<Mode>(readMode)
+  const [mode, setMode] = useState<Mode>(sessionMode)
   const lastTap = useRef(0)
 
   useEffect(() => {
-    const sync = () => setMode(readMode())
+    const sync = () => setMode(sessionMode)
     window.addEventListener('ati-logo', sync)
-    window.addEventListener('storage', sync)
-    return () => {
-      window.removeEventListener('ati-logo', sync)
-      window.removeEventListener('storage', sync)
-    }
+    return () => window.removeEventListener('ati-logo', sync)
   }, [])
 
   const onPointerUp = (e: React.PointerEvent<HTMLImageElement>) => {
@@ -41,12 +34,8 @@ export default function HeaderLogo({ className = '' }: { className?: string }) {
     if (gap > 340 || gap < 30) return
     lastTap.current = 0
     e.preventDefault()
-    const next = MODES[(MODES.indexOf(readMode()) + 1) % MODES.length]
-    try {
-      localStorage.setItem(KEY, next)
-    } catch {
-      /* ignore */
-    }
+    const next = MODES[(MODES.indexOf(sessionMode) + 1) % MODES.length]
+    sessionMode = next
     setMode(next)
     window.dispatchEvent(new Event('ati-logo'))
   }
