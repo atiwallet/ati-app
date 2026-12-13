@@ -20,6 +20,9 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
 
   return (
     <div className="lock">
+      <div className="lock-watermark" aria-hidden>
+        <img src="/entry_arms.svg" alt="" draggable={false} />
+      </div>
       <div className="lock-inner">
         <div className="lock-brand">ATI</div>
         <input
