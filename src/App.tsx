@@ -3,7 +3,7 @@ import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
 import { createVault, readMnemonic, unlock as unlockVault, type Vault } from './lib/vault'
-import { a2hsRequired, clearA2hsRequired, isBackupDone, markA2hsRequired, markBackupDone, markNeedsBackup, needsBackup } from './lib/backup'
+import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from './lib/backup'
 import { isStandalone } from './lib/pwa'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
@@ -13,15 +13,13 @@ import MnemonicBackup from './components/MnemonicBackup'
 type Phase = 'locked' | 'a2hs' | 'backup' | 'unlocked'
 
 function App() {
-  const [phase, setPhase] = useState<Phase>('locked')
+  const [phase, setPhase] = useState<Phase>(() => (isStandalone() ? 'locked' : 'a2hs'))
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
   const unlockedAtRef = useRef(0)
-  const pwRef = useRef('')
 
   const enterHome = () => {
     setWords(null)
-    pwRef.current = ''
     unlockedAtRef.current = Date.now()
     setPhase('unlocked')
   }
@@ -32,8 +30,7 @@ function App() {
     clearSafe()
     setAddress('')
     setWords(null)
-    pwRef.current = ''
-    setPhase('locked')
+    setPhase(isStandalone() ? 'locked' : 'a2hs')
   }
 
   const lockRef = useRef(lock)
@@ -58,19 +55,7 @@ function App() {
     if (phase !== 'a2hs') return
     const media = window.matchMedia('(display-mode: standalone)')
     const go = () => {
-      if (!isStandalone()) return
-      clearA2hsRequired()
-      const vault = load('main') as Vault | null
-      const password = pwRef.current
-      if (!vault || !password) return
-      if (!(needsBackup('main') && !isBackupDone('main'))) {
-        enterHome()
-        return
-      }
-      void readMnemonic(vault, password).then(phrase => {
-        setWords(phrase.trim().split(/\s+/))
-        setPhase('backup')
-      }).catch(() => {})
+      if (isStandalone()) setPhase('locked')
     }
     media.addEventListener('change', go)
     return () => media.removeEventListener('change', go)
@@ -106,17 +91,10 @@ function App() {
         vault = created.vault
         save('main', vault)
         markNeedsBackup('main')
-        if (!isStandalone()) markA2hsRequired()
       }
       const account = await unlockVault(vault, pw)
       setAccount(account)
       setAddress(account.address)
-      pwRef.current = pw
-      if (a2hsRequired() && !isStandalone()) {
-        setPhase('a2hs')
-        return
-      }
-      if (isStandalone()) clearA2hsRequired()
       if (needsBackup('main') && !isBackupDone('main')) {
         const phrase = await readMnemonic(vault, pw)
         setWords(phrase.trim().split(/\s+/))

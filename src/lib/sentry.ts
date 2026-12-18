@@ -25,9 +25,18 @@ function looksLikeSecret(value: string) {
   return false
 }
 
+function redactText(value: string) {
+  if (looksLikeSecret(value)) return '[redacted]'
+  return value
+    .replace(/0x[0-9a-fA-F]{40,}/g, '[redacted-addr]')
+    .replace(/\bbc1[a-zA-HJ-NP-Z0-9]{20,}\b/g, '[redacted-addr]')
+    .replace(/\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b/g, '[redacted-addr]')
+    .replace(/\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/g, '[redacted-addr]')
+}
+
 function scrub(value: unknown, depth = 0): unknown {
   if (depth > 6) return '[truncated]'
-  if (typeof value === 'string') return looksLikeSecret(value) ? '[redacted]' : value
+  if (typeof value === 'string') return redactText(value)
   if (typeof value !== 'object' || value == null) return value
   if (Array.isArray(value)) return value.map(item => scrub(item, depth + 1))
   const out: Record<string, unknown> = {}
@@ -55,6 +64,13 @@ export function initSentry() {
   Sentry.init({
     dsn,
     enabled: true,
+    beforeBreadcrumb(breadcrumb) {
+      try {
+        return scrubBreadcrumb(breadcrumb)
+      } catch {
+        return null
+      }
+    },
     beforeSend(event) {
       try {
         return scrubEvent(event)
@@ -66,13 +82,33 @@ export function initSentry() {
   installFetchReporting()
 }
 
-function safeUrl(raw: string) {
+function reportUrl(raw: string) {
   try {
     const url = new URL(raw, location.href)
-    return `${url.origin}${url.pathname}`
+    return `${url.origin}${redactText(url.pathname)}`
   } catch {
     return 'invalid-url'
   }
+}
+
+type Crumb = {
+  category?: string
+  message?: string
+  data?: Record<string, unknown>
+}
+
+function scrubBreadcrumb(breadcrumb: Crumb) {
+  if (breadcrumb.category === 'ui.click' || breadcrumb.category === 'ui.input') return null
+  if (typeof breadcrumb.message === 'string') breadcrumb.message = redactText(breadcrumb.message)
+  if (breadcrumb.data) {
+    const data = { ...breadcrumb.data }
+    if (typeof data.url === 'string') data.url = reportUrl(data.url)
+    breadcrumb.data = scrub(data) as Record<string, unknown>
+  }
+  if (breadcrumb.category === 'console' && breadcrumb.data) {
+    breadcrumb.data = scrub(breadcrumb.data) as Record<string, unknown>
+  }
+  return breadcrumb
 }
 
 function isSentryHost(raw: string) {
@@ -91,7 +127,7 @@ async function reportRpc(response: Response, rawUrl: string) {
     Sentry.captureMessage('JSON-RPC error', {
       level: 'error',
       extra: {
-        url: safeUrl(rawUrl),
+        url: reportUrl(rawUrl),
         code,
         message: looksLikeSecret(message) ? '[redacted]' : message.slice(0, 180),
       },
@@ -115,7 +151,7 @@ function installFetchReporting() {
       if (response.status >= 500) {
         Sentry.captureMessage(`HTTP ${response.status}`, {
           level: 'error',
-          extra: { url: safeUrl(raw), status: response.status },
+          extra: { url: reportUrl(raw), status: response.status },
         })
       } else {
         void reportRpc(response, raw)
