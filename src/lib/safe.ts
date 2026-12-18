@@ -64,6 +64,7 @@ export async function createSafe(pw: string) {
   save('safe', blob)
   mnemonic = phrase
   addressIndex = 0
+  return phrase
 }
 
 export async function unlockSafe(pw: string) {
@@ -79,6 +80,21 @@ export async function unlockSafe(pw: string) {
   )
   mnemonic = new TextDecoder().decode(pt)
   addressIndex = 0
+  return mnemonic
+}
+
+export async function readSafeMnemonic(pw: string) {
+  const raw = load('safe')
+  if (!raw || typeof raw !== 'object') throw new Error('no safe')
+  const v = raw as SafeBlob
+  if (!v.salt || !v.iv || !v.ct) throw new Error('no safe')
+  const key = await deriveKey(pw, unb64(v.salt))
+  const pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(v.iv) },
+    key,
+    unb64(v.ct),
+  )
+  return new TextDecoder().decode(pt)
 }
 
 export function nextAddress(): `0x${string}` {

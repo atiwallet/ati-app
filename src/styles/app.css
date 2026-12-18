@@ -196,6 +196,111 @@ html.is-pulling textarea {
   padding: 8px;
 }
 
+.gate-screen {
+  min-height: 100svh;
+  background: #000;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  padding: 32px 20px 40px;
+  overflow: auto;
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 360px;
+}
+
+.gate-title {
+  margin: 24px 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.gate-lead {
+  margin: 0 0 20px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gate-step {
+  margin: 0 0 16px;
+}
+
+.gate-step h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gate-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gate-text-btn {
+  display: block;
+  margin: 16px auto 0;
+  background: none;
+  border: 0;
+  color: var(--mute);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.mnemonic-card {
+  padding-bottom: 24px;
+}
+
+.mnemonic-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mnemonic-word {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.mnemonic-word.is-masked span:last-child {
+  filter: blur(8px);
+  user-select: none;
+}
+
+.mnemonic-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mnemonic-choice {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.settings-crash {
+  margin-top: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--mute);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
 /* —— Home —— */
 .home {
   position: relative;

@@ -15,6 +15,7 @@ import type { Fiat } from '../lib/fiat'
 import FiatSelect from './FiatSelect'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
+import VaultBackup from './VaultBackup'
 
 type Props = {
   onBack: () => void
@@ -40,7 +41,19 @@ export default function Settings({
   const [on, setOn] = useState(tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
   const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
-  const [page, setPage] = useState<'settings' | 'fiat'>('settings')
+  const [page, setPage] = useState<'settings' | 'fiat' | 'backup-main' | 'backup-safe'>('settings')
+  const [crash, setCrash] = useState(false)
+
+  if (crash) throw new Error('test_crash')
+
+  if (page === 'backup-main' || page === 'backup-safe') {
+    return (
+      <VaultBackup
+        kind={page === 'backup-main' ? 'main' : 'safe'}
+        onBack={() => setPage('settings')}
+      />
+    )
+  }
 
   if (page === 'fiat') {
     return (
@@ -128,6 +141,17 @@ export default function Settings({
 
         <div className="settings-group">
           <div className="settings-group-title">安全</div>
+          <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
+            <span className="settings-row-label">备份助记词</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPage('backup-safe')}>
+            <span className="settings-row-label">备份量子金库助记词</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
+            测试崩溃上报
+          </button>
           <label className="settings-row">
             <span className="settings-row-label">显示量子隧道入口</span>
             <input

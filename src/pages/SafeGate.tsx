@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { createSafe, hasSafe, unlockSafe } from '../lib/safe'
+import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from '../lib/backup'
+import MnemonicBackup from '../components/MnemonicBackup'
 
 type Props = {
   onBack: () => void
@@ -11,20 +13,49 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const exists = hasSafe()
+  const [backupWords, setBackupWords] = useState<string[] | null>(null)
+
+  const openVault = (phrase: string) => {
+    if (needsBackup('safe') && !isBackupDone('safe')) {
+      setBackupWords(phrase.trim().split(/\s+/))
+      return
+    }
+    onUnlock()
+  }
 
   const submit = async () => {
     if (busy || !pw) return
     setBusy(true)
     setErr('')
     try {
-      if (exists) await unlockSafe(pw)
-      else await createSafe(pw)
-      onUnlock()
+      if (exists) {
+        const phrase = await unlockSafe(pw)
+        openVault(phrase)
+      } else {
+        const phrase = await createSafe(pw)
+        markNeedsBackup('safe')
+        openVault(phrase)
+      }
     } catch {
       setErr('密码错误')
     } finally {
       setBusy(false)
     }
+  }
+
+  if (backupWords) {
+    return (
+      <MnemonicBackup
+        words={backupWords}
+        title="备份量子金库助记词"
+        forced
+        onDone={() => {
+          markBackupDone('safe')
+          setBackupWords(null)
+          onUnlock()
+        }}
+      />
+    )
   }
 
   return (
