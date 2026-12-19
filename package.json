@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",

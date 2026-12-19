@@ -20,10 +20,16 @@ export default function Splash({ onDone }: Props) {
 
   return (
     <div className={`splash${leaving ? ' is-leaving' : ''}`}>
-      <div className="lock-watermark" aria-hidden>
+      <div className="splash-watermark" aria-hidden>
         <img src="/entry_arms.svg" alt="" draggable={false} />
       </div>
-      <div className="splash-brand">TR Wallet</div>
+      <div className="splash-glow" aria-hidden />
+      <div className="splash-dust" aria-hidden />
+      <div className="splash-center">
+        <div className="splash-badger" aria-hidden />
+        <div className="splash-brand">TR Wallet</div>
+        <div className="splash-tag">DECENTRALIZED DIGITAL WALLET</div>
+      </div>
     </div>
   )
 }

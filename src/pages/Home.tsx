@@ -22,7 +22,7 @@ type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'check
 const ACTIONS = [
   { label: '入账', Icon: Deposit, sheet: null },
   { label: '加油站', Icon: Pump, sheet: null },
-  { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const, accent: true },
+  { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const },
   { label: '充值', Icon: Topup, sheet: null },
   { label: '兑换', Icon: Swap, sheet: 'settle' as const },
   { label: '更多', Icon: More, sheet: 'more' as const },
@@ -122,7 +122,7 @@ export default function Home({ address: _address }: { address: string }) {
           <div className="brand">
             <HeaderLogo />
             <button type="button" className="wallet-name">
-              钱包 <span className="wallet-brand">TR</span> 1
+              钱包 TR 1
               <Caret size={12} />
             </button>
           </div>
@@ -175,7 +175,7 @@ export default function Home({ address: _address }: { address: string }) {
           {ACTIONS.map(({ label, Icon, sheet: target, ...rest }) => (
             <button
               type="button"
-              className={`action${'accent' in rest && rest.accent ? ' is-accent' : ''}`}
+              className="action"
               key={label}
               onClick={
                 'nav' in rest && rest.nav
@@ -191,11 +191,7 @@ export default function Home({ address: _address }: { address: string }) {
                     : undefined
               }
             >
-              {'accent' in rest && rest.accent ? (
-                <span className="gold-fill gold-fill--send" aria-hidden />
-              ) : (
-                <Icon size={28} strokeWidth={2} stroke="currentColor" />
-              )}
+              <Icon size={26} strokeWidth={1.7} stroke="currentColor" />
               <span>{label}</span>
             </button>
           ))}
@@ -211,7 +207,7 @@ export default function Home({ address: _address }: { address: string }) {
         <div className="tokens">
           {TOKENS.map(({ name, sub, bal, Icon }) => (
             <div className="token" key={name}>
-              <span className="token-ico"><Icon size={36} stroke="var(--gold)" /></span>
+              <span className="token-ico"><Icon size={36} /></span>
               <span className="token-copy">
                 <span className="token-name">{name}</span>
                 <span className="token-sub">{sub}</span>
@@ -238,7 +234,12 @@ export default function Home({ address: _address }: { address: string }) {
             onClick={() => setView('safe-gate')}
             aria-label="量子隧道"
           >
-            <span className="ati-orb">TR</span>
+            <span className="tr-mark">
+              <span className="tr-mark-text">TR</span>
+              <svg className="tr-mark-swoosh" viewBox="0 0 48 10" aria-hidden>
+                <path d="M3 7.2C12 2.4 22 1.6 34 4.2c4.2.9 8 2.2 11 3.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+            </span>
           </button>
         ) : null}
         <button type="button" className="tab">

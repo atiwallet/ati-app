@@ -293,29 +293,33 @@ export function User(props: IconProps) {
 }
 
 export function TokenCircle(props: IconProps) {
-  const { size, stroke, strokeWidth, className } = base(props)
+  const { size, className } = base(props)
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <circle cx="12" cy="12" r="8" stroke={stroke} strokeWidth={strokeWidth} />
-      <circle cx="12" cy="12" r="3.5" stroke={stroke} strokeWidth={strokeWidth} />
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
+      <circle cx="18" cy="18" r="16.2" fill="#0E6B4F" stroke="#C9A96A" strokeWidth="1.6" />
+      <path d="M12.2 13.2h11.6M18 13.2v10.4" stroke="#F0D89A" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M13.4 23.6h9.2" stroke="#F0D89A" strokeWidth="2.1" strokeLinecap="round" />
     </svg>
   )
 }
 
 export function TokenDiamond(props: IconProps) {
-  const { size, stroke, strokeWidth, className } = base(props)
+  const { size, className } = base(props)
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M12 4l8 8-8 8-8-8 8-8z" stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
+      <circle cx="18" cy="18" r="16.2" fill="#1A140C" stroke="#C9A96A" strokeWidth="1.6" />
+      <text x="18" y="23.2" textAnchor="middle" fill="#E2CA99" fontSize="16" fontFamily="Inter, sans-serif" fontWeight="700">₿</text>
     </svg>
   )
 }
 
 export function TokenTriangle(props: IconProps) {
-  const { size, stroke, strokeWidth, className } = base(props)
+  const { size, className } = base(props)
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M12 5l8 14H4L12 5z" stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
+      <path d="M18 4.5l11.5 13.2L18 31.5 6.5 17.7 18 4.5z" fill="#2A2114" stroke="#C9A96A" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M18 8.2l7.4 8.6L18 20.2l-7.4-3.4L18 8.2z" fill="#E2CA99" />
+      <path d="M18 20.2l7.4-3.4L18 28.2l-7.4-11.4 7.4 3.4z" fill="#C9A96A" />
     </svg>
   )
 }
