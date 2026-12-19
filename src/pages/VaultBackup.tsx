@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
 import MnemonicBackup from '../components/MnemonicBackup'
+import PinPad from '../components/PinPad'
 import { hasSafe, readSafeMnemonic } from '../lib/safe'
 import { load } from '../lib/store'
 import { readMnemonic, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
+import { isPinMode } from '../lib/pin'
 
 type Props = {
   kind: VaultKind
@@ -18,19 +20,21 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const [words, setWords] = useState<string[] | null>(null)
   const title = kind === 'main' ? '备份助记词' : '备份量子金库助记词'
   const missing = kind === 'safe' && !hasSafe()
+  const pinMode = kind === 'main' && isPinMode()
 
-  const submit = async () => {
-    if (busy || !pw || missing) return
+  const submit = async (value = pw) => {
+    if (busy || !value || missing) return
     setBusy(true)
     setErr('')
     try {
       const phrase = kind === 'main'
-        ? await readMnemonic(load('main') as Vault, pw)
-        : await readSafeMnemonic(pw)
+        ? await readMnemonic(load('main') as Vault, value)
+        : await readSafeMnemonic(value)
       setWords(phrase.trim().split(/\s+/))
       setPw('')
     } catch {
       setErr('密码错误')
+      setPw('')
     } finally {
       setBusy(false)
     }
@@ -72,19 +76,34 @@ export default function VaultBackup({ kind, onBack }: Props) {
         ) : (
           <>
             <p className="safe-sub">输入{kind === 'main' ? '钱包' : '量子金库'}密码后查看助记词</p>
-            <input
-              className={`lock-input${err ? ' is-err' : ''}`}
-              type="password"
-              value={pw}
-              onChange={e => { setPw(e.target.value); setErr('') }}
-              onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-              placeholder="密码"
-              autoComplete="current-password"
-            />
+            {pinMode ? (
+              <PinPad
+                value={pw}
+                error={Boolean(err)}
+                disabled={busy}
+                onChange={value => {
+                  setPw(value)
+                  setErr('')
+                  if (value.length === 4) void submit(value)
+                }}
+              />
+            ) : (
+              <input
+                className={`lock-input${err ? ' is-err' : ''}`}
+                type="password"
+                value={pw}
+                onChange={e => { setPw(e.target.value); setErr('') }}
+                onKeyDown={e => { if (e.key === 'Enter') void submit() }}
+                placeholder="密码"
+                autoComplete="current-password"
+              />
+            )}
             {err ? <div className="lock-err">{err}</div> : null}
-            <button className="lock-btn" type="button" disabled={busy || !pw} onClick={() => void submit()}>
-              查看
-            </button>
+            {pinMode ? null : (
+              <button className="lock-btn" type="button" disabled={busy || !pw} onClick={() => void submit()}>
+                查看
+              </button>
+            )}
           </>
         )}
       </main>

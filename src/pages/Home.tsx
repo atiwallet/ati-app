@@ -122,7 +122,7 @@ export default function Home({ address: _address }: { address: string }) {
           <div className="brand">
             <HeaderLogo />
             <button type="button" className="wallet-name">
-              钱包 Ati 1
+              钱包 <span className="wallet-brand">TR</span> 1
               <Caret size={12} />
             </button>
           </div>
@@ -238,7 +238,7 @@ export default function Home({ address: _address }: { address: string }) {
             onClick={() => setView('safe-gate')}
             aria-label="量子隧道"
           >
-            <span className="ati-orb">ATI</span>
+            <span className="ati-orb">TR</span>
           </button>
         ) : null}
         <button type="button" className="tab">

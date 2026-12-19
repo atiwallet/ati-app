@@ -14,7 +14,7 @@ export default function AddToHome() {
     <div className="gate-screen">
       <div className="gate-card">
         <h1 className="gate-title">添加到主屏幕</h1>
-        <p className="gate-lead">请先把 ATI 添加到主屏幕，再从主屏幕图标打开，才能进入钱包。</p>
+        <p className="gate-lead">请先把 TR 添加到主屏幕，再从主屏幕图标打开，才能进入钱包。</p>
         <section className="gate-step">
           <h2>iPhone · Safari</h2>
           <p>点击底部「分享」→「添加到主屏幕」</p>

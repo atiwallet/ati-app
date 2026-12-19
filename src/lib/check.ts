@@ -91,7 +91,7 @@ export function clipNote(value: string): string {
 }
 
 export function placeholderClaim(token: string): string {
-  return `placeholder://ati-check/${token}`
+  return `placeholder://tr-check/${token}`
 }
 
 export function claimLabel(method: ClaimMethod): string {

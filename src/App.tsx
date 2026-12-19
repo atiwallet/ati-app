@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
@@ -9,11 +9,13 @@ import Lock from './pages/Lock'
 import Home from './pages/Home'
 import AddToHome from './components/AddToHome'
 import MnemonicBackup from './components/MnemonicBackup'
+import Splash from './components/Splash'
+import CreateWallet from './pages/CreateWallet'
 
-type Phase = 'locked' | 'a2hs' | 'backup' | 'unlocked'
+type Phase = 'locked' | 'a2hs' | 'splash' | 'create' | 'backup' | 'unlocked'
 
 function App() {
-  const [phase, setPhase] = useState<Phase>(() => (isStandalone() ? 'locked' : 'a2hs'))
+  const [phase, setPhase] = useState<Phase>(() => (isStandalone() ? 'splash' : 'a2hs'))
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
   const unlockedAtRef = useRef(0)
@@ -22,6 +24,17 @@ function App() {
     setWords(null)
     unlockedAtRef.current = Date.now()
     setPhase('unlocked')
+  }
+
+  const afterSplash = useCallback(() => {
+    setPhase(load('main') ? 'locked' : 'create')
+  }, [])
+
+  const openVault = async (vault: Vault, pw: string) => {
+    const account = await unlockVault(vault, pw)
+    setAccount(account)
+    setAddress(account.address)
+    return account
   }
 
   const lock = () => {
@@ -55,7 +68,7 @@ function App() {
     if (phase !== 'a2hs') return
     const media = window.matchMedia('(display-mode: standalone)')
     const go = () => {
-      if (isStandalone()) setPhase('locked')
+      if (isStandalone()) setPhase('splash')
     }
     media.addEventListener('change', go)
     return () => media.removeEventListener('change', go)
@@ -67,6 +80,26 @@ function App() {
 
   if (phase === 'a2hs') {
     return <AddToHome />
+  }
+
+  if (phase === 'splash') {
+    return <Splash onDone={afterSplash} />
+  }
+
+  if (phase === 'create') {
+    return (
+      <CreateWallet
+        onMnemonicReady={async ({ vault, mnemonic, pin }) => {
+          await openVault(vault, pin)
+          setWords(mnemonic.trim().split(/\s+/))
+          setPhase('backup')
+        }}
+        onIcloudReady={async ({ vault, pin }) => {
+          await openVault(vault, pin)
+          enterHome()
+        }}
+      />
+    )
   }
 
   if (phase === 'backup' && words) {
@@ -92,9 +125,7 @@ function App() {
         save('main', vault)
         markNeedsBackup('main')
       }
-      const account = await unlockVault(vault, pw)
-      setAccount(account)
-      setAddress(account.address)
+      await openVault(vault, pw)
       if (needsBackup('main') && !isBackupDone('main')) {
         const phrase = await readMnemonic(vault, pw)
         setWords(phrase.trim().split(/\s+/))
