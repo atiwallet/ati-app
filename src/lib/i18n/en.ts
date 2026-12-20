@@ -158,6 +158,7 @@ export const en = {
   receiveScan: 'Scan to receive',
   crashTitle: 'Something went wrong',
   reload: 'Reload',
+  refresh: 'Refresh',
   keypad: 'Number pad',
   crashTest: 'Test crash report',
   close: 'Close',

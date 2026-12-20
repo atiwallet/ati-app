@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
@@ -7,6 +7,8 @@ import { Sheet } from '../components/Sheet'
 import { clearSafe } from '../lib/safe'
 import { loadTunnelVisible } from '../lib/ui'
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
+import { activeAddress, loadNetwork } from '../lib/chain'
+import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
 import Transfer from './Transfer'
 import SafeGate from './SafeGate'
 import Safe from './Safe'
@@ -21,12 +23,21 @@ type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const TOKENS = [
-  { name: 'USDT', subKey: 'tether', bal: '0.00', Icon: TokenCircle },
-  { name: 'BTC', subKey: 'bitcoin', bal: '0.00', Icon: TokenDiamond },
-  { name: 'ETH', subKey: 'ethereum', bal: '0.00', Icon: TokenTriangle },
+  { name: 'USDT', subKey: 'tether', field: 'usdt', Icon: TokenCircle },
+  { name: 'BTC', subKey: 'bitcoin', field: 'btc', Icon: TokenDiamond },
+  { name: 'ETH', subKey: 'ethereum', field: 'eth', Icon: TokenTriangle },
 ] as const
 
-const BALANCE_USDT = 0
+const EMPTY_BALANCES: BalanceSnapshot = {
+  ok: false,
+  eth: '0.00',
+  usdt: '0.00',
+  btc: '0.00',
+  ethAmount: 0,
+  usdtAmount: 0,
+  btcAmount: 0,
+  ethUsd: null,
+}
 
 function Eye({ open }: { open: boolean }) {
   return (
@@ -46,7 +57,7 @@ function Eye({ open }: { open: boolean }) {
   )
 }
 
-export default function Home({ address: _address }: { address: string }) {
+export default function Home({ address }: { address: string }) {
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
@@ -55,6 +66,62 @@ export default function Home({ address: _address }: { address: string }) {
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
   const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
   const [balVisible, setBalVisible] = useState(true)
+  const [balances, setBalances] = useState<BalanceSnapshot>(EMPTY_BALANCES)
+  const [balanceOffline, setBalanceOffline] = useState(false)
+  const requestId = useRef(0)
+  const abortRef = useRef<AbortController | null>(null)
+  const networkRef = useRef(loadNetwork())
+
+  const refreshBalances = useCallback(async () => {
+    const id = ++requestId.current
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    networkRef.current = loadNetwork()
+    if (navigator.onLine === false) {
+      if (id === requestId.current) setBalanceOffline(true)
+      return
+    }
+    try {
+      const next = await fetchHomeBalances(activeAddress(address), controller.signal)
+      if (id !== requestId.current || controller.signal.aborted) return
+      if (!next.ok) {
+        setBalanceOffline(true)
+        return
+      }
+      setBalances(next)
+      setBalanceOffline(false)
+    } catch {
+      if (id !== requestId.current || controller.signal.aborted) return
+      setBalanceOffline(true)
+    }
+  }, [address])
+
+  useEffect(() => {
+    void refreshBalances()
+    const timer = window.setInterval(() => {
+      if (loadNetwork() !== networkRef.current) {
+        setBalances(EMPTY_BALANCES)
+      }
+      void refreshBalances()
+    }, 10000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshBalances()
+    }
+    const onOnline = () => { void refreshBalances() }
+    const onOffline = () => { setBalanceOffline(true) }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      requestId.current += 1
+      abortRef.current?.abort()
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [refreshBalances])
 
   const close = () => setSheet(null)
 
@@ -145,6 +212,7 @@ export default function Home({ address: _address }: { address: string }) {
         onRefresh={() => {
           setFiat(loadFiat())
           setTunnelVisible(loadTunnelVisible())
+          return refreshBalances()
         }}
       />
       <main className="scroll home-scroll">
@@ -194,22 +262,24 @@ export default function Home({ address: _address }: { address: string }) {
               <Eye open={balVisible} />
             </button>
             <div className="balance-value">
-              <span className="amount" lang="en">
+              <span className="amount" lang="en" data-balance-eth={balances.eth}>
                 {balVisible ? (
-                  <>
-                    <span>0</span>
-                    <span>.</span>
-                    <span>0</span>
-                    <span>0</span>
-                  </>
+                  balances.eth.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
                 ) : (
                   '••••'
                 )}
               </span>
-              {balVisible ? <span className="unit">USDT</span> : null}
+              {balVisible ? <span className="unit">ETH</span> : null}
             </div>
             {balVisible ? (
-              <div className="fiat-line">{formatFiatApprox(BALANCE_USDT, fiat)}</div>
+              <div className="fiat-line">
+                {portfolioUsd(balances) == null ? '≈ —' : formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
+              </div>
+            ) : null}
+            {balanceOffline ? (
+              <button type="button" className="balance-refresh" onClick={() => { void refreshBalances() }}>
+                {t('refresh')}
+              </button>
             ) : null}
             <span className="home-gold-rule" aria-hidden />
           </div>
@@ -255,7 +325,7 @@ export default function Home({ address: _address }: { address: string }) {
             </button>
           </div>
           <div className="tokens">
-            {TOKENS.map(({ name, subKey, bal, Icon }) => (
+            {TOKENS.map(({ name, subKey, field, Icon }) => (
               <div className="token" key={name}>
                 <span className="token-ico"><Icon size={36} /></span>
                 <span className="token-copy">
@@ -263,7 +333,7 @@ export default function Home({ address: _address }: { address: string }) {
                   <span className="token-sub">{t(subKey)}</span>
                 </span>
                 <span className="token-amt">
-                  {balVisible ? bal : '••••'}
+                  {balVisible ? balances[field] : '••••'}
                   <svg className="token-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>

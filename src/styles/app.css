@@ -954,6 +954,22 @@ html.is-pulling textarea {
   font-size: 15px;
 }
 
+.balance-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--home-accent, rgba(232, 201, 138, 0.55));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--home-amount, #F6E7C8);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
 .home-gold-rule {
   display: block;
   width: 46px;
