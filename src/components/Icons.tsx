@@ -323,7 +323,7 @@ export function TokenDiamond(props: IconProps) {
 export function TokenTriangle(props: IconProps) {
   const { size, className } = base(props)
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={`token-eth${className ? ` ${className}` : ''}`} aria-hidden>
       <path d="M18 3.8l10.8 12.6L18 32.2 7.2 16.4 18 3.8z" fill="#D9D6D0" />
       <path d="M18 3.8l10.8 12.6L18 20.6 7.2 16.4 18 3.8z" fill="#F4F1EB" />
       <path d="M18 20.6l10.8-4.2L18 32.2 7.2 16.4 18 20.6z" fill="#B9B4AC" />

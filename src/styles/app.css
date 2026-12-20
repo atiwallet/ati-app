@@ -98,8 +98,18 @@ button {
   filter: brightness(0.28);
 }
 
+[data-theme="light"] .token-eth,
+[data-theme="blush"] .token-eth,
+[data-theme="system"] .token-eth {
+  filter: brightness(0.42) contrast(1.2);
+}
+
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] .header-logo.is-line {
+    filter: none;
+  }
+
+  [data-theme="system"] .token-eth {
     filter: none;
   }
 }
