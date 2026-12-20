@@ -12,14 +12,10 @@ import {
   type Network,
 } from '../lib/chain'
 import {
-  applyQuantum,
   applyTheme,
-  loadQuantum,
   loadTheme,
-  saveQuantum,
   saveTheme,
   saveTunnelVisible,
-  type QuantumTheme,
   type ThemeMode,
 } from '../lib/ui'
 import type { Fiat } from '../lib/fiat'
@@ -32,9 +28,12 @@ type Props = {
   onBack: () => void
   tunnelVisible: boolean
   onTunnelVisible: (on: boolean) => void
+  onEnterSafe: () => void
   fiat: Fiat
   onFiatChange: (fiat: Fiat) => void
 }
+
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel'
 
 const THEME_OPTS: { value: ThemeMode; label: string }[] = [
   { value: 'dark', label: '深色' },
@@ -44,17 +43,27 @@ const THEME_OPTS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: '跟随系统' },
 ]
 
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="sub-back" onClick={onClick} aria-label="返回">
+      <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+
 export default function Settings({
   onBack,
   tunnelVisible,
   onTunnelVisible,
+  onEnterSafe,
   fiat,
   onFiatChange,
 }: Props) {
-  const [on, setOn] = useState(tunnelVisible)
+  const [hidden, setHidden] = useState(!tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
-  const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
-  const [page, setPage] = useState<'settings' | 'fiat' | 'backup-main' | 'backup-safe'>('settings')
+  const [page, setPage] = useState<Page>('settings')
   const [crash, setCrash] = useState(false)
   const [devOpen, setDevOpen] = useState(() => loadDevOpen())
   const [devOn, setDevOn] = useState(() => loadDevOn())
@@ -65,11 +74,11 @@ export default function Settings({
 
   if (crash) throw new Error('test_crash')
 
-  if (page === 'backup-main' || page === 'backup-safe') {
+  if (page === 'backup-main') {
     return (
       <VaultBackup
-        kind={page === 'backup-main' ? 'main' : 'safe'}
-        onBack={() => setPage('settings')}
+        kind="main"
+        onBack={() => setPage('security')}
       />
     )
   }
@@ -83,27 +92,82 @@ export default function Settings({
     )
   }
 
+  if (page === 'hide-tunnel') {
+    return (
+      <div className="subpage">
+        <header className="sub-top">
+          <HeaderLogo />
+          <BackButton onClick={() => setPage('security')} />
+          <h1 className="sub-title">隐藏量子隧道</h1>
+        </header>
+        <main className="sub-body settings-body">
+          <label className="settings-row">
+            <span className="settings-row-label">隐藏量子隧道入口</span>
+            <input
+              className="settings-switch"
+              type="checkbox"
+              checked={hidden}
+              onChange={e => {
+                const nextHidden = e.target.checked
+                setHidden(nextHidden)
+                saveTunnelVisible(!nextHidden)
+                onTunnelVisible(!nextHidden)
+              }}
+            />
+          </label>
+          <p className="settings-hint">
+            {hidden
+              ? '量子隧道入口已从主页隐藏。可在此关闭隐藏以重新显示入口，或直接进入量子隧道，避免无法进入。'
+              : '量子隧道入口显示在主页底部。开启隐藏后，仍可从本页进入量子隧道。'}
+          </p>
+          <button type="button" className="settings-row" onClick={onEnterSafe}>
+            <span className="settings-row-label">进入量子隧道</span>
+            <Caret size={14} />
+          </button>
+        </main>
+      </div>
+    )
+  }
+
+  if (page === 'security') {
+    return (
+      <div className="subpage">
+        <header className="sub-top">
+          <HeaderLogo />
+          <BackButton onClick={() => setPage('settings')} />
+          <h1 className="sub-title">安全</h1>
+        </header>
+        <main className="sub-body settings-body">
+          <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
+            <span className="settings-row-label">备份助记词</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPage('hide-tunnel')}>
+            <span className="settings-row-label">隐藏量子隧道</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
+            测试崩溃上报
+          </button>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="subpage">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        <BackButton onClick={onBack} />
         <h1 className="sub-title">设置</h1>
       </header>
       <PullRefresh
         top={56}
         onRefresh={() => {
-          setOn(tunnelVisible)
+          setHidden(!tunnelVisible)
           const nextTheme = loadTheme()
           setTheme(nextTheme)
           applyTheme(nextTheme)
-          const nextQuantum = loadQuantum()
-          setQuantum(nextQuantum)
-          applyQuantum(nextQuantum)
         }}
       />
       <main className="sub-body settings-body">
@@ -137,54 +201,14 @@ export default function Settings({
               ))}
             </select>
           </label>
-          <div className="settings-row">
-            <span className="settings-row-label">量子主题</span>
-            <div className="quantum-swatches" role="group" aria-label="量子主题">
-              {(['green', 'silver'] as const).map(q => (
-                <button
-                  key={q}
-                  type="button"
-                  className={`quantum-swatch quantum-swatch-${q}${quantum === q ? ' is-on' : ''}`}
-                  aria-label={q === 'green' ? '绿色' : '银色'}
-                  aria-pressed={quantum === q}
-                  onClick={() => {
-                    setQuantum(q)
-                    saveQuantum(q)
-                    applyQuantum(q)
-                  }}
-                />
-              ))}
-            </div>
-          </div>
         </div>
 
         <div className="settings-group">
           <div className="settings-group-title">安全</div>
-          <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
-            <span className="settings-row-label">备份助记词</span>
+          <button type="button" className="settings-row" onClick={() => setPage('security')}>
+            <span className="settings-row-label">安全</span>
             <Caret size={14} />
           </button>
-          <button type="button" className="settings-row" onClick={() => setPage('backup-safe')}>
-            <span className="settings-row-label">备份量子金库助记词</span>
-            <Caret size={14} />
-          </button>
-          <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
-            测试崩溃上报
-          </button>
-          <label className="settings-row">
-            <span className="settings-row-label">显示量子隧道入口</span>
-            <input
-              className="settings-switch"
-              type="checkbox"
-              checked={on}
-              onChange={e => {
-                const v = e.target.checked
-                setOn(v)
-                saveTunnelVisible(v)
-                onTunnelVisible(v)
-              }}
-            />
-          </label>
         </div>
 
         {devOpen ? (

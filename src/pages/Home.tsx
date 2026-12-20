@@ -100,6 +100,7 @@ export default function Home({ address: _address }: { address: string }) {
         }}
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
+        onEnterSafe={() => setView('safe-gate')}
         fiat={fiat}
         onFiatChange={setFiat}
       />

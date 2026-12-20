@@ -1533,6 +1533,40 @@ html.is-pulling textarea {
   flex-shrink: 0;
 }
 
+.settings-hint {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+.qw-settings {
+  background: #0A0908;
+  color: #EDEAE4;
+}
+
+.qw-settings .sub-top {
+  background: #0A0908;
+  border-bottom-color: #2A2A2A;
+}
+
+.qw-settings .quantum-swatch.is-on {
+  border-color: #0A0908;
+}
+
+.qw-settings .sub-title,
+.qw-settings .settings-row-label {
+  color: #EDEAE4;
+}
+
+.qw-settings .settings-row {
+  border-color: #2A2A2A;
+}
+
+.qw-settings .sub-back {
+  color: #EDEAE4;
+}
+
 .settings-select {
   appearance: none;
   min-width: 120px;

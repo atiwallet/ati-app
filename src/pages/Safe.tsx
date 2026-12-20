@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { Sheet, SheetOption } from '../components/Sheet'
-import { Quantum, Transfer } from '../components/Icons'
+import { Caret, Quantum, Transfer } from '../components/Icons'
+import {
+  applyQuantum,
+  loadQuantum,
+  saveQuantum,
+  type QuantumTheme,
+} from '../lib/ui'
+import VaultBackup from './VaultBackup'
 
 type Props = {
   onBack: () => void
@@ -94,6 +101,59 @@ function MenuBars() {
 export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props) {
   const [showBal, setShowBal] = useState(true)
   const [sendOpen, setSendOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [panel, setPanel] = useState<'wallet' | 'settings' | 'backup'>('wallet')
+  const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
+
+  if (panel === 'backup') {
+    return (
+      <VaultBackup
+        kind="safe"
+        onBack={() => setPanel('settings')}
+      />
+    )
+  }
+
+  if (panel === 'settings') {
+    return (
+      <div className="subpage qw-settings">
+        <header className="sub-top">
+          <img className="header-logo" src="/vault_garuda.png" alt="" draggable={false} />
+          <button type="button" className="sub-back" onClick={() => setPanel('wallet')} aria-label="返回">
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <h1 className="sub-title">金库设置</h1>
+        </header>
+        <main className="sub-body settings-body">
+          <div className="settings-row">
+            <span className="settings-row-label">量子主题</span>
+            <div className="quantum-swatches" role="group" aria-label="量子主题">
+              {(['green', 'silver'] as const).map(q => (
+                <button
+                  key={q}
+                  type="button"
+                  className={`quantum-swatch quantum-swatch-${q}${quantum === q ? ' is-on' : ''}`}
+                  aria-label={q === 'green' ? '绿色' : '银色'}
+                  aria-pressed={quantum === q}
+                  onClick={() => {
+                    setQuantum(q)
+                    saveQuantum(q)
+                    applyQuantum(q)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+          <button type="button" className="settings-row" onClick={() => setPanel('backup')}>
+            <span className="settings-row-label">备份量子金库助记词</span>
+            <Caret size={14} />
+          </button>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="qw">
@@ -101,7 +161,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
       <header className="qw-top">
         <img className="header-logo qw-logo" src="/vault_garuda.png" alt="" draggable={false} />
         <div className="qw-brand">TR</div>
-        <button type="button" className="qw-menu" onClick={onBack} aria-label="返回">
+        <button type="button" className="qw-menu" onClick={() => setMenuOpen(true)} aria-label="金库菜单">
           <MenuBars />
         </button>
       </header>
@@ -137,6 +197,30 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
           <SendArrow />
         </button>
       </div>
+
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label="金库菜单">
+        <div className="sheet-title">量子隧道</div>
+        <div className="sheet-options">
+          <SheetOption
+            icon={<Quantum size={24} stroke="var(--gold)" />}
+            title="金库设置"
+            desc="量子主题与金库助记词备份"
+            onClick={() => {
+              setMenuOpen(false)
+              setPanel('settings')
+            }}
+          />
+          <SheetOption
+            icon={<Transfer size={24} stroke="var(--gold)" />}
+            title="退出量子隧道"
+            desc="返回主钱包"
+            onClick={() => {
+              setMenuOpen(false)
+              onBack()
+            }}
+          />
+        </div>
+      </Sheet>
 
       <Sheet open={sendOpen} onClose={() => setSendOpen(false)} label="发送">
         <div className="sheet-title">发送</div>
