@@ -1,16 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
+import ReceiveAddress from '../components/ReceiveAddress'
 import { useI18n } from '../components/I18nProvider'
-import { copyAddress } from '../lib/clipboard'
+import { activeAddress } from '../lib/chain'
+import { renderReceiveQr } from '../lib/receiveQr'
 
-type Props = {
-  address: string
-  onBack: () => void
-}
+type Props = { onBack: () => void }
 
-export default function Receive({ address, onBack }: Props) {
+export default function Receive({ onBack }: Props) {
   const { t } = useI18n()
-  const [copied, setCopied] = useState(false)
+  const [address] = useState(() => activeAddress())
+  const [qr, setQr] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    if (!address) return
+    void renderReceiveQr(address).then(dataUrl => {
+      if (alive) setQr(dataUrl)
+    }).catch(() => {
+      if (alive) setQr(null)
+    })
+    return () => { alive = false }
+  }, [address])
 
   return (
     <div className="subpage">
@@ -23,19 +34,22 @@ export default function Receive({ address, onBack }: Props) {
         </button>
         <h1 className="sub-title">{t('receive')}</h1>
       </header>
-      <main className="sub-body">
-        <p className="settings-hint">{t('receiveAddress')}</p>
-        <div className="private-key-box" data-testid="receive-address">{address}</div>
-        <button
-          className="lock-btn"
-          type="button"
-          data-testid="copy-address"
-          onClick={() => {
-            void copyAddress(address).then(() => setCopied(true))
-          }}
-        >
-          {copied ? t('copied') : t('copyAddress')}
-        </button>
+      <main className="sub-body safe-receive-body">
+        <div className="receive-qr-card">
+          <div className="safe-qr-wrap receive-qr-wrap">
+            <span className="safe-corner safe-corner-tl" aria-hidden />
+            <span className="safe-corner safe-corner-tr" aria-hidden />
+            <span className="safe-corner safe-corner-bl" aria-hidden />
+            <span className="safe-corner safe-corner-br" aria-hidden />
+            {qr ? (
+              <img className="safe-qr receive-qr" src={qr} alt="" width={240} height={240} />
+            ) : (
+              <div className="safe-qr safe-qr-empty receive-qr" />
+            )}
+          </div>
+        </div>
+        {address ? <ReceiveAddress address={address} /> : null}
+        <p className="safe-scan">{t('receiveScan')}</p>
         <p className="settings-hint">{t('clipboardClearsSoon')}</p>
       </main>
     </div>

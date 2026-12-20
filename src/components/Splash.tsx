@@ -31,7 +31,7 @@ export default function Splash({ onDone }: Props) {
       <div className="splash-dust" aria-hidden />
       <div className="splash-center">
         <div className="splash-badger" aria-hidden />
-        <div className="splash-brand">TR Wallet</div>
+        <div className="splash-brand">ATI Wallet</div>
         <div className="splash-tag">DECENTRALIZED DIGITAL WALLET</div>
       </div>
     </div>
