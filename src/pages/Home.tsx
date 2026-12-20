@@ -149,20 +149,20 @@ export default function Home({ address: _address }: { address: string }) {
           <svg className="home-ribbon" viewBox="0 0 390 280" preserveAspectRatio="none" aria-hidden>
             <defs>
               <linearGradient id="homeRibbonFill" x1="0.2" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#3A2C1C" />
-                <stop offset="32%" stopColor="#8A6840" />
-                <stop offset="58%" stopColor="#D4B06A" />
-                <stop offset="78%" stopColor="#7A5A34" />
-                <stop offset="100%" stopColor="#1C1610" />
+                <stop offset="0%" stopColor="var(--home-ribbon-1)" />
+                <stop offset="32%" stopColor="var(--home-ribbon-2)" />
+                <stop offset="58%" stopColor="var(--home-ribbon-3)" />
+                <stop offset="78%" stopColor="var(--home-ribbon-4)" />
+                <stop offset="100%" stopColor="var(--home-ribbon-5)" />
               </linearGradient>
               <linearGradient id="homeRibbonSheen" x1="0" y1="0" x2="1" y2="0.2">
                 <stop offset="0%" stopColor="rgba(246,231,200,0)" />
-                <stop offset="50%" stopColor="rgba(246,231,200,0.5)" />
+                <stop offset="50%" stopColor="var(--home-sheen)" />
                 <stop offset="100%" stopColor="rgba(246,231,200,0.05)" />
               </linearGradient>
               <linearGradient id="homeSideShade" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="rgba(10,9,8,0)" />
-                <stop offset="100%" stopColor="rgba(10,9,8,0.72)" />
+                <stop offset="100%" stopColor="var(--home-shade)" />
               </linearGradient>
             </defs>
             <path
@@ -175,9 +175,9 @@ export default function Home({ address: _address }: { address: string }) {
               opacity="0.5"
             />
             <path fill="url(#homeSideShade)" d="M292 0H390V236C358 246 324 226 292 236Z" />
-            <path fill="none" stroke="#E8C98A" strokeWidth="1.15" d="M248 4C286 0 322 6 390 0" />
-            <path fill="none" stroke="#E8C98A" strokeWidth="1.1" d="M0 238C108 262 196 250 258 228C300 214 340 252 390 228" />
-            <path fill="none" stroke="rgba(232,201,138,0.9)" strokeWidth="1.15" d="M248 4C236 28 244 86 214 122C176 168 110 214 0 186" />
+            <path fill="none" stroke="var(--home-accent)" strokeWidth="1.15" d="M248 4C286 0 322 6 390 0" />
+            <path fill="none" stroke="var(--home-accent)" strokeWidth="1.1" d="M0 238C108 262 196 250 258 228C300 214 340 252 390 228" />
+            <path fill="none" stroke="var(--home-accent)" strokeWidth="1.15" d="M248 4C236 28 244 86 214 122C176 168 110 214 0 186" />
           </svg>
 
           <div className="home-balance">

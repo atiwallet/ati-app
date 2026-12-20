@@ -92,6 +92,17 @@ button {
   background: transparent;
 }
 
+[data-theme="light"] .header-logo.is-line,
+[data-theme="system"] .header-logo.is-line {
+  filter: brightness(0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .header-logo.is-line {
+    filter: none;
+  }
+}
+
 html.is-pulling,
 html.is-pulling * {
   -webkit-user-select: none;
@@ -842,12 +853,12 @@ html.is-pulling textarea {
 
 /* —— Home curve mockup —— */
 .home-curve {
-  background: #070605;
+  background: var(--home-bg);
   padding-top: 78px;
 }
 
 .home-topbar {
-  background: #070605;
+  background: var(--home-bg);
   border-bottom: 0;
 }
 
@@ -858,9 +869,9 @@ html.is-pulling textarea {
   height: 40px;
   padding: 0 12px 0 6px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 176, 106, 0.38);
-  background: linear-gradient(180deg, rgba(48, 38, 26, 0.92) 0%, rgba(22, 18, 14, 0.96) 100%);
-  color: #F3EEE4;
+  border: 1px solid var(--home-pill-border);
+  background: linear-gradient(180deg, var(--home-pill-top) 0%, var(--home-pill-bot) 100%);
+  color: var(--home-text);
 }
 
 .home-logo {
@@ -869,7 +880,7 @@ html.is-pulling textarea {
   flex-basis: 30px;
   border-radius: 50%;
   object-fit: cover;
-  background: #1A140E;
+  background: var(--home-logo-bg);
 }
 
 .wallet-pill-name {
@@ -906,7 +917,7 @@ html.is-pulling textarea {
 }
 
 .home-curve .bal-label {
-  color: #C8C2B6;
+  color: var(--home-mute);
 }
 
 .home-curve .balance-value {
@@ -917,18 +928,18 @@ html.is-pulling textarea {
   font-size: 52px;
   font-weight: 600;
   background: none;
-  color: #F6E7C8;
-  -webkit-text-fill-color: #F6E7C8;
+  color: var(--home-amount);
+  -webkit-text-fill-color: var(--home-amount);
 }
 
 .home-curve .balance-value .unit {
-  color: #B7B0A4;
+  color: var(--home-unit);
   font-size: 15px;
 }
 
 .home-curve .fiat-line {
   margin-top: 6px;
-  color: #A9A296;
+  color: var(--home-fiat);
   font-size: 15px;
 }
 
@@ -938,7 +949,7 @@ html.is-pulling textarea {
   height: 2px;
   margin-top: 14px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F0D7A0, #C89D54);
+  background: linear-gradient(90deg, var(--home-accent-soft), var(--home-accent-deep));
   box-shadow: 0 0 8px rgba(232, 201, 138, 0.35);
 }
 
@@ -961,18 +972,18 @@ html.is-pulling textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #F0D7A0;
+  color: var(--home-accent-soft);
   font-size: 13px;
 }
 
 .home-side-btn span {
-  color: #F3EEE4;
+  color: var(--home-text);
 }
 
 .home-side-rule {
   width: 54px;
   height: 1px;
-  background: rgba(232, 201, 138, 0.28);
+  background: var(--home-line);
 }
 
 .home-quick {
@@ -992,12 +1003,12 @@ html.is-pulling textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #E8C98A;
+  color: var(--home-accent);
   font-size: 13px;
 }
 
 .home-quick-btn span {
-  color: #F3EEE4;
+  color: var(--home-text);
 }
 
 .home-quick-btn:not(:last-child)::after {
@@ -1007,7 +1018,7 @@ html.is-pulling textarea {
   right: 0;
   width: 1px;
   height: 42px;
-  background: rgba(232, 201, 138, 0.28);
+  background: var(--home-line);
   transform: rotate(18deg);
 }
 
@@ -1015,9 +1026,9 @@ html.is-pulling textarea {
   position: relative;
   margin-top: 4px;
   padding: 28px 18px 18px;
-  border-top: 1px solid rgba(232, 201, 138, 0.42);
+  border-top: 1px solid var(--home-line);
   border-radius: 42px 18px 0 0;
-  background: linear-gradient(180deg, #2A2218 0%, #14110E 38%, #0C0B0A 100%);
+  background: linear-gradient(180deg, var(--home-sheet-1) 0%, var(--home-sheet-2) 38%, var(--home-sheet-3) 100%);
 }
 
 .token-sheet-pill {
@@ -1027,19 +1038,19 @@ html.is-pulling textarea {
   width: 42px;
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F0D7A0, #C89D54);
+  background: linear-gradient(90deg, var(--home-accent-soft), var(--home-accent-deep));
 }
 
 .home-curve .token-head {
   margin-top: 0;
-  color: #F3EEE4;
+  color: var(--home-text);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .home-curve .plus {
-  color: #F3EEE4;
+  color: var(--home-text);
 }
 
 .home-curve .tokens {
@@ -1049,14 +1060,14 @@ html.is-pulling textarea {
 
 .home-curve .token {
   padding: 16px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--home-rule);
 }
 
 .home-curve .token-amt {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #F3EEE4;
+  color: var(--home-text);
 }
 
 .token-chevron {
@@ -1064,16 +1075,16 @@ html.is-pulling textarea {
 }
 
 .home-curve .bottombar {
-  background: #0A0908;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--home-bar);
+  border-top: 1px solid var(--home-rule);
 }
 
 .home-curve .tab {
-  color: #D8D2C8;
+  color: var(--home-tab);
 }
 
 .home-curve .tab.active {
-  color: #E8C98A;
+  color: var(--home-accent);
 }
 
 .home-curve .tr-mark-text {
