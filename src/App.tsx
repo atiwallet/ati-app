@@ -11,7 +11,7 @@ import {
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
-import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from './lib/backup'
+import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
 import { loadDecoy } from './lib/decoy'
 import { getActiveVaultKind, type ActiveVaultKind } from './lib/session'
@@ -117,6 +117,7 @@ function App() {
           await openVault(vault, pin)
           setMnemonicLang(lang)
           setWords(splitMnemonic(mnemonic))
+          markMnemonicShownOnce('main')
           setPhase('backup')
         }}
         onIcloudReady={async ({ vault, pin }) => {
@@ -171,7 +172,8 @@ function App() {
         enterHome()
         return
       }
-      if (vaultSecretKind(vault) !== 'privateKey' && needsBackup('main') && !isBackupDone('main')) {
+      if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
+        markMnemonicShownOnce('main')
         const phrase = await readMnemonic(vault, pw)
         backupPinRef.current = pw
         setMnemonicLang(vault.mnemonicLang ?? 'en')

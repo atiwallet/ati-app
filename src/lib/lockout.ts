@@ -52,25 +52,36 @@ export function lockoutMessage(
     return t ? t('tooManyAttempts', { time }) : `Too many attempts. Try again in ${time}`
   }
   const fails = failedAttempts(scope)
-  if (fails >= 5 && fails < 10) {
-    return t ? t('wrongPasswordRetry', { n: 10 - fails }) : `Wrong password. ${10 - fails} attempts left`
+  const limit = retryLimit(scope)
+  const warnFrom = scope === 'safe' ? 1 : 5
+  if (fails >= warnFrom && fails < limit) {
+    return t ? t('wrongPasswordRetry', { n: limit - fails }) : `Wrong password. ${limit - fails} attempts left`
   }
   if (fails > 0) return t ? t('wrongPassword') : 'Wrong password'
   return ''
 }
 
-function cooldownMs(fails: number) {
+function cooldownMs(scope: LockScope, fails: number) {
+  if (scope === 'safe') {
+    if (fails >= 5) return 5 * 60 * 1000
+    return 0
+  }
   if (fails >= 12) return 30 * 60 * 1000
   if (fails >= 11) return 15 * 60 * 1000
   if (fails >= 10) return 5 * 60 * 1000
   return 0
 }
 
+function retryLimit(scope: LockScope) {
+  return scope === 'safe' ? 5 : 10
+}
+
 export function recordUnlockFailure(scope: LockScope, now = Date.now()) {
   const state = read(scope)
   if (state.until > now) return state
   const fails = state.fails + 1
-  const next = { fails, until: cooldownMs(fails) ? now + cooldownMs(fails) : 0 }
+  const wait = cooldownMs(scope, fails)
+  const next = { fails, until: wait ? now + wait : 0 }
   write(scope, next)
   return next
 }

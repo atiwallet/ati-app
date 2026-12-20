@@ -11,6 +11,7 @@ import { load, save } from '../lib/store'
 import { readMnemonic, resealVaultMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
 import { isPinMode, readAuthMode } from '../lib/pin'
+import { isSafePin8 } from '../lib/safePin'
 
 type Props = {
   kind: VaultKind
@@ -43,6 +44,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const privateKeyWallet = kind !== 'safe' && vault != null && vaultSecretKind(vault) === 'privateKey'
   const missing = kind === 'safe' && !hasSafe()
   const pinMode = kind !== 'safe' && (readAuthMode() === 'pin4' || isPinMode())
+  const safePin8 = kind === 'safe' && isSafePin8()
 
   const unlockPhrase = async (value: string) => {
     const phrase = kind === 'safe'
@@ -177,15 +179,16 @@ export default function VaultBackup({ kind, onBack }: Props) {
         ) : (
           <>
             <p className="safe-sub">{kind === 'main' ? t('enterWalletPasswordView') : t('enterVaultPasswordView')}</p>
-            {pinMode ? (
+            {pinMode || safePin8 ? (
               <PinPad
+                length={safePin8 ? 8 : 4}
                 value={pw}
                 error={Boolean(err)}
                 disabled={busy}
                 onChange={value => {
                   setPw(value)
                   setErr('')
-                  if (value.length === 4) {
+                  if (value.length === (safePin8 ? 8 : 4)) {
                     if (wantShamir) void openShamir(value)
                     else void submit(value)
                   }
@@ -203,7 +206,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
               />
             )}
             {err ? <div className="lock-err">{err}</div> : null}
-            {pinMode ? null : (
+            {pinMode || safePin8 ? null : (
               <button className="lock-btn" type="button" disabled={busy || !pw} onClick={() => void submit()}>
                 {t('view')}
               </button>

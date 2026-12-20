@@ -27,6 +27,8 @@ import HeaderLogo from '../components/HeaderLogo'
 import VaultBackup from './VaultBackup'
 import PrivateKey from './PrivateKey'
 import VaultList from './VaultList'
+import AddressBook from './AddressBook'
+import TokenApprovals from './TokenApprovals'
 
 type Props = {
   onBack: () => void
@@ -37,7 +39,7 @@ type Props = {
   onFiatChange: (fiat: Fiat) => void
 }
 
-type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults'
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals'
 
 function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
@@ -89,6 +91,14 @@ export default function Settings({
 
   if (page === 'vaults') {
     return <VaultList onBack={() => setPage('security')} />
+  }
+
+  if (page === 'address-book') {
+    return <AddressBook onBack={() => setPage('settings')} />
+  }
+
+  if (page === 'approvals') {
+    return <TokenApprovals onBack={() => setPage('security')} />
   }
 
   if (page === 'fiat') {
@@ -185,6 +195,10 @@ export default function Settings({
             <span className="settings-row-label">{t('hideTunnel')}</span>
             <Caret size={14} />
           </button>
+          <button type="button" className="settings-row" onClick={() => setPage('approvals')}>
+            <span className="settings-row-label">{t('tokenApprovals')}</span>
+            <Caret size={14} />
+          </button>
           <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
             {t('crashTest')}
           </button>
@@ -253,6 +267,14 @@ export default function Settings({
           <div className="settings-group-title">{t('security')}</div>
           <button type="button" className="settings-row" onClick={() => setPage('security')}>
             <span className="settings-row-label">{t('security')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPage('address-book')}>
+            <span className="settings-row-label">{t('addressBook')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPage('approvals')}>
+            <span className="settings-row-label">{t('tokenApprovals')}</span>
             <Caret size={14} />
           </button>
         </div>

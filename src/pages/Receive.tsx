@@ -50,6 +50,7 @@ export default function Receive({ onBack }: Props) {
         </div>
         {address ? <ReceiveAddress address={address} /> : null}
         <p className="safe-scan">{t('receiveScan')}</p>
+        <p className="settings-hint">{t('clipboardClearsSoon')}</p>
       </main>
     </div>
   )

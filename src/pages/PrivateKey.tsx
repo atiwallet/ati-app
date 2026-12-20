@@ -6,29 +6,10 @@ import { getActiveVaultKind } from '../lib/session'
 import { load } from '../lib/store'
 import { readPrivateKey, type Vault } from '../lib/vault'
 import { isPinMode, readAuthMode } from '../lib/pin'
+import { copyText } from '../lib/clipboard'
 
 type Props = {
   onBack: () => void
-}
-
-async function copyText(text: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return
-    } catch {
-      /* fallback below */
-    }
-  }
-  const area = document.createElement('textarea')
-  area.value = text
-  area.setAttribute('readonly', '')
-  area.style.position = 'fixed'
-  area.style.left = '-9999px'
-  document.body.appendChild(area)
-  area.select()
-  document.execCommand('copy')
-  area.remove()
 }
 
 function EyeIcon({ open }: { open: boolean }) {
