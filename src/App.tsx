@@ -4,18 +4,17 @@ import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
 import { createVault, readMnemonic, unlock as unlockVault, type Vault } from './lib/vault'
 import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from './lib/backup'
-import { isStandalone } from './lib/pwa'
+import { isFourDigitPin, markAuthMode } from './lib/pin'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
-import AddToHome from './components/AddToHome'
 import MnemonicBackup from './components/MnemonicBackup'
 import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
 
-type Phase = 'locked' | 'a2hs' | 'splash' | 'create' | 'backup' | 'unlocked'
+type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'unlocked'
 
 function App() {
-  const [phase, setPhase] = useState<Phase>(() => (isStandalone() ? 'splash' : 'a2hs'))
+  const [phase, setPhase] = useState<Phase>('splash')
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
   const unlockedAtRef = useRef(0)
@@ -43,7 +42,7 @@ function App() {
     clearSafe()
     setAddress('')
     setWords(null)
-    setPhase(isStandalone() ? 'locked' : 'a2hs')
+    setPhase('locked')
   }
 
   const lockRef = useRef(lock)
@@ -64,22 +63,8 @@ function App() {
     }
   }, [phase])
 
-  useEffect(() => {
-    if (phase !== 'a2hs') return
-    const media = window.matchMedia('(display-mode: standalone)')
-    const go = () => {
-      if (isStandalone()) setPhase('splash')
-    }
-    media.addEventListener('change', go)
-    return () => media.removeEventListener('change', go)
-  }, [phase])
-
   if (phase === 'unlocked') {
     return <Home address={address} />
-  }
-
-  if (phase === 'a2hs') {
-    return <AddToHome />
   }
 
   if (phase === 'splash') {
@@ -120,9 +105,11 @@ function App() {
     <Lock onUnlock={async (pw) => {
       let vault = load('main') as Vault | null
       if (!vault) {
-        const created = await createVault(pw, 0)
+        const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
+        const created = await createVault(pw, 0, mode)
         vault = created.vault
         save('main', vault)
+        markAuthMode(mode)
         markNeedsBackup('main')
       }
       await openVault(vault, pw)

@@ -6,7 +6,7 @@ import { hasSafe, readSafeMnemonic } from '../lib/safe'
 import { load } from '../lib/store'
 import { readMnemonic, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
-import { isPinMode } from '../lib/pin'
+import { isPinMode, readAuthMode } from '../lib/pin'
 
 type Props = {
   kind: VaultKind
@@ -20,7 +20,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const [words, setWords] = useState<string[] | null>(null)
   const title = kind === 'main' ? '备份助记词' : '备份量子金库助记词'
   const missing = kind === 'safe' && !hasSafe()
-  const pinMode = kind === 'main' && isPinMode()
+  const pinMode = kind === 'main' && (readAuthMode() === 'pin4' || isPinMode())
 
   const submit = async (value = pw) => {
     if (busy || !value || missing) return

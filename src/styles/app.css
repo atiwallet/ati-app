@@ -2690,3 +2690,26 @@ html.is-pulling textarea {
   color: #E2CA99;
   border: 1px solid #C9A96A;
 }
+
+.create-pass-wrap {
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+}
+
+.create-pass {
+  border-radius: 14px;
+  border-color: rgba(212, 176, 106, 0.38);
+  background: rgba(22, 18, 14, 0.88);
+  color: #F6E7C8;
+}
+
+.create-mode-toggle {
+  margin-top: 18px;
+  border: 0;
+  background: none;
+  color: #DFB972;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+}

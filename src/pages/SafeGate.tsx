@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createSafe, hasSafe, unlockSafe } from '../lib/safe'
 import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from '../lib/backup'
+import { recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
+import { useLockout } from '../components/useLockout'
 import MnemonicBackup from '../components/MnemonicBackup'
 
 type Props = {
@@ -10,10 +12,11 @@ type Props = {
 
 export default function SafeGate({ onBack, onUnlock }: Props) {
   const [pw, setPw] = useState('')
-  const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const exists = hasSafe()
   const [backupWords, setBackupWords] = useState<string[] | null>(null)
+  const lockout = useLockout('safe')
+  const status = exists ? lockout.message : ''
 
   const openVault = (phrase: string) => {
     if (needsBackup('safe') && !isBackupDone('safe')) {
@@ -24,12 +27,13 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   }
 
   const submit = async () => {
-    if (busy || !pw) return
+    if (busy || !pw || (exists && lockout.locked)) return
     setBusy(true)
-    setErr('')
     try {
       if (exists) {
         const phrase = await unlockSafe(pw)
+        recordUnlockSuccess('safe')
+        lockout.refresh()
         openVault(phrase)
       } else {
         const phrase = await createSafe(pw)
@@ -37,7 +41,11 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         openVault(phrase)
       }
     } catch {
-      setErr('密码错误')
+      if (exists) {
+        recordUnlockFailure('safe')
+        lockout.refresh()
+      }
+      setPw('')
     } finally {
       setBusy(false)
     }
@@ -74,16 +82,17 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
       <main className="sub-body safe-gate">
         <p className="safe-sub">独立金库 · 与主库隔离</p>
         <input
-          className={`lock-input${err ? ' is-err' : ''}`}
+          className={`lock-input${status ? ' is-err' : ''}`}
           type="password"
           value={pw}
-          onChange={e => { setPw(e.target.value); setErr('') }}
+          disabled={busy || (exists && lockout.locked)}
+          onChange={e => setPw(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') void submit() }}
           placeholder={exists ? '输入金库密码' : '设置金库密码'}
           autoComplete="current-password"
         />
-        {err ? <div className="lock-err">{err}</div> : null}
-        <button className="lock-btn" type="button" disabled={busy || !pw} onClick={() => void submit()}>
+        {status ? <div className="lock-err">{status}</div> : null}
+        <button className="lock-btn" type="button" disabled={busy || !pw || (exists && lockout.locked)} onClick={() => void submit()}>
           {exists ? '解锁' : '创建'}
         </button>
       </main>

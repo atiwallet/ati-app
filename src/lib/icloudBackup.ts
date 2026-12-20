@@ -1,29 +1,63 @@
-import type { Vault } from './vault'
+import { decryptSecret, encryptSecret, KDF_PARAMS, type Vault } from './vault'
 
-export type TrVaultFile = {
+export type TrVaultFileV1 = {
   v: 1
   kind: 'trvault'
   vault: Vault
 }
 
-export function packEncryptedVault(vault: Vault): TrVaultFile {
+export type TrVaultFileV2 = {
+  v: 2
+  kind: 'trvault'
+  alg: {
+    kdf: 'argon2id'
+    kdfParams: typeof KDF_PARAMS
+    cipher: 'AES-256-GCM'
+  }
+  salt: string
+  iv: string
+  ct: string
+  addr: `0x${string}`
+  exportedAt: string
+}
+
+export type TrVaultFile = TrVaultFileV1 | TrVaultFileV2
+
+export async function packExportVault(mnemonic: string, exportPassword: string, addr: `0x${string}`): Promise<TrVaultFileV2> {
+  const sealed = await encryptSecret(mnemonic, exportPassword)
   return {
-    v: 1,
+    v: 2,
     kind: 'trvault',
-    vault: {
-      v: vault.v,
-      kdf: vault.kdf,
-      salt: vault.salt,
-      iv: vault.iv,
-      ct: vault.ct,
-      addr: vault.addr,
+    alg: {
+      kdf: 'argon2id',
+      kdfParams: { ...KDF_PARAMS },
+      cipher: 'AES-256-GCM',
     },
+    salt: sealed.salt,
+    iv: sealed.iv,
+    ct: sealed.ct,
+    addr,
+    exportedAt: new Date().toISOString(),
   }
 }
 
-export function vaultBackupFile(vault: Vault): File {
-  const body = JSON.stringify(packEncryptedVault(vault), null, 2)
+export function vaultBackupFile(envelope: TrVaultFile): File {
+  const body = JSON.stringify(envelope, null, 2)
   return new File([body], 'tr-wallet.trvault', { type: 'application/json' })
+}
+
+export async function decryptTrVaultFile(raw: string, password: string): Promise<{ mnemonic: string; addr?: string; version: 1 | 2 }> {
+  const parsed = JSON.parse(raw) as TrVaultFile
+  if (!parsed || parsed.kind !== 'trvault') throw new Error('invalid trvault')
+  if (parsed.v === 2) {
+    const mnemonic = await decryptSecret(password, parsed.salt, parsed.iv, parsed.ct)
+    return { mnemonic, addr: parsed.addr, version: 2 }
+  }
+  if (parsed.v === 1 && parsed.vault) {
+    const mnemonic = await decryptSecret(password, parsed.vault.salt, parsed.vault.iv, parsed.vault.ct)
+    return { mnemonic, addr: parsed.vault.addr, version: 1 }
+  }
+  throw new Error('unsupported trvault')
 }
 
 function downloadFile(file: File) {
@@ -37,12 +71,17 @@ function downloadFile(file: File) {
   URL.revokeObjectURL(url)
 }
 
-export async function shareEncryptedVault(vault: Vault): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const file = vaultBackupFile(vault)
+export async function shareEncryptedVault(
+  mnemonic: string,
+  exportPassword: string,
+  addr: `0x${string}`,
+): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const envelope = await packExportVault(mnemonic, exportPassword, addr)
+  const file = vaultBackupFile(envelope)
   const payload: ShareData = {
     files: [file],
-    title: 'TR 加密备份',
-    text: '请选择存储到“文件” → iCloud 云盘',
+    title: 'TR 加密备份文件',
+    text: '加密备份文件，可存到 iCloud 或任何网盘',
   }
   const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
   if (typeof nav.share === 'function' && nav.canShare?.(payload)) {

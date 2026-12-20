@@ -15,10 +15,9 @@ import App from './App.tsx'
 import CrashFallback, { CrashProbe } from './components/CrashFallback'
 import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
-import { listenInstall, persistStorage, registerWorker } from './lib/pwa'
+import { persistStorage, registerWorker } from './lib/pwa'
 
 persistStorage()
-listenInstall()
 registerWorker()
 initSentry()
 applyTheme(loadTheme())

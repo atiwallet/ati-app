@@ -1,21 +1,26 @@
 import { useState } from 'react'
 import PinPad from '../components/PinPad'
+import { useLockout } from '../components/useLockout'
+import { lockoutMessage, recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { isPinMode } from '../lib/pin'
 
 export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<void> }) {
   const pinMode = isPinMode()
+  const lockout = useLockout('main')
   const [pw, setPw] = useState('')
-  const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const status = lockout.message
 
   const submit = async (value = pw) => {
-    if (busy || !value) return
+    if (busy || !value || lockout.locked) return
     setBusy(true)
-    setErr('')
     try {
       await onUnlock(value)
+      recordUnlockSuccess('main')
+      lockout.refresh()
     } catch {
-      setErr('密码错误')
+      recordUnlockFailure('main')
+      lockout.refresh()
       setPw('')
     } finally {
       setBusy(false)
@@ -31,16 +36,17 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
         <div className="lock-inner">
           <div className="lock-brand">TR</div>
           <input
-            className={`lock-input${err ? ' is-err' : ''}`}
+            className={`lock-input${status ? ' is-err' : ''}`}
             type="password"
             value={pw}
-            onChange={e => { setPw(e.target.value); setErr('') }}
+            disabled={busy || lockout.locked}
+            onChange={e => setPw(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') void submit() }}
             placeholder="密码"
             autoComplete="current-password"
           />
-          {err ? <div className="lock-err">{err}</div> : null}
-          <button className="lock-btn" type="button" disabled={busy} onClick={() => void submit()}>
+          {status ? <div className="lock-err">{status}</div> : null}
+          <button className="lock-btn" type="button" disabled={busy || lockout.locked || !pw} onClick={() => void submit()}>
             解锁
           </button>
           <button
@@ -69,18 +75,18 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
       </div>
       <div className="pin-body">
         <h2 className="pin-heading">输入 4 位密码</h2>
-        <p className="pin-lead">为您的钱包验证 4 位安全访问密码</p>
+        <p className="pin-lead">{lockout.locked ? lockoutMessage('main') : '为您的钱包验证 4 位安全访问密码'}</p>
         <PinPad
           value={pw}
-          error={Boolean(err)}
-          disabled={busy}
+          error={Boolean(status)}
+          disabled={busy || lockout.locked}
           onChange={value => {
+            if (lockout.locked) return
             setPw(value)
-            setErr('')
             if (value.length === 4) void submit(value)
           }}
         />
-        {err ? <div className="lock-err pin-err">{err}</div> : null}
+        {status && !lockout.locked ? <div className="lock-err pin-err">{status}</div> : null}
       </div>
       <p className="pin-foot">请妥善保管您的密码，切勿泄露</p>
       <button
