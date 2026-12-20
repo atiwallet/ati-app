@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import PinPad from '../components/PinPad'
 import LanguagePicker from '../components/LanguagePicker'
-import MnemonicLangPicker from '../components/MnemonicLangPicker'
 import { useI18n } from '../components/I18nProvider'
 import { shareEncryptedVault } from '../lib/icloudBackup'
 import {
   detectMnemonicLang,
-  isValidMnemonic,
   normalizeMnemonic,
   normalizePrivateKey,
-  type MnemonicLang,
 } from '../lib/mnemonic'
 import { isCustomPassword, markAuthMode, type AuthMode } from '../lib/pin'
 import { save } from '../lib/store'
@@ -35,7 +32,7 @@ type Step =
   | 'import-confirm'
 
 type Props = {
-  onMnemonicReady: (payload: { vault: Vault; mnemonic: string; pin: string; mnemonicLang: MnemonicLang }) => void
+  onMnemonicReady: (payload: { vault: Vault; mnemonic: string; pin: string }) => void
   onIcloudReady: (payload: { vault: Vault; pin: string }) => void
   onImportReady: (payload: { vault: Vault; pin: string }) => void
 }
@@ -72,10 +69,9 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
   const [shareNote, setShareNote] = useState('')
   const [importKind, setImportKind] = useState<'mnemonic' | 'privateKey'>('mnemonic')
   const [importSecret, setImportSecret] = useState('')
-  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
 
   const createEncrypted = async () => {
-    const created = await createVault(secret, 0, authMode, 'en')
+    const created = await createVault(secret, 0, authMode)
     save('main', created.vault)
     markAuthMode(authMode)
     return created
@@ -88,7 +84,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
     try {
       const created = await createEncrypted()
       markNeedsBackup('main')
-      onMnemonicReady({ vault: created.vault, mnemonic: created.mnemonic, pin: secret, mnemonicLang: 'en' })
+      onMnemonicReady({ vault: created.vault, mnemonic: created.mnemonic, pin: secret })
     } catch {
       setErr(t('createFailed'))
       setBusy(false)
@@ -175,7 +171,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
       let nextVault: Vault
       if (importKind === 'mnemonic') {
         const phrase = normalizeMnemonic(importSecret)
-        const lang = isValidMnemonic(phrase, mnemonicLang) ? mnemonicLang : detectMnemonicLang(phrase)
+        const lang = detectMnemonicLang(phrase)
         if (!lang) {
           setErr(t('invalidMnemonic'))
           setBusy(false)
@@ -235,9 +231,6 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
               {t('privateKey')}
             </button>
           </div>
-          {importKind === 'mnemonic' ? (
-            <MnemonicLangPicker value={mnemonicLang} onChange={setMnemonicLang} />
-          ) : null}
           <textarea
             className={`lock-input import-secret${err ? ' is-err' : ''}`}
             value={importSecret}
@@ -254,7 +247,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
             onClick={() => {
               if (importKind === 'mnemonic') {
                 const phrase = normalizeMnemonic(importSecret)
-                if (!isValidMnemonic(phrase, mnemonicLang) && !detectMnemonicLang(phrase)) {
+                if (!detectMnemonicLang(phrase)) {
                   setErr(t('invalidMnemonic'))
                   return
                 }

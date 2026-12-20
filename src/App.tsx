@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
-import { convertMnemonic, splitMnemonic, type MnemonicLang } from './lib/mnemonic'
+import { splitMnemonic } from './lib/mnemonic'
 import {
   createVault,
-  createVaultFromMnemonic,
   readMnemonic,
   unlock as unlockVault,
   vaultSecretKind,
@@ -27,7 +26,6 @@ function App() {
   const [phase, setPhase] = useState<Phase>('splash')
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
-  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
   const backupPinRef = useRef('')
   const unlockedAtRef = useRef(0)
 
@@ -77,27 +75,6 @@ function App() {
     }
   }, [phase])
 
-  const switchBackupLang = async (next: MnemonicLang) => {
-    const vault = load('main') as Vault | null
-    const pin = backupPinRef.current
-    if (!vault || !pin || vaultSecretKind(vault) === 'privateKey') return
-    const currentLang = vault.mnemonicLang ?? mnemonicLang
-    if (currentLang === next) return
-    const phrase = await readMnemonic(vault, pin)
-    const converted = convertMnemonic(phrase, currentLang, next)
-    const created = await createVaultFromMnemonic(
-      converted,
-      pin,
-      0,
-      vault.authMode ?? 'pin4',
-      next,
-    )
-    save('main', created.vault)
-    await openVault(created.vault, pin)
-    setMnemonicLang(next)
-    setWords(splitMnemonic(converted))
-  }
-
   if (phase === 'unlocked') {
     return <Home address={address} />
   }
@@ -109,10 +86,9 @@ function App() {
   if (phase === 'create') {
     return (
       <CreateWallet
-        onMnemonicReady={async ({ vault, mnemonic, pin, mnemonicLang: lang }) => {
+        onMnemonicReady={async ({ vault, mnemonic, pin }) => {
           backupPinRef.current = pin
           await openVault(vault, pin)
-          setMnemonicLang(lang)
           setWords(splitMnemonic(mnemonic))
           markMnemonicShownOnce('main')
           setPhase('backup')
@@ -135,8 +111,6 @@ function App() {
         words={words}
         title={t('backupMnemonic')}
         forced
-        mnemonicLang={mnemonicLang}
-        onMnemonicLang={switchBackupLang}
         onDone={() => {
           markBackupDone('main')
           enterHome()
@@ -161,7 +135,6 @@ function App() {
         markMnemonicShownOnce('main')
         const phrase = await readMnemonic(vault, pw)
         backupPinRef.current = pw
-        setMnemonicLang(vault.mnemonicLang ?? 'en')
         setWords(splitMnemonic(phrase))
         setPhase('backup')
         return

@@ -3,10 +3,10 @@ import HeaderLogo from '../components/HeaderLogo'
 import MnemonicBackup from '../components/MnemonicBackup'
 import PinPad from '../components/PinPad'
 import { useI18n } from '../components/I18nProvider'
-import { convertMnemonic, detectMnemonicLang, splitMnemonic, type MnemonicLang } from '../lib/mnemonic'
-import { hasSafe, readSafeMnemonic, readSafeMnemonicLang, rewriteSafeMnemonic } from '../lib/safe'
-import { load, save } from '../lib/store'
-import { createVaultFromMnemonic, readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
+import { splitMnemonic } from '../lib/mnemonic'
+import { hasSafe, readSafeMnemonic } from '../lib/safe'
+import { load } from '../lib/store'
+import { readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
 import { isPinMode, readAuthMode } from '../lib/pin'
 import { isSafePin8 } from '../lib/safePin'
@@ -22,7 +22,6 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [words, setWords] = useState<string[] | null>(null)
-  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
   const title = kind === 'main' ? t('backupMnemonic') : t('backupSafeMnemonic')
   const vault = kind === 'main' ? load('main') as Vault | null : null
   const privateKeyWallet = kind === 'main' && vault != null && vaultSecretKind(vault) === 'privateKey'
@@ -38,10 +37,6 @@ export default function VaultBackup({ kind, onBack }: Props) {
       const phrase = kind === 'main'
         ? await readMnemonic(load('main') as Vault, value)
         : await readSafeMnemonic(value)
-      const lang = kind === 'main'
-        ? ((load('main') as Vault).mnemonicLang ?? detectMnemonicLang(phrase) ?? 'en')
-        : (readSafeMnemonicLang() !== 'en' ? readSafeMnemonicLang() : (detectMnemonicLang(phrase) ?? 'en'))
-      setMnemonicLang(lang)
       setWords(splitMnemonic(phrase))
       setPw(value)
     } catch {
@@ -52,29 +47,12 @@ export default function VaultBackup({ kind, onBack }: Props) {
     }
   }
 
-  const switchLang = async (next: MnemonicLang) => {
-    if (!words || next === mnemonicLang) return
-    const phrase = words.join(' ')
-    const converted = convertMnemonic(phrase, mnemonicLang, next)
-    if (kind === 'main') {
-      const current = load('main') as Vault
-      const created = await createVaultFromMnemonic(converted, pw, 0, current.authMode ?? 'pin4', next)
-      save('main', created.vault)
-    } else {
-      await rewriteSafeMnemonic(pw, converted, next)
-    }
-    setMnemonicLang(next)
-    setWords(splitMnemonic(converted))
-  }
-
   if (words) {
     return (
       <MnemonicBackup
         words={words}
         title={title}
         forced={false}
-        mnemonicLang={mnemonicLang}
-        onMnemonicLang={switchLang}
         onBack={() => {
           setWords(null)
           setPw('')

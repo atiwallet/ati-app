@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from './I18nProvider'
-import MnemonicLangPicker from './MnemonicLangPicker'
-import type { MnemonicLang } from '../lib/mnemonic'
 import { copyText } from '../lib/clipboard'
 import { disableScreenshotProtection, enableScreenshotProtection, SCREENSHOT_NOTICE } from '../lib/screenshot'
 
@@ -9,8 +7,6 @@ type Props = {
   words: string[]
   title: string
   forced: boolean
-  mnemonicLang?: MnemonicLang
-  onMnemonicLang?: (lang: MnemonicLang) => void | Promise<void>
   onDone: () => void
   onBack?: () => void
 }
@@ -50,8 +46,6 @@ export default function MnemonicBackup({
   words,
   title,
   forced,
-  mnemonicLang = 'en',
-  onMnemonicLang,
   onDone,
   onBack,
 }: Props) {
@@ -126,14 +120,6 @@ export default function MnemonicBackup({
             <p className="screenshot-notice" role="status">{SCREENSHOT_NOTICE}</p>
             <p className="gate-lead">{t('writeDownLead')}</p>
             <p className="gate-lead mnemonic-tap-lead">{t('tapWordToReveal')}</p>
-            {onMnemonicLang ? (
-              <MnemonicLangPicker
-                value={mnemonicLang}
-                onChange={lang => {
-                  void onMnemonicLang(lang)
-                }}
-              />
-            ) : null}
             <ol className={`mnemonic-grid${shield ? ' is-shielded' : ''}`}>
               {words.map((word, index) => {
                 const masked = shield && !revealed[index]
