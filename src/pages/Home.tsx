@@ -8,6 +8,7 @@ import { clearSafe } from '../lib/safe'
 import { loadTunnelVisible } from '../lib/ui'
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import Transfer from './Transfer'
+import Receive from './Receive'
 import SafeGate from './SafeGate'
 import Safe from './Safe'
 import SafeReceive from './SafeReceive'
@@ -18,7 +19,7 @@ import HeaderLogo from '../components/HeaderLogo'
 import { useI18n } from '../components/I18nProvider'
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
+type View = 'home' | 'transfer' | 'receive' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const TOKENS = [
   { name: 'USDT', subKey: 'tether', bal: '0.00', Icon: TokenCircle },
@@ -46,7 +47,7 @@ function Eye({ open }: { open: boolean }) {
   )
 }
 
-export default function Home({ address: _address }: { address: string }) {
+export default function Home({ address }: { address: string }) {
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
@@ -65,6 +66,9 @@ export default function Home({ address: _address }: { address: string }) {
 
   if (view === 'transfer') {
     return <Transfer onBack={() => setView(transferBack)} />
+  }
+  if (view === 'receive') {
+    return <Receive address={address} onBack={() => setView('home')} />
   }
   if (view === 'safe-gate') {
     return (
@@ -215,7 +219,7 @@ export default function Home({ address: _address }: { address: string }) {
           </div>
 
           <div className="home-side-actions">
-            <button type="button" className="home-side-btn" onClick={() => openAction(t('receive'))}>
+            <button type="button" className="home-side-btn" onClick={() => setView('receive')}>
               <Deposit size={26} strokeWidth={1.7} stroke="currentColor" />
               <span>{t('receive')}</span>
             </button>
