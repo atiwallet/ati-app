@@ -3,7 +3,7 @@ const THEME_KEY = 'ui:theme'
 const QUANTUM_KEY = 'ui:quantum'
 const PRO_KEY = 'ui:pro'
 
-export type ThemeMode = 'dark' | 'light' | 'system'
+export type ThemeMode = 'dark' | 'light' | 'system' | 'gray' | 'blush'
 export type QuantumTheme = 'silver' | 'green'
 
 export function loadPro(): boolean {
@@ -22,7 +22,7 @@ export function saveTunnelVisible(on: boolean) {
 
 export function loadTheme(): ThemeMode {
   const s = localStorage.getItem(THEME_KEY)
-  if (s === 'light' || s === 'dark' || s === 'system') return s
+  if (s === 'light' || s === 'dark' || s === 'system' || s === 'gray' || s === 'blush') return s
   return 'dark'
 }
 
@@ -37,7 +37,9 @@ export function applyTheme(mode: ThemeMode) {
       ? window.matchMedia('(prefers-color-scheme: light)').matches
         ? 'light'
         : 'dark'
-      : mode
+      : mode === 'light' || mode === 'blush'
+        ? 'light'
+        : 'dark'
   document.documentElement.style.colorScheme = resolved
 }
 

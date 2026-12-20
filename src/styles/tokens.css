@@ -174,3 +174,89 @@
     --home-shade: rgba(10, 9, 8, 0.72);
   }
 }
+
+[data-theme="gray"] {
+  color-scheme: dark;
+  --bg: #1A1B1E;
+  --bg2: #222428;
+  --line: #34373D;
+  --gold: #C5CAD3;
+  --gold2: #9AA1AC;
+  --text: #F2F3F5;
+  --mute: #A7ADB6;
+  --cream: #F2F3F5;
+  --card: #E6E8EC;
+  --olive: #4F5B4C;
+  --brown: #8A5A38;
+  --ink: #141518;
+  --home-bg: #141518;
+  --home-text: #F4F5F7;
+  --home-mute: #B7BDC6;
+  --home-amount: #F7F8FA;
+  --home-unit: #C5CAD3;
+  --home-fiat: #A7ADB6;
+  --home-accent: #D5DAE2;
+  --home-accent-soft: #E6E9EE;
+  --home-accent-deep: #9AA1AC;
+  --home-line: rgba(197, 202, 211, 0.28);
+  --home-pill-border: rgba(197, 202, 211, 0.34);
+  --home-pill-top: rgba(42, 44, 50, 0.94);
+  --home-pill-bot: rgba(24, 25, 28, 0.96);
+  --home-logo-bg: #222428;
+  --home-sheet-1: #2A2C31;
+  --home-sheet-2: #1C1D21;
+  --home-sheet-3: #141518;
+  --home-bar: #121316;
+  --home-tab: #C5CAD3;
+  --home-rule: rgba(255, 255, 255, 0.08);
+  --home-ribbon-1: #2C2F35;
+  --home-ribbon-2: #4A4F58;
+  --home-ribbon-3: #8B919C;
+  --home-ribbon-4: #3A3E46;
+  --home-ribbon-5: #1A1C20;
+  --home-sheen: rgba(230, 233, 238, 0.42);
+  --home-shade: rgba(10, 11, 13, 0.7);
+}
+
+[data-theme="blush"] {
+  color-scheme: light;
+  --bg: #FBF6F4;
+  --bg2: #F6ECEA;
+  --line: #E4D0D2;
+  --gold: #8A4E58;
+  --gold2: #6E3C45;
+  --text: #2A1C1E;
+  --mute: #6A5558;
+  --cream: #FBF6F4;
+  --card: #F6ECEA;
+  --olive: #4F5B4C;
+  --brown: #8A5A38;
+  --ink: #2A1C1E;
+  --home-bg: #FBF4F2;
+  --home-text: #2A1C1E;
+  --home-mute: #5E484C;
+  --home-amount: #2A1C1E;
+  --home-unit: #5E484C;
+  --home-fiat: #6A5558;
+  --home-accent: #8A4E58;
+  --home-accent-soft: #C47A86;
+  --home-accent-deep: #8A4E58;
+  --home-line: rgba(138, 78, 88, 0.28);
+  --home-pill-border: rgba(138, 78, 88, 0.32);
+  --home-pill-top: rgba(255, 250, 249, 0.96);
+  --home-pill-bot: rgba(246, 228, 230, 0.98);
+  --home-logo-bg: #F6E4E6;
+  --home-sheet-1: #F6E4E6;
+  --home-sheet-2: #FBF4F2;
+  --home-sheet-3: #FBF6F4;
+  --home-bar: #F6ECEA;
+  --home-tab: #5E484C;
+  --home-rule: rgba(42, 28, 30, 0.08);
+  --home-ribbon-1: #F3D5D8;
+  --home-ribbon-2: #E8B7BE;
+  --home-ribbon-3: #D9A0A8;
+  --home-ribbon-4: #F0D0D4;
+  --home-ribbon-5: #FBF4F2;
+  --home-sheen: rgba(255, 255, 255, 0.58);
+  --home-shade: rgba(138, 78, 88, 0.16);
+}

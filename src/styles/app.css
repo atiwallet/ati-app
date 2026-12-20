@@ -93,6 +93,7 @@ button {
 }
 
 [data-theme="light"] .header-logo.is-line,
+[data-theme="blush"] .header-logo.is-line,
 [data-theme="system"] .header-logo.is-line {
   filter: brightness(0.28);
 }

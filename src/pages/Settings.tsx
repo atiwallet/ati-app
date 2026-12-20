@@ -39,6 +39,8 @@ type Props = {
 const THEME_OPTS: { value: ThemeMode; label: string }[] = [
   { value: 'dark', label: '深色' },
   { value: 'light', label: '米白' },
+  { value: 'gray', label: '深灰色' },
+  { value: 'blush', label: '粉白色' },
   { value: 'system', label: '跟随系统' },
 ]
 
