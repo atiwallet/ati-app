@@ -253,11 +253,17 @@ export function More(props: IconProps) {
   )
 }
 
-export function Home(props: IconProps) {
+export function Home(props: IconProps & { filled?: boolean }) {
   const { size, stroke, strokeWidth, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M4 11.5L12 4l8 7.5V20H4v-8.5z" stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <path
+        d="M4 11.5L12 4l8 7.5V20H4v-8.5z"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+        fill={props.filled ? stroke : 'none'}
+      />
     </svg>
   )
 }
@@ -296,9 +302,10 @@ export function TokenCircle(props: IconProps) {
   const { size, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
-      <circle cx="18" cy="18" r="16.2" fill="#0E6B4F" stroke="#C9A96A" strokeWidth="1.6" />
-      <path d="M12.2 13.2h11.6M18 13.2v10.4" stroke="#F0D89A" strokeWidth="2.1" strokeLinecap="round" />
-      <path d="M13.4 23.6h9.2" stroke="#F0D89A" strokeWidth="2.1" strokeLinecap="round" />
+      <circle cx="18" cy="18" r="16.2" fill="#0F7A58" stroke="#D4B06A" strokeWidth="1.7" />
+      <path d="M11.6 12.6h12.8" stroke="#F7F3EA" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M18 12.6v11.2" stroke="#F7F3EA" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M13.2 23.8h9.6" stroke="#F7F3EA" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -307,8 +314,8 @@ export function TokenDiamond(props: IconProps) {
   const { size, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
-      <circle cx="18" cy="18" r="16.2" fill="#1A140C" stroke="#C9A96A" strokeWidth="1.6" />
-      <text x="18" y="23.2" textAnchor="middle" fill="#E2CA99" fontSize="16" fontFamily="Inter, sans-serif" fontWeight="700">₿</text>
+      <circle cx="18" cy="18" r="16.2" fill="#C9842A" stroke="#F0C56A" strokeWidth="1.5" />
+      <text x="18" y="23.4" textAnchor="middle" fill="#FFF6E4" fontSize="16" fontFamily="Inter, sans-serif" fontWeight="700">₿</text>
     </svg>
   )
 }
@@ -317,9 +324,10 @@ export function TokenTriangle(props: IconProps) {
   const { size, className } = base(props)
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden>
-      <path d="M18 4.5l11.5 13.2L18 31.5 6.5 17.7 18 4.5z" fill="#2A2114" stroke="#C9A96A" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M18 8.2l7.4 8.6L18 20.2l-7.4-3.4L18 8.2z" fill="#E2CA99" />
-      <path d="M18 20.2l7.4-3.4L18 28.2l-7.4-11.4 7.4 3.4z" fill="#C9A96A" />
+      <path d="M18 3.8l10.8 12.6L18 32.2 7.2 16.4 18 3.8z" fill="#D9D6D0" />
+      <path d="M18 3.8l10.8 12.6L18 20.6 7.2 16.4 18 3.8z" fill="#F4F1EB" />
+      <path d="M18 20.6l10.8-4.2L18 32.2 7.2 16.4 18 20.6z" fill="#B9B4AC" />
+      <path d="M18 3.8v16.8" stroke="#8E8982" strokeWidth="0.6" />
     </svg>
   )
 }

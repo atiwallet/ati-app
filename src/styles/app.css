@@ -786,6 +786,249 @@ html.is-pulling textarea {
   color: #C89D54;
 }
 
+/* —— Home curve mockup —— */
+.home-curve {
+  background: #070605;
+  padding-top: 78px;
+}
+
+.home-topbar {
+  background: #070605;
+  border-bottom: 0;
+}
+
+.wallet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 176, 106, 0.38);
+  background: linear-gradient(180deg, rgba(48, 38, 26, 0.92) 0%, rgba(22, 18, 14, 0.96) 100%);
+  color: #F3EEE4;
+}
+
+.home-logo {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1A140E;
+}
+
+.wallet-pill-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.home-scroll {
+  padding: 8px 0 28px;
+  max-width: none;
+}
+
+.home-hero {
+  position: relative;
+  min-height: 268px;
+  padding: 22px 18px 36px;
+  overflow: hidden;
+}
+
+.home-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.home-balance {
+  position: relative;
+  z-index: 1;
+  width: 64%;
+  padding-top: 10px;
+}
+
+.home-curve .bal-label {
+  color: #C8C2B6;
+}
+
+.home-curve .balance-value {
+  margin-top: 12px;
+}
+
+.home-curve .balance-value .amount {
+  font-size: 52px;
+  font-weight: 600;
+  background: none;
+  color: #F6E7C8;
+  -webkit-text-fill-color: #F6E7C8;
+}
+
+.home-curve .balance-value .unit {
+  color: #B7B0A4;
+  font-size: 15px;
+}
+
+.home-curve .fiat-line {
+  margin-top: 6px;
+  color: #A9A296;
+  font-size: 15px;
+}
+
+.home-gold-rule {
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F0D7A0, #C89D54);
+  box-shadow: 0 0 8px rgba(232, 201, 138, 0.35);
+}
+
+.home-side-actions {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 8px;
+  width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-side-btn {
+  width: 100%;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #F0D7A0;
+  font-size: 13px;
+}
+
+.home-side-btn span {
+  color: #F3EEE4;
+}
+
+.home-side-rule {
+  width: 54px;
+  height: 1px;
+  background: rgba(232, 201, 138, 0.28);
+}
+
+.home-quick {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: -6px 0 0;
+  padding: 18px 8px 22px;
+}
+
+.home-quick-btn {
+  position: relative;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #E8C98A;
+  font-size: 13px;
+}
+
+.home-quick-btn span {
+  color: #F3EEE4;
+}
+
+.home-quick-btn:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 0;
+  width: 1px;
+  height: 42px;
+  background: rgba(232, 201, 138, 0.28);
+  transform: rotate(18deg);
+}
+
+.token-sheet {
+  position: relative;
+  margin-top: 4px;
+  padding: 28px 18px 18px;
+  border-top: 1px solid rgba(232, 201, 138, 0.42);
+  border-radius: 42px 18px 0 0;
+  background: linear-gradient(180deg, #2A2218 0%, #14110E 38%, #0C0B0A 100%);
+}
+
+.token-sheet-pill {
+  position: absolute;
+  top: -2px;
+  left: 28px;
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F0D7A0, #C89D54);
+}
+
+.home-curve .token-head {
+  margin-top: 0;
+  color: #F3EEE4;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.home-curve .plus {
+  color: #F3EEE4;
+}
+
+.home-curve .tokens {
+  margin-top: 10px;
+  border-top: 0;
+}
+
+.home-curve .token {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.home-curve .token-amt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #F3EEE4;
+}
+
+.token-chevron {
+  color: #8E8A82;
+}
+
+.home-curve .bottombar {
+  background: #0A0908;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.home-curve .tab {
+  color: #D8D2C8;
+}
+
+.home-curve .tab.active {
+  color: #E8C98A;
+}
+
+.home-curve .tr-mark-text {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
 /* —— Subpages —— */
 .subpage {
   min-height: 100svh;

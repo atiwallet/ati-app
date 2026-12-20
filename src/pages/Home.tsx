@@ -19,15 +19,6 @@ import HeaderLogo from '../components/HeaderLogo'
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
-const ACTIONS = [
-  { label: '入账', Icon: Deposit, sheet: null },
-  { label: '加油站', Icon: Pump, sheet: null },
-  { label: '发送', Icon: Send, sheet: null, nav: 'transfer' as const },
-  { label: '充值', Icon: Topup, sheet: null },
-  { label: '兑换', Icon: Swap, sheet: 'settle' as const },
-  { label: '更多', Icon: More, sheet: 'more' as const },
-] as const
-
 const TOKENS = [
   { name: 'USDT', sub: '泰达币', bal: '0.00', Icon: TokenCircle },
   { name: 'BTC', sub: '比特币', bal: '0.00', Icon: TokenDiamond },
@@ -115,17 +106,29 @@ export default function Home({ address: _address }: { address: string }) {
     )
   }
 
+  const openAction = (label: string) => {
+    if (label === '发送') {
+      setTransferBack('home')
+      setView('transfer')
+      return
+    }
+    if (label === '兑换') {
+      setSettleTab('swap')
+      setSheet('settle')
+      return
+    }
+    if (label === '更多') setSheet('more')
+  }
+
   return (
-    <div className="home">
-      <header className="topbar">
+    <div className="home home-curve">
+      <header className="topbar home-topbar">
         <div className="brand-row">
-          <div className="brand">
-            <HeaderLogo />
-            <button type="button" className="wallet-name">
-              钱包 TR 1
-              <Caret size={12} />
-            </button>
-          </div>
+          <button type="button" className="wallet-pill">
+            <HeaderLogo className="home-logo" />
+            <span className="wallet-pill-name">TR 1</span>
+            <Caret size={12} />
+          </button>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
             <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
@@ -141,55 +144,98 @@ export default function Home({ address: _address }: { address: string }) {
           setTunnelVisible(loadTunnelVisible())
         }}
       />
-      <main className="scroll">
-        <button
-          type="button"
-          className="bal-label"
-          onClick={() => setBalVisible(v => !v)}
-          aria-label={balVisible ? '隐藏余额' : '显示余额'}
-        >
-          <span>可用余额</span>
-          <Eye open={balVisible} />
-        </button>
+      <main className="scroll home-scroll">
+        <section className="home-hero">
+          <svg className="home-ribbon" viewBox="0 0 390 280" preserveAspectRatio="none" aria-hidden>
+            <defs>
+              <linearGradient id="homeRibbonFill" x1="0.2" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#3A2C1C" />
+                <stop offset="32%" stopColor="#8A6840" />
+                <stop offset="58%" stopColor="#D4B06A" />
+                <stop offset="78%" stopColor="#7A5A34" />
+                <stop offset="100%" stopColor="#1C1610" />
+              </linearGradient>
+              <linearGradient id="homeRibbonSheen" x1="0" y1="0" x2="1" y2="0.2">
+                <stop offset="0%" stopColor="rgba(246,231,200,0)" />
+                <stop offset="50%" stopColor="rgba(246,231,200,0.5)" />
+                <stop offset="100%" stopColor="rgba(246,231,200,0.05)" />
+              </linearGradient>
+              <linearGradient id="homeSideShade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="rgba(10,9,8,0)" />
+                <stop offset="100%" stopColor="rgba(10,9,8,0.72)" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#homeRibbonFill)"
+              d="M248 4C286 0 322 6 390 0V228C340 252 300 214 258 228C196 250 108 262 0 238V186C110 214 176 168 214 122C244 86 236 28 248 4Z"
+            />
+            <path
+              fill="url(#homeRibbonSheen)"
+              d="M256 12C292 4 328 10 390 6V78C328 72 292 96 262 126C238 148 240 88 256 12Z"
+              opacity="0.5"
+            />
+            <path fill="url(#homeSideShade)" d="M292 0H390V236C358 246 324 226 292 236Z" />
+            <path fill="none" stroke="#E8C98A" strokeWidth="1.15" d="M248 4C286 0 322 6 390 0" />
+            <path fill="none" stroke="#E8C98A" strokeWidth="1.1" d="M0 238C108 262 196 250 258 228C300 214 340 252 390 228" />
+            <path fill="none" stroke="rgba(232,201,138,0.9)" strokeWidth="1.15" d="M248 4C236 28 244 86 214 122C176 168 110 214 0 186" />
+          </svg>
 
-        <div className="balance-value">
-          <span className="amount" lang="en">
-            {balVisible ? (
-              <>
-                <span>0</span>
-                <span>.</span>
-                <span>0</span>
-                <span>0</span>
-              </>
-            ) : (
-              '••••'
-            )}
-          </span>
-          {balVisible ? <span className="unit">USDT</span> : null}
-        </div>
-        {balVisible ? (
-          <div className="fiat-line">{formatFiatApprox(BALANCE_USDT, fiat)}</div>
-        ) : null}
-
-        <div className="actions">
-          {ACTIONS.map(({ label, Icon, sheet: target, ...rest }) => (
+          <div className="home-balance">
             <button
               type="button"
-              className="action"
+              className="bal-label"
+              onClick={() => setBalVisible(v => !v)}
+              aria-label={balVisible ? '隐藏余额' : '显示余额'}
+            >
+              <span>可用余额</span>
+              <Eye open={balVisible} />
+            </button>
+            <div className="balance-value">
+              <span className="amount" lang="en">
+                {balVisible ? (
+                  <>
+                    <span>0</span>
+                    <span>.</span>
+                    <span>0</span>
+                    <span>0</span>
+                  </>
+                ) : (
+                  '••••'
+                )}
+              </span>
+              {balVisible ? <span className="unit">USDT</span> : null}
+            </div>
+            {balVisible ? (
+              <div className="fiat-line">{formatFiatApprox(BALANCE_USDT, fiat)}</div>
+            ) : null}
+            <span className="home-gold-rule" aria-hidden />
+          </div>
+
+          <div className="home-side-actions">
+            <button type="button" className="home-side-btn" onClick={() => openAction('入账')}>
+              <Deposit size={26} strokeWidth={1.7} stroke="currentColor" />
+              <span>入账</span>
+            </button>
+            <span className="home-side-rule" aria-hidden />
+            <button type="button" className="home-side-btn" onClick={() => openAction('发送')}>
+              <Send size={26} strokeWidth={1.7} stroke="currentColor" />
+              <span>发送</span>
+            </button>
+          </div>
+        </section>
+
+        <div className="home-quick">
+          {[
+            { label: '加油站', Icon: Pump },
+            { label: '充值', Icon: Topup },
+            { label: '兑换', Icon: Swap },
+            { label: '更多', Icon: More },
+          ].map(({ label, Icon }) => (
+            <button
+              type="button"
+              className="home-quick-btn"
               key={label}
-              onClick={
-                'nav' in rest && rest.nav
-                  ? () => {
-                      setTransferBack('home')
-                      setView(rest.nav)
-                    }
-                  : target
-                    ? () => {
-                        if (target === 'settle') setSettleTab('swap')
-                        setSheet(target)
-                      }
-                    : undefined
-              }
+              onClick={() => openAction(label)}
             >
               <Icon size={26} strokeWidth={1.7} stroke="currentColor" />
               <span>{label}</span>
@@ -197,30 +243,37 @@ export default function Home({ address: _address }: { address: string }) {
           ))}
         </div>
 
-        <div className="token-head">
-          <span>代币</span>
-          <button type="button" className="plus" aria-label="添加">
-            <Plus size={20} />
-          </button>
-        </div>
-
-        <div className="tokens">
-          {TOKENS.map(({ name, sub, bal, Icon }) => (
-            <div className="token" key={name}>
-              <span className="token-ico"><Icon size={36} /></span>
-              <span className="token-copy">
-                <span className="token-name">{name}</span>
-                <span className="token-sub">{sub}</span>
-              </span>
-              <span className="token-amt">{balVisible ? bal : '••••'}</span>
-            </div>
-          ))}
-        </div>
+        <section className="token-sheet">
+          <span className="token-sheet-pill" aria-hidden />
+          <div className="token-head">
+            <span>代币</span>
+            <button type="button" className="plus" aria-label="添加">
+              <Plus size={20} />
+            </button>
+          </div>
+          <div className="tokens">
+            {TOKENS.map(({ name, sub, bal, Icon }) => (
+              <div className="token" key={name}>
+                <span className="token-ico"><Icon size={36} /></span>
+                <span className="token-copy">
+                  <span className="token-name">{name}</span>
+                  <span className="token-sub">{sub}</span>
+                </span>
+                <span className="token-amt">
+                  {balVisible ? bal : '••••'}
+                  <svg className="token-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       <nav className={`bottombar${tunnelVisible ? '' : ' no-orb'}`}>
         <button type="button" className="tab active">
-          <HomeIcon size={22} />
+          <HomeIcon size={22} filled stroke="currentColor" />
           <span>主页</span>
         </button>
         <button type="button" className="tab">
