@@ -15,14 +15,15 @@ import Checks from './Checks'
 import Settings from './Settings'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const TOKENS = [
-  { name: 'USDT', sub: '泰达币', bal: '0.00', Icon: TokenCircle },
-  { name: 'BTC', sub: '比特币', bal: '0.00', Icon: TokenDiamond },
-  { name: 'ETH', sub: '以太坊', bal: '0.00', Icon: TokenTriangle },
+  { name: 'USDT', subKey: 'tether', bal: '0.00', Icon: TokenCircle },
+  { name: 'BTC', subKey: 'bitcoin', bal: '0.00', Icon: TokenDiamond },
+  { name: 'ETH', subKey: 'ethereum', bal: '0.00', Icon: TokenTriangle },
 ] as const
 
 const BALANCE_USDT = 0
@@ -46,6 +47,7 @@ function Eye({ open }: { open: boolean }) {
 }
 
 export default function Home({ address: _address }: { address: string }) {
+  const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>('home')
@@ -108,17 +110,17 @@ export default function Home({ address: _address }: { address: string }) {
   }
 
   const openAction = (label: string) => {
-    if (label === '发送') {
+    if (label === t('send')) {
       setTransferBack('home')
       setView('transfer')
       return
     }
-    if (label === '兑换') {
+    if (label === t('swap')) {
       setSettleTab('swap')
       setSheet('settle')
       return
     }
-    if (label === '更多') setSheet('more')
+    if (label === t('more')) setSheet('more')
   }
 
   return (
@@ -186,9 +188,9 @@ export default function Home({ address: _address }: { address: string }) {
               type="button"
               className="bal-label"
               onClick={() => setBalVisible(v => !v)}
-              aria-label={balVisible ? '隐藏余额' : '显示余额'}
+              aria-label={balVisible ? t('hideBalance') : t('showBalance')}
             >
-              <span>可用余额</span>
+              <span>{t('availableBalance')}</span>
               <Eye open={balVisible} />
             </button>
             <div className="balance-value">
@@ -213,24 +215,24 @@ export default function Home({ address: _address }: { address: string }) {
           </div>
 
           <div className="home-side-actions">
-            <button type="button" className="home-side-btn" onClick={() => openAction('入账')}>
+            <button type="button" className="home-side-btn" onClick={() => openAction(t('receive'))}>
               <Deposit size={26} strokeWidth={1.7} stroke="currentColor" />
-              <span>入账</span>
+              <span>{t('receive')}</span>
             </button>
             <span className="home-side-rule" aria-hidden />
-            <button type="button" className="home-side-btn" onClick={() => openAction('发送')}>
+            <button type="button" className="home-side-btn" onClick={() => openAction(t('send'))}>
               <Send size={26} strokeWidth={1.7} stroke="currentColor" />
-              <span>发送</span>
+              <span>{t('send')}</span>
             </button>
           </div>
         </section>
 
         <div className="home-quick">
           {[
-            { label: '加油站', Icon: Pump },
-            { label: '充值', Icon: Topup },
-            { label: '兑换', Icon: Swap },
-            { label: '更多', Icon: More },
+            { label: t('gasStation'), Icon: Pump },
+            { label: t('topup'), Icon: Topup },
+            { label: t('swap'), Icon: Swap },
+            { label: t('more'), Icon: More },
           ].map(({ label, Icon }) => (
             <button
               type="button"
@@ -247,18 +249,18 @@ export default function Home({ address: _address }: { address: string }) {
         <section className="token-sheet">
           <span className="token-sheet-pill" aria-hidden />
           <div className="token-head">
-            <span>代币</span>
-            <button type="button" className="plus" aria-label="添加">
+            <span>{t('tokens')}</span>
+            <button type="button" className="plus" aria-label={t('add')}>
               <Plus size={20} />
             </button>
           </div>
           <div className="tokens">
-            {TOKENS.map(({ name, sub, bal, Icon }) => (
+            {TOKENS.map(({ name, subKey, bal, Icon }) => (
               <div className="token" key={name}>
                 <span className="token-ico"><Icon size={36} /></span>
                 <span className="token-copy">
                   <span className="token-name">{name}</span>
-                  <span className="token-sub">{sub}</span>
+                  <span className="token-sub">{t(subKey)}</span>
                 </span>
                 <span className="token-amt">
                   {balVisible ? bal : '••••'}
@@ -275,18 +277,18 @@ export default function Home({ address: _address }: { address: string }) {
       <nav className={`bottombar${tunnelVisible ? '' : ' no-orb'}`}>
         <button type="button" className="tab active">
           <HomeIcon size={22} filled stroke="currentColor" />
-          <span>主页</span>
+          <span>{t('home')}</span>
         </button>
         <button type="button" className="tab">
           <Explore size={22} />
-          <span>探索</span>
+          <span>{t('explore')}</span>
         </button>
         {tunnelVisible ? (
           <button
             type="button"
             className="tab tab-mid"
             onClick={() => setView('safe-gate')}
-            aria-label="量子隧道"
+            aria-label={t('quantumTunnel')}
           >
             <span className="tr-mark">
               <span className="tr-mark-text">TR</span>
@@ -302,13 +304,13 @@ export default function Home({ address: _address }: { address: string }) {
         </button>
         <button type="button" className="tab" onClick={() => setView('settings')}>
           <User size={22} />
-          <span>我的</span>
+          <span>{t('me')}</span>
         </button>
       </nav>
 
-      <Sheet open={sheet === 'settle'} onClose={close} label="兑换">
-        <div className="sheet-title">兑换</div>
-        <div className="sheet-tabs" role="tablist" aria-label="兑换方式">
+      <Sheet open={sheet === 'settle'} onClose={close} label={t('swap')}>
+        <div className="sheet-title">{t('swap')}</div>
+        <div className="sheet-tabs" role="tablist" aria-label={t('swap')}>
           <button
             type="button"
             role="tab"
@@ -316,7 +318,7 @@ export default function Home({ address: _address }: { address: string }) {
             aria-selected={settleTab === 'swap'}
             onClick={() => setSettleTab('swap')}
           >
-            兑换
+            {t('swap')}
           </button>
           <button
             type="button"
@@ -325,19 +327,19 @@ export default function Home({ address: _address }: { address: string }) {
             aria-selected={settleTab === 'bridge'}
             onClick={() => setSettleTab('bridge')}
           >
-            跨链
+            {t('bridge')}
           </button>
         </div>
         <div className="sheet-panel-copy" role="tabpanel">
           {settleTab === 'swap'
-            ? '在同链资产之间兑换，即时交割。'
-            : '跨链桥接资产，完成后自动入账。'}
+            ? t('swapCopy')
+            : t('bridgeCopy')}
         </div>
       </Sheet>
 
-      <Sheet open={sheet === 'more'} onClose={close} label="更多">
-        <div className="sheet-title">更多</div>
-        <p className="sheet-panel-copy">更多功能即将开放</p>
+      <Sheet open={sheet === 'more'} onClose={close} label={t('more')}>
+        <div className="sheet-title">{t('more')}</div>
+        <p className="sheet-panel-copy">{t('moreSoon')}</p>
       </Sheet>
     </div>
   )

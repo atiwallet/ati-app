@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FIATS, loadFiat, saveFiat, type Fiat } from '../lib/fiat'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = {
   onBack: () => void
@@ -9,6 +10,7 @@ type Props = {
 }
 
 export default function FiatSelect({ onBack, onSelect }: Props) {
+  const { t } = useI18n()
   const [q, setQ] = useState('')
   const [current, setCurrent] = useState(() => loadFiat().code)
 
@@ -26,12 +28,12 @@ export default function FiatSelect({ onBack, onSelect }: Props) {
     <div className="subpage fiat-select">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">计价法币</h1>
+        <h1 className="sub-title">{t('quoteFiat')}</h1>
       </header>
 
       <PullRefresh top={56} onRefresh={() => setCurrent(loadFiat().code)} />
@@ -42,14 +44,14 @@ export default function FiatSelect({ onBack, onSelect }: Props) {
             type="search"
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="搜索货币"
+            placeholder={t('quoteFiat')}
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
           />
         </div>
 
-        <ul className="fiat-list" role="listbox" aria-label="法币列表">
+        <ul className="fiat-list" role="listbox" aria-label={t('quoteFiat')}>
           {filtered.map(f => {
             const selected = f.code === current
             return (
@@ -84,7 +86,7 @@ export default function FiatSelect({ onBack, onSelect }: Props) {
           })}
         </ul>
         {filtered.length === 0 ? (
-          <p className="fiat-empty">无匹配货币</p>
+          <p className="fiat-empty">{t('quoteFiat')}</p>
         ) : null}
       </main>
     </div>

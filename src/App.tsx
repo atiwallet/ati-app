@@ -2,9 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
-import { createVault, readMnemonic, unlock as unlockVault, type Vault } from './lib/vault'
+import { convertMnemonic, splitMnemonic, type MnemonicLang } from './lib/mnemonic'
+import {
+  createVault,
+  createVaultFromMnemonic,
+  readMnemonic,
+  unlock as unlockVault,
+  vaultSecretKind,
+  type Vault,
+} from './lib/vault'
 import { isBackupDone, markBackupDone, markNeedsBackup, needsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
+import { useI18n } from './components/I18nProvider'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
@@ -14,13 +23,17 @@ import CreateWallet from './pages/CreateWallet'
 type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'unlocked'
 
 function App() {
+  const { t } = useI18n()
   const [phase, setPhase] = useState<Phase>('splash')
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
+  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
+  const backupPinRef = useRef('')
   const unlockedAtRef = useRef(0)
 
   const enterHome = () => {
     setWords(null)
+    backupPinRef.current = ''
     unlockedAtRef.current = Date.now()
     setPhase('unlocked')
   }
@@ -42,6 +55,7 @@ function App() {
     clearSafe()
     setAddress('')
     setWords(null)
+    backupPinRef.current = ''
     setPhase('locked')
   }
 
@@ -63,6 +77,27 @@ function App() {
     }
   }, [phase])
 
+  const switchBackupLang = async (next: MnemonicLang) => {
+    const vault = load('main') as Vault | null
+    const pin = backupPinRef.current
+    if (!vault || !pin || vaultSecretKind(vault) === 'privateKey') return
+    const currentLang = vault.mnemonicLang ?? mnemonicLang
+    if (currentLang === next) return
+    const phrase = await readMnemonic(vault, pin)
+    const converted = convertMnemonic(phrase, currentLang, next)
+    const created = await createVaultFromMnemonic(
+      converted,
+      pin,
+      0,
+      vault.authMode ?? 'pin4',
+      next,
+    )
+    save('main', created.vault)
+    await openVault(created.vault, pin)
+    setMnemonicLang(next)
+    setWords(splitMnemonic(converted))
+  }
+
   if (phase === 'unlocked') {
     return <Home address={address} />
   }
@@ -74,12 +109,18 @@ function App() {
   if (phase === 'create') {
     return (
       <CreateWallet
-        onMnemonicReady={async ({ vault, mnemonic, pin }) => {
+        onMnemonicReady={async ({ vault, mnemonic, pin, mnemonicLang: lang }) => {
+          backupPinRef.current = pin
           await openVault(vault, pin)
-          setWords(mnemonic.trim().split(/\s+/))
+          setMnemonicLang(lang)
+          setWords(splitMnemonic(mnemonic))
           setPhase('backup')
         }}
         onIcloudReady={async ({ vault, pin }) => {
+          await openVault(vault, pin)
+          enterHome()
+        }}
+        onImportReady={async ({ vault, pin }) => {
           await openVault(vault, pin)
           enterHome()
         }}
@@ -91,8 +132,10 @@ function App() {
     return (
       <MnemonicBackup
         words={words}
-        title="备份助记词"
+        title={t('backupMnemonic')}
         forced
+        mnemonicLang={mnemonicLang}
+        onMnemonicLang={switchBackupLang}
         onDone={() => {
           markBackupDone('main')
           enterHome()
@@ -113,9 +156,11 @@ function App() {
         markNeedsBackup('main')
       }
       await openVault(vault, pw)
-      if (needsBackup('main') && !isBackupDone('main')) {
+      if (vaultSecretKind(vault) !== 'privateKey' && needsBackup('main') && !isBackupDone('main')) {
         const phrase = await readMnemonic(vault, pw)
-        setWords(phrase.trim().split(/\s+/))
+        backupPinRef.current = pw
+        setMnemonicLang(vault.mnemonicLang ?? 'en')
+        setWords(splitMnemonic(phrase))
         setPhase('backup')
         return
       }

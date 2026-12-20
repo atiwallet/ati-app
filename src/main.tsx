@@ -13,6 +13,8 @@ import '@fontsource/cormorant-garamond/700.css'
 import './index.css'
 import App from './App.tsx'
 import CrashFallback, { CrashProbe } from './components/CrashFallback'
+import { I18nProvider } from './components/I18nProvider'
+import { applyLang, loadLang } from './lib/i18n'
 import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
 import { persistStorage, registerWorker } from './lib/pwa'
@@ -22,12 +24,15 @@ registerWorker()
 initSentry()
 applyTheme(loadTheme())
 applyQuantum(loadQuantum())
+applyLang(loadLang())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={<CrashFallback />}>
-      <CrashProbe />
-      <App />
-    </Sentry.ErrorBoundary>
+    <I18nProvider>
+      <Sentry.ErrorBoundary fallback={<CrashFallback />}>
+        <CrashProbe />
+        <App />
+      </Sentry.ErrorBoundary>
+    </I18nProvider>
   </StrictMode>,
 )

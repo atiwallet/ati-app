@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Caret } from '../components/Icons'
+import { useI18n } from '../components/I18nProvider'
 import {
   APP_VERSION,
   activeAddress,
@@ -11,6 +12,7 @@ import {
   saveNetwork,
   type Network,
 } from '../lib/chain'
+import { LANGS, langLabel } from '../lib/i18n'
 import {
   applyTheme,
   loadTheme,
@@ -23,6 +25,7 @@ import FiatSelect from './FiatSelect'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
 import VaultBackup from './VaultBackup'
+import PrivateKey from './PrivateKey'
 
 type Props = {
   onBack: () => void
@@ -33,19 +36,11 @@ type Props = {
   onFiatChange: (fiat: Fiat) => void
 }
 
-type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel'
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key'
 
-const THEME_OPTS: { value: ThemeMode; label: string }[] = [
-  { value: 'dark', label: '深色' },
-  { value: 'light', label: '米白' },
-  { value: 'gray', label: '深灰色' },
-  { value: 'blush', label: '粉白色' },
-  { value: 'system', label: '跟随系统' },
-]
-
-function BackButton({ onClick }: { onClick: () => void }) {
+function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button type="button" className="sub-back" onClick={onClick} aria-label="返回">
+    <button type="button" className="sub-back" onClick={onClick} aria-label={label}>
       <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
         <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -61,6 +56,7 @@ export default function Settings({
   fiat,
   onFiatChange,
 }: Props) {
+  const { t, lang, setLang } = useI18n()
   const [hidden, setHidden] = useState(!tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
   const [page, setPage] = useState<Page>('settings')
@@ -71,16 +67,23 @@ export default function Settings({
   const versionTaps = useRef(0)
   const versionTapTimer = useRef<number>(0)
   const shownAddress = activeAddress()
+  const themeOpts: { value: ThemeMode; label: string }[] = [
+    { value: 'dark', label: t('themeDark') },
+    { value: 'light', label: t('themeLight') },
+    { value: 'gray', label: t('themeGray') },
+    { value: 'blush', label: t('themeBlush') },
+    { value: 'system', label: t('themeSystem') },
+  ]
+  const currentLang = LANGS.find(item => item.id === lang) ?? LANGS[3]
 
   if (crash) throw new Error('test_crash')
 
   if (page === 'backup-main') {
-    return (
-      <VaultBackup
-        kind="main"
-        onBack={() => setPage('security')}
-      />
-    )
+    return <VaultBackup kind="main" onBack={() => setPage('security')} />
+  }
+
+  if (page === 'private-key') {
+    return <PrivateKey onBack={() => setPage('security')} />
   }
 
   if (page === 'fiat') {
@@ -92,17 +95,42 @@ export default function Settings({
     )
   }
 
+  if (page === 'language') {
+    return (
+      <div className="subpage">
+        <header className="sub-top">
+          <HeaderLogo />
+          <BackButton onClick={() => setPage('settings')} label={t('back')} />
+          <h1 className="sub-title">{t('language')}</h1>
+        </header>
+        <main className="sub-body settings-body">
+          {LANGS.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className="settings-row"
+              onClick={() => setLang(item.id)}
+            >
+              <span className="settings-row-label">{langLabel(item)}</span>
+              {item.id === lang ? <span className="settings-row-value">✓</span> : null}
+            </button>
+          ))}
+        </main>
+      </div>
+    )
+  }
+
   if (page === 'hide-tunnel') {
     return (
       <div className="subpage">
         <header className="sub-top">
           <HeaderLogo />
-          <BackButton onClick={() => setPage('security')} />
-          <h1 className="sub-title">隐藏量子隧道</h1>
+          <BackButton onClick={() => setPage('security')} label={t('back')} />
+          <h1 className="sub-title">{t('hideTunnel')}</h1>
         </header>
         <main className="sub-body settings-body">
           <label className="settings-row">
-            <span className="settings-row-label">隐藏量子隧道入口</span>
+            <span className="settings-row-label">{t('hideTunnelEntry')}</span>
             <input
               className="settings-switch"
               type="checkbox"
@@ -116,12 +144,10 @@ export default function Settings({
             />
           </label>
           <p className="settings-hint">
-            {hidden
-              ? '量子隧道入口已从主页隐藏。可在此关闭隐藏以重新显示入口，或直接进入量子隧道，避免无法进入。'
-              : '量子隧道入口显示在主页底部。开启隐藏后，仍可从本页进入量子隧道。'}
+            {hidden ? t('hideTunnelHiddenHint') : t('hideTunnelShownHint')}
           </p>
           <button type="button" className="settings-row" onClick={onEnterSafe}>
-            <span className="settings-row-label">进入量子隧道</span>
+            <span className="settings-row-label">{t('enterTunnel')}</span>
             <Caret size={14} />
           </button>
         </main>
@@ -134,20 +160,24 @@ export default function Settings({
       <div className="subpage">
         <header className="sub-top">
           <HeaderLogo />
-          <BackButton onClick={() => setPage('settings')} />
-          <h1 className="sub-title">安全</h1>
+          <BackButton onClick={() => setPage('settings')} label={t('back')} />
+          <h1 className="sub-title">{t('security')}</h1>
         </header>
         <main className="sub-body settings-body">
           <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
-            <span className="settings-row-label">备份助记词</span>
+            <span className="settings-row-label">{t('backupMnemonic')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPage('private-key')}>
+            <span className="settings-row-label">{t('exportPrivateKey')}</span>
             <Caret size={14} />
           </button>
           <button type="button" className="settings-row" onClick={() => setPage('hide-tunnel')}>
-            <span className="settings-row-label">隐藏量子隧道</span>
+            <span className="settings-row-label">{t('hideTunnel')}</span>
             <Caret size={14} />
           </button>
           <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
-            测试崩溃上报
+            {t('crashTest')}
           </button>
         </main>
       </div>
@@ -158,8 +188,8 @@ export default function Settings({
     <div className="subpage">
       <header className="sub-top">
         <HeaderLogo />
-        <BackButton onClick={onBack} />
-        <h1 className="sub-title">设置</h1>
+        <BackButton onClick={onBack} label={t('back')} />
+        <h1 className="sub-title">{t('settings')}</h1>
       </header>
       <PullRefresh
         top={56}
@@ -172,9 +202,9 @@ export default function Settings({
       />
       <main className="sub-body settings-body">
         <div className="settings-group">
-          <div className="settings-group-title">货币</div>
+          <div className="settings-group-title">{t('currency')}</div>
           <button type="button" className="settings-row" onClick={() => setPage('fiat')}>
-            <span className="settings-row-label">计价法币</span>
+            <span className="settings-row-label">{t('quoteFiat')}</span>
             <span className="settings-row-value">
               {fiat.symbol} {fiat.code}
               <Caret size={14} />
@@ -183,9 +213,9 @@ export default function Settings({
         </div>
 
         <div className="settings-group">
-          <div className="settings-group-title">外观</div>
+          <div className="settings-group-title">{t('appearance')}</div>
           <label className="settings-row">
-            <span className="settings-row-label">主题颜色</span>
+            <span className="settings-row-label">{t('themeColor')}</span>
             <select
               className="settings-select"
               value={theme}
@@ -196,26 +226,33 @@ export default function Settings({
                 applyTheme(v)
               }}
             >
-              {THEME_OPTS.map(o => (
+              {themeOpts.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
           </label>
+          <button type="button" className="settings-row" onClick={() => setPage('language')}>
+            <span className="settings-row-label">{t('language')}</span>
+            <span className="settings-row-value">
+              {langLabel(currentLang)}
+              <Caret size={14} />
+            </span>
+          </button>
         </div>
 
         <div className="settings-group">
-          <div className="settings-group-title">安全</div>
+          <div className="settings-group-title">{t('security')}</div>
           <button type="button" className="settings-row" onClick={() => setPage('security')}>
-            <span className="settings-row-label">安全</span>
+            <span className="settings-row-label">{t('security')}</span>
             <Caret size={14} />
           </button>
         </div>
 
         {devOpen ? (
           <div className="settings-group">
-            <div className="settings-group-title">开发者</div>
+            <div className="settings-group-title">{t('developer')}</div>
             <label className="settings-row">
-              <span className="settings-row-label">开发者开关</span>
+              <span className="settings-row-label">{t('developerSwitch')}</span>
               <input
                 className="settings-switch"
                 type="checkbox"
@@ -228,7 +265,7 @@ export default function Settings({
               />
             </label>
             <label className="settings-row">
-              <span className="settings-row-label">网络</span>
+              <span className="settings-row-label">{t('network')}</span>
               <select
                 className="settings-select"
                 value={network}
@@ -238,13 +275,13 @@ export default function Settings({
                   saveNetwork(next)
                 }}
               >
-                <option value="mainnet">主网</option>
-                <option value="testnet">测试网</option>
+                <option value="mainnet">{t('mainnet')}</option>
+                <option value="testnet">{t('testnet')}</option>
               </select>
             </label>
             {shownAddress ? (
               <div className="settings-row">
-                <span className="settings-row-label">地址</span>
+                <span className="settings-row-label">{t('address')}</span>
                 <span className="settings-row-value" style={{ maxWidth: '62%', overflowWrap: 'anywhere', textAlign: 'right' }}>
                   {activeAddress()}
                 </span>
@@ -268,7 +305,7 @@ export default function Settings({
             saveDevOpen(true)
           }}
         >
-          <span className="settings-row-label">版本</span>
+          <span className="settings-row-label">{t('version')}</span>
           <span className="settings-row-value">{APP_VERSION}</span>
         </button>
       </main>

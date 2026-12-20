@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from './I18nProvider'
+import MnemonicLangPicker from './MnemonicLangPicker'
+import type { MnemonicLang } from '../lib/mnemonic'
 
 type Props = {
   words: string[]
   title: string
   forced: boolean
+  mnemonicLang?: MnemonicLang
+  onMnemonicLang?: (lang: MnemonicLang) => void | Promise<void>
   onDone: () => void
   onBack?: () => void
 }
@@ -41,18 +46,53 @@ async function copyText(text: string) {
   area.remove()
 }
 
-export default function MnemonicBackup({ words, title, forced, onDone, onBack }: Props) {
+function ShieldIcon({ on }: { on: boolean }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+      {on ? (
+        <>
+          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export default function MnemonicBackup({
+  words,
+  title,
+  forced,
+  mnemonicLang = 'en',
+  onMnemonicLang,
+  onDone,
+  onBack,
+}: Props) {
+  const { t } = useI18n()
   const [shield, setShield] = useState(true)
   const [peek, setPeek] = useState(false)
   const [copied, setCopied] = useState(false)
   const [stage, setStage] = useState<'show' | 'quiz'>('show')
-  const [quiz] = useState(() => pickQuiz(words.length))
-  const [choices] = useState(() => [...words].sort(() => Math.random() - 0.5))
+  const [quiz, setQuiz] = useState(() => pickQuiz(words.length))
+  const [choices, setChoices] = useState(() => [...words].sort(() => Math.random() - 0.5))
   const [answers, setAnswers] = useState<string[]>([])
   const [error, setError] = useState('')
   const step = answers.length
   const position = quiz[Math.min(step, quiz.length - 1)]
   const masked = shield && !peek
+
+  useEffect(() => {
+    setQuiz(pickQuiz(words.length))
+    setChoices([...words].sort(() => Math.random() - 0.5))
+    setAnswers([])
+    setError('')
+    setStage('show')
+  }, [words])
 
   useEffect(() => {
     const engage = () => {
@@ -87,7 +127,7 @@ export default function MnemonicBackup({ words, title, forced, onDone, onBack }:
     const ok = quiz.every((pos, index) => words[pos] === next[index])
     if (!ok) {
       setAnswers([])
-      setError('有单词不正确，请重新核对')
+      setError(t('quizWrong'))
       return
     }
     onDone()
@@ -99,7 +139,15 @@ export default function MnemonicBackup({ words, title, forced, onDone, onBack }:
         <h1 className="gate-title">{title}</h1>
         {stage === 'show' ? (
           <>
-            <p className="gate-lead">手抄在纸上，勿截图、勿联网保存</p>
+            <p className="gate-lead">{t('writeDownLead')}</p>
+            {onMnemonicLang ? (
+              <MnemonicLangPicker
+                value={mnemonicLang}
+                onChange={lang => {
+                  void onMnemonicLang(lang)
+                }}
+              />
+            ) : null}
             <ol
               className={`mnemonic-grid${masked ? ' is-shielded' : ''}`}
               onClick={() => {
@@ -107,7 +155,7 @@ export default function MnemonicBackup({ words, title, forced, onDone, onBack }:
               }}
             >
               {words.map((word, index) => (
-                <li key={index} className={`mnemonic-word${masked ? ' is-masked' : ''}`}>
+                <li key={`${index}-${word}`} className={`mnemonic-word${masked ? ' is-masked' : ''}`}>
                   <span>{index + 1}</span>
                   <span>{word}</span>
                 </li>
@@ -121,31 +169,32 @@ export default function MnemonicBackup({ words, title, forced, onDone, onBack }:
                   void copyText(words.join(' ')).then(() => setCopied(true))
                 }}
               >
-                {copied ? '已复制' : '复制助记词'}
+                {copied ? t('copied') : t('copyMnemonic')}
               </button>
               <button
-                className={`mnemonic-action${shield ? ' is-on' : ''}`}
+                className={`mnemonic-action mnemonic-shield${shield ? ' is-on' : ''}`}
                 type="button"
+                aria-label={t('antiScreenshot')}
                 aria-pressed={shield}
                 onClick={() => {
                   setShield(value => !value)
                   setPeek(false)
                 }}
               >
-                {shield ? '防截图已开' : '防截图'}
+                <ShieldIcon on={shield} />
               </button>
             </div>
             <button className="lock-btn" type="button" onClick={() => { setError(''); setStage('quiz') }}>
-              {forced ? '我已手抄，开始核对' : '开始核对'}
+              {forced ? t('startVerifyForced') : t('startVerify')}
             </button>
             {!forced && onBack ? (
-              <button className="gate-text-btn" type="button" onClick={onBack}>返回</button>
+              <button className="gate-text-btn" type="button" onClick={onBack}>{t('back')}</button>
             ) : null}
           </>
         ) : (
           <>
-            <p className="gate-lead">第 {position + 1} 个单词 · {Math.min(step + 1, quiz.length)}/{quiz.length}</p>
-            <div className="mnemonic-slots" aria-label={`${quiz.length} 步核对`}>
+            <p className="gate-lead">{t('quizWord', { n: position + 1, step: Math.min(step + 1, quiz.length), total: quiz.length })}</p>
+            <div className="mnemonic-slots" aria-label={t('quizSteps', { total: quiz.length })}>
               {quiz.map((pos, index) => (
                 <span
                   key={pos}
@@ -164,7 +213,7 @@ export default function MnemonicBackup({ words, title, forced, onDone, onBack }:
             </div>
             {error ? <div className="lock-err">{error}</div> : null}
             {!forced && onBack ? (
-              <button className="gate-text-btn" type="button" onClick={onBack}>返回</button>
+              <button className="gate-text-btn" type="button" onClick={onBack}>{t('back')}</button>
             ) : null}
           </>
         )}

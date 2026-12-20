@@ -1,9 +1,12 @@
+import { useI18n } from './I18nProvider'
+
 export default function CrashFallback() {
+  const { t } = useI18n()
   return (
     <div className="gate-screen">
       <div className="gate-card">
-        <h1 className="gate-title">页面出现问题</h1>
-        <button className="lock-btn" type="button" onClick={() => location.reload()}>重新加载</button>
+        <h1 className="gate-title">{t('crashTitle')}</h1>
+        <button className="lock-btn" type="button" onClick={() => location.reload()}>{t('reload')}</button>
       </div>
     </div>
   )

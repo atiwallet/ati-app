@@ -38,19 +38,24 @@ export function failedAttempts(scope: LockScope) {
   return read(scope).fails
 }
 
-export function lockoutMessage(scope: LockScope, now = Date.now()) {
+export function lockoutMessage(
+  scope: LockScope,
+  now = Date.now(),
+  t?: (key: 'tooManyAttempts' | 'wrongPasswordRetry' | 'wrongPassword', vars?: Record<string, string | number>) => string,
+) {
   const remain = lockoutRemainingMs(scope, now)
   if (remain > 0) {
     const total = Math.ceil(remain / 1000)
     const min = Math.floor(total / 60)
     const sec = total % 60
-    return `尝试次数过多，请 ${min}:${String(sec).padStart(2, '0')} 后再试`
+    const time = `${min}:${String(sec).padStart(2, '0')}`
+    return t ? t('tooManyAttempts', { time }) : `Too many attempts. Try again in ${time}`
   }
   const fails = failedAttempts(scope)
   if (fails >= 5 && fails < 10) {
-    return `密码错误，还可尝试 ${10 - fails} 次`
+    return t ? t('wrongPasswordRetry', { n: 10 - fails }) : `Wrong password. ${10 - fails} attempts left`
   }
-  if (fails > 0) return '密码错误'
+  if (fails > 0) return t ? t('wrongPassword') : 'Wrong password'
   return ''
 }
 

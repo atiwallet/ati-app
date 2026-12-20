@@ -5,9 +5,12 @@ type Props = {
   error?: boolean
 }
 
+import { useI18n } from './I18nProvider'
+
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 
 export default function PinPad({ value, onChange, disabled, error }: Props) {
+  const { t } = useI18n()
   const press = (digit: string) => {
     if (disabled || value.length >= 4) return
     onChange((value + digit).slice(0, 4))
@@ -30,7 +33,7 @@ export default function PinPad({ value, onChange, disabled, error }: Props) {
           </span>
         ))}
       </div>
-      <div className="pin-keys" role="group" aria-label="数字键盘">
+      <div className="pin-keys" role="group" aria-label={t('keypad')}>
         {KEYS.map(key => (
           <button
             key={key}
@@ -51,7 +54,7 @@ export default function PinPad({ value, onChange, disabled, error }: Props) {
           className="pin-key pin-key-del"
           disabled={disabled}
           onClick={backspace}
-          aria-label="删除"
+          aria-label={t('delete')}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M9 6h11v12H9L4 12l5-6z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />

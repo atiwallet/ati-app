@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { isLockedOut, lockoutMessage, lockoutRemainingMs, type LockScope } from '../lib/lockout'
+import { useI18n } from './I18nProvider'
 
 export function useLockout(scope: LockScope) {
+  const { t } = useI18n()
   const [now, setNow] = useState(() => Date.now())
   const locked = isLockedOut(scope, now)
   const remaining = lockoutRemainingMs(scope, now)
-  const message = lockoutMessage(scope, now)
+  const message = lockoutMessage(scope, now, t)
 
   useEffect(() => {
     if (!locked) return

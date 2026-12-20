@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { nextAddress } from '../lib/safe'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = { onBack: () => void }
 
 const ROTATE_S = 180
 
 export default function SafeReceive({ onBack }: Props) {
+  const { t } = useI18n()
   const [qr, setQr] = useState<string | null>(null)
   const [left, setLeft] = useState(ROTATE_S)
 
@@ -53,12 +55,12 @@ export default function SafeReceive({ onBack }: Props) {
     <div className="subpage">
       <header className="sub-top">
         <img className="header-logo" src="/vault_garuda.png" alt="" draggable={false} />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">收款</h1>
+        <h1 className="sub-title">{t('receive')}</h1>
       </header>
       <main className="sub-body safe-receive-body">
         <div className="safe-qr-wrap">
@@ -72,7 +74,7 @@ export default function SafeReceive({ onBack }: Props) {
             <div className="safe-qr safe-qr-empty" />
           )}
         </div>
-        <p className="safe-scan">扫码收款</p>
+        <p className="safe-scan">{t('receiveScan')}</p>
         <p className="safe-timer">{left}s</p>
       </main>
     </div>

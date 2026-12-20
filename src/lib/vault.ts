@@ -1,11 +1,18 @@
 import { argon2id } from 'hash-wasm'
-import { generateMnemonic, english, mnemonicToAccount } from 'viem/accounts'
+import { bytesToHex } from 'viem'
+import { mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
+import {
+  generateMnemonicPhrase,
+  normalizePrivateKey,
+  type MnemonicLang,
+} from './mnemonic'
 import { seal } from './seal'
 
 export const KDF = { salt: 16, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
 export const KDF_PARAMS = { mem: 65536, iter: 3, parallelism: 1, hashLen: 32 } as const
 
 export type AuthMode = 'pin4' | 'password'
+export type SecretKind = 'mnemonic' | 'privateKey'
 
 export async function deriveKey(password: string, salt: Uint8Array) {
   const raw = await argon2id({
@@ -29,10 +36,16 @@ export type Vault = {
   cipher?: 'AES-256-GCM'
   kdfParams?: typeof KDF_PARAMS
   authMode?: AuthMode
+  secretKind?: SecretKind
+  mnemonicLang?: MnemonicLang
 }
 
 export const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 export const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+
+export function vaultSecretKind(v: Vault): SecretKind {
+  return v.secretKind === 'privateKey' ? 'privateKey' : 'mnemonic'
+}
 
 export async function encryptSecret(secret: string, password: string) {
   const salt = crypto.getRandomValues(new Uint8Array(KDF.salt))
@@ -60,35 +73,94 @@ export async function decryptSecret(password: string, salt: string, iv: string, 
   return new TextDecoder().decode(pt)
 }
 
+async function sealVault(
+  secret: string,
+  password: string,
+  addr: `0x${string}`,
+  authMode: AuthMode,
+  extra: Pick<Vault, 'secretKind' | 'mnemonicLang'>,
+): Promise<Vault> {
+  const sealed = await encryptSecret(secret, password)
+  return {
+    v: 1,
+    kdf: 'argon2id',
+    cipher: 'AES-256-GCM',
+    kdfParams: { ...KDF_PARAMS },
+    authMode,
+    salt: sealed.salt,
+    iv: sealed.iv,
+    ct: sealed.ct,
+    addr,
+    ...extra,
+  }
+}
+
+export async function createVaultFromMnemonic(
+  mnemonic: string,
+  password: string,
+  accountIndex: number = 0,
+  authMode: AuthMode = 'password',
+  mnemonicLang: MnemonicLang = 'en',
+): Promise<{ vault: Vault; mnemonic: string }> {
+  const vault = await sealVault(
+    mnemonic,
+    password,
+    mnemonicToAccount(mnemonic, { accountIndex }).address,
+    authMode,
+    { secretKind: 'mnemonic', mnemonicLang },
+  )
+  if (accountIndex === 0) void seal(mnemonic).catch(() => {})
+  return { vault, mnemonic }
+}
+
 export async function createVault(
   password: string,
   accountIndex: number = 0,
   authMode: AuthMode = 'password',
+  mnemonicLang: MnemonicLang = 'en',
 ): Promise<{ vault: Vault; mnemonic: string }> {
-  const mnemonic = generateMnemonic(english, 128)
-  const sealed = await encryptSecret(mnemonic, password)
-  if (accountIndex === 0) void seal(mnemonic).catch(() => {})
-  return {
-    vault: {
-      v: 1,
-      kdf: 'argon2id',
-      cipher: 'AES-256-GCM',
-      kdfParams: { ...KDF_PARAMS },
-      authMode,
-      salt: sealed.salt,
-      iv: sealed.iv,
-      ct: sealed.ct,
-      addr: mnemonicToAccount(mnemonic, { accountIndex }).address,
-    },
-    mnemonic,
-  }
+  const mnemonic = generateMnemonicPhrase(mnemonicLang)
+  return createVaultFromMnemonic(mnemonic, password, accountIndex, authMode, mnemonicLang)
 }
 
-export async function readMnemonic(v: Vault, password: string) {
+export async function createVaultFromPrivateKey(
+  privateKey: string,
+  password: string,
+  authMode: AuthMode = 'password',
+): Promise<Vault> {
+  const normalized = normalizePrivateKey(privateKey)
+  if (!normalized) throw new Error('invalid private key')
+  const account = privateKeyToAccount(normalized)
+  return sealVault(normalized, password, account.address, authMode, { secretKind: 'privateKey' })
+}
+
+export async function readSecret(v: Vault, password: string) {
   return decryptSecret(password, v.salt, v.iv, v.ct)
 }
 
+export async function readMnemonic(v: Vault, password: string) {
+  if (vaultSecretKind(v) === 'privateKey') throw new Error('no mnemonic')
+  return readSecret(v, password)
+}
+
+export async function readPrivateKey(v: Vault, password: string): Promise<`0x${string}`> {
+  const secret = await readSecret(v, password)
+  if (vaultSecretKind(v) === 'privateKey') {
+    const normalized = normalizePrivateKey(secret)
+    if (!normalized) throw new Error('invalid private key')
+    return normalized
+  }
+  const hd = mnemonicToAccount(secret).getHdKey()
+  if (!hd.privateKey) throw new Error('no private key')
+  return bytesToHex(hd.privateKey)
+}
+
 export async function unlock(v: Vault, password: string, accountIndex: number = 0) {
-  const phrase = await readMnemonic(v, password)
-  return mnemonicToAccount(phrase, { accountIndex })
+  const secret = await readSecret(v, password)
+  if (vaultSecretKind(v) === 'privateKey') {
+    const normalized = normalizePrivateKey(secret)
+    if (!normalized) throw new Error('invalid private key')
+    return privateKeyToAccount(normalized)
+  }
+  return mnemonicToAccount(secret, { accountIndex })
 }

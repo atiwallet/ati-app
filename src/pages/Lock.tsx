@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import PinPad from '../components/PinPad'
+import LanguagePicker from '../components/LanguagePicker'
+import { useI18n } from '../components/I18nProvider'
 import { useLockout } from '../components/useLockout'
 import { lockoutMessage, recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { isPinMode } from '../lib/pin'
 
 export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<void> }) {
+  const { t } = useI18n()
   const pinMode = isPinMode()
   const lockout = useLockout('main')
   const [pw, setPw] = useState('')
@@ -30,6 +33,9 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
   if (!pinMode) {
     return (
       <div className="lock">
+        <div className="lang-picker-entry">
+          <LanguagePicker compact />
+        </div>
         <div className="lock-watermark" aria-hidden>
           <img src="/entry_arms.svg" alt="" draggable={false} />
         </div>
@@ -42,12 +48,12 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
             disabled={busy || lockout.locked}
             onChange={e => setPw(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-            placeholder="密码"
+            placeholder={t('password')}
             autoComplete="current-password"
           />
           {status ? <div className="lock-err">{status}</div> : null}
           <button className="lock-btn" type="button" disabled={busy || lockout.locked || !pw} onClick={() => void submit()}>
-            解锁
+            {t('unlock')}
           </button>
           <button
             className="lock-reset"
@@ -57,7 +63,7 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
               location.reload()
             }}
           >
-            清空重建
+            {t('resetWallet')}
           </button>
         </div>
       </div>
@@ -68,14 +74,15 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
     <div className="pin-screen">
       <header className="pin-top">
         <span className="pin-back is-ghost" aria-hidden />
-        <h1>解锁钱包</h1>
+        <h1>{t('unlockWallet')}</h1>
+        <LanguagePicker compact />
       </header>
       <div className="lock-watermark" aria-hidden>
         <img src="/entry_arms.svg" alt="" draggable={false} />
       </div>
       <div className="pin-body">
-        <h2 className="pin-heading">输入 4 位密码</h2>
-        <p className="pin-lead">{lockout.locked ? lockoutMessage('main') : '为您的钱包验证 4 位安全访问密码'}</p>
+        <h2 className="pin-heading">{t('enterPin')}</h2>
+        <p className="pin-lead">{lockout.locked ? lockoutMessage('main', Date.now(), t) : t('pinLeadUnlock')}</p>
         <PinPad
           value={pw}
           error={Boolean(status)}
@@ -88,7 +95,7 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
         />
         {status && !lockout.locked ? <div className="lock-err pin-err">{status}</div> : null}
       </div>
-      <p className="pin-foot">请妥善保管您的密码，切勿泄露</p>
+      <p className="pin-foot">{t('keepPasswordSafe')}</p>
       <button
         className="lock-reset pin-reset"
         type="button"
@@ -97,7 +104,7 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
           location.reload()
         }}
       >
-        清空重建
+        {t('resetWallet')}
       </button>
     </div>
   )

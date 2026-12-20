@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createSafe, hasSafe, unlockSafe } from '../lib/safe'
 import { recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { useLockout } from '../components/useLockout'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = {
   onBack: () => void
@@ -9,6 +10,7 @@ type Props = {
 }
 
 export default function SafeGate({ onBack, onUnlock }: Props) {
+  const { t } = useI18n()
   const [pw, setPw] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,7 +22,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   const submit = async () => {
     if (busy || !pw || (exists && lockout.locked)) return
     if (!exists && pw !== confirm) {
-      setErr('两次密码不一致')
+      setErr(t('passwordsMismatch'))
       setConfirm('')
       return
     }
@@ -54,15 +56,15 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         <img src="/vault_garuda.png" alt="" draggable={false} />
       </div>
       <header className="sub-top">
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">量子隧道</h1>
+        <h1 className="sub-title">{t('quantumTunnel')}</h1>
       </header>
       <main className="sub-body safe-gate">
-        <p className="safe-sub">独立金库 · 与主库隔离</p>
+        <p className="safe-sub">{t('isolatedVault')}</p>
         <input
           className={`lock-input${status ? ' is-err' : ''}`}
           type="password"
@@ -73,7 +75,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
             setPw(e.target.value)
           }}
           onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-          placeholder={exists ? '输入金库密码' : '设置金库密码'}
+          placeholder={exists ? t('enterVaultPassword') : t('setVaultPassword')}
           autoComplete={exists ? 'current-password' : 'new-password'}
         />
         {exists ? null : (
@@ -88,7 +90,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
               setConfirm(e.target.value)
             }}
             onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-            placeholder="确认金库密码"
+            placeholder={t('confirmVaultPassword')}
             autoComplete="new-password"
           />
         )}
@@ -99,7 +101,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
           disabled={busy || !pw || (!exists && !confirm) || (exists && lockout.locked)}
           onClick={() => void submit()}
         >
-          {exists ? '解锁' : '创建'}
+          {exists ? t('unlock') : t('create')}
         </button>
       </main>
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import LanguagePicker from './LanguagePicker'
 
 type Props = {
   onDone: () => void
@@ -20,6 +21,9 @@ export default function Splash({ onDone }: Props) {
 
   return (
     <div className={`splash${leaving ? ' is-leaving' : ''}`}>
+      <div className="lang-picker-entry">
+        <LanguagePicker compact />
+      </div>
       <div className="splash-watermark" aria-hidden>
         <img src="/entry_arms.svg" alt="" draggable={false} />
       </div>
