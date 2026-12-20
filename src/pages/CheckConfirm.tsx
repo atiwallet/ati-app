@@ -10,6 +10,7 @@ import {
 } from '../lib/check'
 import { requestFaceId, type FaceIdResult } from '../lib/faceId'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = {
   amount: string
@@ -33,6 +34,7 @@ function CheckMark() {
 }
 
 export default function CheckConfirm({ amount, asset, expiry, method, onBack, onDone, onIssued }: Props) {
+  const { t } = useI18n()
   const [phase, setPhase] = useState<Phase>('form')
   const [verify, setVerify] = useState<FaceIdResult | 'pending'>('pending')
   const [netErr, setNetErr] = useState(false)
@@ -73,7 +75,8 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
     }
   }, [phase])
 
-  const expiryName = EXPIRY_TIERS.find(t => t.id === expiry)?.name ?? ''
+  const expiryTier = EXPIRY_TIERS.find(tier => tier.id === expiry)
+  const expiryName = expiryTier ? t(expiryTier.nameKey) : ''
 
   const begin = () => {
     const id = ++seq.current
@@ -96,7 +99,7 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
   }
 
   const share = async () => {
-    const payload = { title: '支票已签发', text: `${amount} ${asset}` }
+    const payload = { title: t('checkIssued'), text: `${amount} ${asset}` }
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(payload)
@@ -118,7 +121,7 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
     return (
       <div className="check-sign" role="status">
         <div className="check-spinner" aria-hidden />
-        <p>正在签署…</p>
+        <p>{t('signing')}</p>
       </div>
     )
   }
@@ -127,11 +130,11 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
     return (
       <div className="check-success">
         <CheckMark />
-        <p className="check-success-title">支票已签发</p>
+        <p className="check-success-title">{t('checkIssued')}</p>
         <p className="check-success-amt">{amount} {asset}</p>
         <div className="check-success-actions">
-          <button type="button" className="check-success-btn" onClick={() => void share()}>分享</button>
-          <button type="button" className="check-success-btn is-gold" onClick={onDone}>完成</button>
+          <button type="button" className="check-success-btn" onClick={() => void share()}>{t('share')}</button>
+          <button type="button" className="check-success-btn is-gold" onClick={onDone}>{t('done')}</button>
         </div>
       </div>
     )
@@ -141,62 +144,62 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
     <div className="subpage check-create">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">创建量子支票</h1>
+        <h1 className="sub-title">{t('createCheck')}</h1>
       </header>
 
-      <div className="check-steps" role="list" aria-label="创建步骤">
+      <div className="check-steps" role="list" aria-label={t('checkSteps')}>
         {[0, 1, 2, 3].map(i => (
           <span
             key={i}
             role="listitem"
             className={`check-dot${i === 3 ? ' is-on' : ''}`}
             aria-current={i === 3 ? 'step' : undefined}
-            aria-label={`步骤 ${i + 1}`}
+            aria-label={t('stepN', { n: i + 1 })}
           />
         ))}
       </div>
 
       <div className="check-expiry-stage">
-        <p className="check-kicker">确认</p>
+        <p className="check-kicker">{t('confirm')}</p>
         <div className="check-rows">
           <div className="check-row check-row-amt">
-            <span>金额</span>
+            <span>{t('amount')}</span>
             <strong>{amount}</strong>
           </div>
           <div className="check-row">
-            <span>资产</span>
+            <span>{t('asset')}</span>
             <span>{asset}</span>
           </div>
           <div className="check-row">
-            <span>有效期</span>
+            <span>{t('expiry')}</span>
             <span className="check-row-stack">
               <span>{expiryName}</span>
-              <span className="check-row-note">自签发起算</span>
+              <span className="check-row-note">{t('startsAtIssue')}</span>
             </span>
           </div>
           <div className="check-row">
-            <span>领取方式</span>
-            <span>{claimLabel(method)}</span>
+            <span>{t('claimMethod')}</span>
+            <span>{t(claimLabel(method))}</span>
           </div>
           <div className="check-row">
-            <span>网络费用</span>
+            <span>{t('networkFee')}</span>
             <span>{NETWORK_FEE_LABEL}</span>
           </div>
           <div className="check-row">
-            <span>应付手续费</span>
+            <span>{t('feeDue')}</span>
             <span>{PAYABLE_FEE_LABEL}</span>
           </div>
         </div>
-        {netErr ? <p className="check-net-err">网络中断，请重试</p> : null}
+        {netErr ? <p className="check-net-err">{t('networkInterrupted')}</p> : null}
       </div>
 
       <div className="check-footer">
-        <button type="button" className="check-next" onClick={begin}>确认签发</button>
+        <button type="button" className="check-next" onClick={begin}>{t('confirmIssue')}</button>
       </div>
 
       {phase === 'verify' ? (
@@ -207,13 +210,13 @@ export default function CheckConfirm({ amount, asset, expiry, method, onBack, on
               <path d="M22 26v4M42 26v4M24 42c2.4 2.4 5 3.6 8 3.6S37.6 44.4 40 42" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
             <p className="check-face-title">Face ID</p>
-            {verify === 'pending' ? <p className="check-face-msg">正在请求系统验证</p> : null}
-            {verify === 'unavailable' ? <p className="check-face-msg">当前浏览器无法完成 Face ID</p> : null}
-            {verify === 'failed' ? <p className="check-face-msg">Face ID 未通过</p> : null}
+            {verify === 'pending' ? <p className="check-face-msg">{t('facePending')}</p> : null}
+            {verify === 'unavailable' ? <p className="check-face-msg">{t('faceUnavailable')}</p> : null}
+            {verify === 'failed' ? <p className="check-face-msg">{t('faceFailed')}</p> : null}
             {verify === 'pending' ? null : (
-              <button type="button" className="check-next" onClick={begin}>重试</button>
+              <button type="button" className="check-next" onClick={begin}>{t('retry')}</button>
             )}
-            <button type="button" className="check-face-cancel" onClick={() => setPhase('form')}>取消</button>
+            <button type="button" className="check-face-cancel" onClick={() => setPhase('form')}>{t('cancel')}</button>
           </div>
         </div>
       ) : null}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { clipNote, placeholderClaim, type ClaimMethod } from '../lib/check'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = {
   subscribed: boolean
@@ -33,6 +34,7 @@ function ScanIcon() {
 }
 
 export default function CheckClaim({ subscribed, method, onMethod, note, onNote, token, onBack, onNext }: Props) {
+  const { t } = useI18n()
   const link = placeholderClaim(token)
   const [qr, setQr] = useState<string | null>(null)
 
@@ -55,29 +57,29 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
     <div className="subpage check-create">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">创建量子支票</h1>
+        <h1 className="sub-title">{t('createCheck')}</h1>
       </header>
 
-      <div className="check-steps" role="list" aria-label="创建步骤">
+      <div className="check-steps" role="list" aria-label={t('checkSteps')}>
         {[0, 1, 2, 3].map(i => (
           <span
             key={i}
             role="listitem"
             className={`check-dot${i === 2 ? ' is-on' : ''}`}
             aria-current={i === 2 ? 'step' : undefined}
-            aria-label={`步骤 ${i + 1}`}
+            aria-label={t('stepN', { n: i + 1 })}
           />
         ))}
       </div>
 
       <div className="check-expiry-stage">
-        <p className="check-kicker">领取方式</p>
-        <div className="check-tiers" role="radiogroup" aria-label="领取方式">
+        <p className="check-kicker">{t('claimMethod')}</p>
+        <div className="check-tiers" role="radiogroup" aria-label={t('claimMethod')}>
           <button
             type="button"
             role="radio"
@@ -87,8 +89,8 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
           >
             <span className="check-tier-icon"><LinkIcon /></span>
             <span className="check-claim-copy">
-              <span className="check-tier-name">专属链接</span>
-              <span className="check-claim-sub">对方打开链接即可领取，无需安装本 App</span>
+              <span className="check-tier-name">{t('exclusiveLink')}</span>
+              <span className="check-claim-sub">{t('exclusiveLinkCopy')}</span>
             </span>
           </button>
           <button
@@ -100,8 +102,8 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
           >
             <span className="check-tier-icon"><ScanIcon /></span>
             <span className="check-claim-copy">
-              <span className="check-tier-name">当面扫码</span>
-              <span className="check-claim-sub">对方扫码领取</span>
+              <span className="check-tier-name">{t('scanInPerson')}</span>
+              <span className="check-claim-sub">{t('scanInPersonCopy')}</span>
             </span>
           </button>
         </div>
@@ -116,19 +118,19 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
               <span className="safe-corner safe-corner-bl" aria-hidden />
               <span className="safe-corner safe-corner-br" aria-hidden />
               {qr ? (
-                <img className="safe-qr" src={qr} alt="占位二维码" width={200} height={200} />
+                <img className="safe-qr" src={qr} alt={t('placeholderQr')} width={200} height={200} />
               ) : (
                 <div className="safe-qr safe-qr-empty" />
               )}
             </div>
-            <p className="check-claim-caption">占位示意，并非真实收款码</p>
+            <p className="check-claim-caption">{t('placeholderQrNote')}</p>
           </div>
         )}
 
         <div className={`check-note${subscribed ? '' : ' is-locked'}`}>
           <div className="check-note-head">
-            <span>附言</span>
-            <span className="check-note-opt">选填</span>
+            <span>{t('note')}</span>
+            <span className="check-note-opt">{t('optional')}</span>
             {subscribed ? (
               <span className="check-note-count">{[...note].length}/30</span>
             ) : (
@@ -141,8 +143,8 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
             maxLength={30}
             disabled={!subscribed}
             readOnly={!subscribed}
-            placeholder={subscribed ? '最多 30 字' : ''}
-            aria-label="附言"
+            placeholder={subscribed ? t('noteMax') : ''}
+            aria-label={t('note')}
             onChange={e => {
               if (!subscribed) return
               onNote(clipNote(e.target.value))
@@ -153,7 +155,7 @@ export default function CheckClaim({ subscribed, method, onMethod, note, onNote,
 
       <div className="check-footer">
         <button type="button" className="check-next" onClick={onNext}>
-          下一步
+          {t('next')}
         </button>
       </div>
     </div>

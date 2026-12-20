@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from 'react'
+import { useI18n } from './I18nProvider'
 
 type SheetProps = {
   open: boolean
@@ -18,6 +19,7 @@ const DURATION = 220
 const CLOSE_PX = 72
 
 export function Sheet({ open, onClose, children, label }: SheetProps) {
+  const { t } = useI18n()
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
   const [dragY, setDragY] = useState(0)
@@ -81,7 +83,7 @@ export function Sheet({ open, onClose, children, label }: SheetProps) {
       <button
         type="button"
         className="sheet-backdrop"
-        aria-label="关闭"
+        aria-label={t('close')}
         onClick={onClose}
         style={{
           opacity: shown ? Math.max(0, 1 - dragY / 240) : 0,

@@ -53,9 +53,9 @@ export function exceedsFreeCap(raw: string, asset: CheckAsset, subscribed: boole
 }
 
 export const EXPIRY_TIERS = [
-  { id: '24h', name: '24 小时', brief: '当天可领取', pro: false },
-  { id: '7d', name: '7 天', brief: '一周内可领取', pro: true },
-  { id: '30d', name: '30 天', brief: '一月内可领取', pro: true },
+  { id: '24h', nameKey: 'expiry24h', briefKey: 'expiry24hBrief', pro: false },
+  { id: '7d', nameKey: 'expiry7d', briefKey: 'expiry7dBrief', pro: true },
+  { id: '30d', nameKey: 'expiry30d', briefKey: 'expiry30dBrief', pro: true },
 ] as const
 
 export type ExpiryId = (typeof EXPIRY_TIERS)[number]['id']
@@ -73,7 +73,7 @@ export function formatRemain(ms: number): string {
   const mins = Math.floor((left % 3600) / 60)
   const secs = left % 60
   const clock = [hours, mins, secs].map(n => String(n).padStart(2, '0')).join(':')
-  return days > 0 ? `${days}天 ${clock}` : clock
+  return days > 0 ? `${days}d ${clock}` : clock
 }
 
 export function canSelectExpiry(pro: boolean, subscribed: boolean): boolean {
@@ -94,8 +94,8 @@ export function placeholderClaim(token: string): string {
   return `placeholder://tr-check/${token}`
 }
 
-export function claimLabel(method: ClaimMethod): string {
-  return method === 'link' ? '专属链接' : '当面扫码'
+export function claimLabel(method: ClaimMethod): 'exclusiveLink' | 'scanInPerson' {
+  return method === 'link' ? 'exclusiveLink' : 'scanInPerson'
 }
 
 /** No chain fee oracle in the app. Display-only placeholder in the required estimate shape. */

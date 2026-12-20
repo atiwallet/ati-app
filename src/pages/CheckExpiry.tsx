@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { EXPIRY_TIERS, canSelectExpiry, type ExpiryId } from '../lib/check'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = {
   subscribed: boolean
@@ -46,9 +47,10 @@ const ICONS = {
 } as const
 
 export default function CheckExpiry({ subscribed, selected, onSelect, onBack, onSubscribe, onNext }: Props) {
+  const { t } = useI18n()
   const [hint, setHint] = useState(false)
   const refs = useRef<Partial<Record<ExpiryId, HTMLButtonElement | null>>>({})
-  const picked = EXPIRY_TIERS.find(t => t.id === selected)
+  const picked = EXPIRY_TIERS.find(tier => tier.id === selected)
   const canNext = picked != null && canSelectExpiry(picked.pro, subscribed)
 
   const shake = (id: ExpiryId) => {
@@ -63,29 +65,29 @@ export default function CheckExpiry({ subscribed, selected, onSelect, onBack, on
     <div className="subpage check-create">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">创建量子支票</h1>
+        <h1 className="sub-title">{t('createCheck')}</h1>
       </header>
 
-      <div className="check-steps" role="list" aria-label="创建步骤">
+      <div className="check-steps" role="list" aria-label={t('checkSteps')}>
         {[0, 1, 2, 3].map(i => (
           <span
             key={i}
             role="listitem"
             className={`check-dot${i === 1 ? ' is-on' : ''}`}
             aria-current={i === 1 ? 'step' : undefined}
-            aria-label={`步骤 ${i + 1}`}
+            aria-label={t('stepN', { n: i + 1 })}
           />
         ))}
       </div>
 
       <div className="check-expiry-stage">
-        <p className="check-kicker">有效期</p>
-        <div className="check-tiers" role="radiogroup" aria-label="有效期">
+        <p className="check-kicker">{t('expiry')}</p>
+        <div className="check-tiers" role="radiogroup" aria-label={t('expiry')}>
           {EXPIRY_TIERS.map(tier => {
             const Icon = ICONS[tier.id]
             const on = selected === tier.id
@@ -109,19 +111,19 @@ export default function CheckExpiry({ subscribed, selected, onSelect, onBack, on
               >
                 {tier.pro ? <span className="check-tier-badge">PRO</span> : null}
                 <span className="check-tier-icon"><Icon /></span>
-                <span className="check-tier-name">{tier.name}</span>
-                <span className="check-tier-brief">{tier.brief}</span>
+                <span className="check-tier-name">{t(tier.nameKey)}</span>
+                <span className="check-tier-brief">{t(tier.briefKey)}</span>
               </button>
             )
           })}
         </div>
         {hint ? (
           <p className="check-expiry-hint">
-            订阅量子通道 PRO 解锁更长有效期
-            <button type="button" className="check-expiry-view" onClick={onSubscribe}>查看</button>
+            {t('subscribeProExpiry')}
+            <button type="button" className="check-expiry-view" onClick={onSubscribe}>{t('view')}</button>
           </p>
         ) : null}
-        <p className="check-expiry-note">到期未领取将退回您的钱包</p>
+        <p className="check-expiry-note">{t('expiryRefund')}</p>
       </div>
 
       <div className="check-footer">
@@ -131,7 +133,7 @@ export default function CheckExpiry({ subscribed, selected, onSelect, onBack, on
           disabled={!canNext}
           onClick={() => { if (canNext) onNext() }}
         >
-          下一步
+          {t('next')}
         </button>
       </div>
     </div>

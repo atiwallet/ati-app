@@ -1,5 +1,6 @@
 import { argon2id } from 'hash-wasm'
-import { generateMnemonic, english, mnemonicToAccount } from 'viem/accounts'
+import { mnemonicToAccount } from 'viem/accounts'
+import { generateMnemonicPhrase, type MnemonicLang } from './mnemonic'
 import { load, save } from './store'
 
 const KDF = { salt: 32, iter: 4, mem: 262144, out: 32 } as const
@@ -23,6 +24,7 @@ type SafeBlob = {
   salt: string
   iv: string
   ct: string
+  mnemonicLang?: MnemonicLang
 }
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
@@ -44,8 +46,7 @@ export function clearSafe() {
   addressIndex = 0
 }
 
-export async function createSafe(pw: string) {
-  const phrase = generateMnemonic(english, 128)
+async function sealSafe(pw: string, phrase: string, mnemonicLang: MnemonicLang) {
   const salt = crypto.getRandomValues(new Uint8Array(KDF.salt))
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const key = await deriveKey(pw, salt)
@@ -60,11 +61,28 @@ export async function createSafe(pw: string) {
     salt: b64(salt),
     iv: b64(iv),
     ct: b64(new Uint8Array(ct)),
+    mnemonicLang,
   }
   save('safe', blob)
   mnemonic = phrase
   addressIndex = 0
   return phrase
+}
+
+export function readSafeMnemonicLang(): MnemonicLang {
+  const raw = load('safe')
+  if (!raw || typeof raw !== 'object') return 'en'
+  const lang = (raw as SafeBlob).mnemonicLang
+  return lang ?? 'en'
+}
+
+export async function createSafe(pw: string, mnemonicLang: MnemonicLang = 'en') {
+  return sealSafe(pw, generateMnemonicPhrase(mnemonicLang), mnemonicLang)
+}
+
+export async function rewriteSafeMnemonic(pw: string, phrase: string, mnemonicLang: MnemonicLang) {
+  await readSafeMnemonic(pw)
+  return sealSafe(pw, phrase, mnemonicLang)
 }
 
 export async function unlockSafe(pw: string) {

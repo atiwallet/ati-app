@@ -13,14 +13,14 @@ export default function Test({ onCreated }: { onCreated?: () => void }) {
           setOut('main ' + vault.addr)
           onCreated?.()
         } catch (e: any) { setOut('fail ' + e.message) }
-      }}>建主库</button>
+      }}>Create main vault</button>
       <button onClick={async () => {
         try {
           const { vault } = await createVault('pw123456', 1)
           save('safe', vault)
           setOut('safe ' + vault.addr)
         } catch (e: any) { setOut('fail ' + e.message) }
-      }}>建安全库</button>
+      }}>Create safe vault</button>
       <pre style={{ wordBreak: 'break-all' }}>{out}</pre>
     </div>
   )

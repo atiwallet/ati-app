@@ -7,6 +7,7 @@ import CheckConfirm from './CheckConfirm'
 import CheckExpiry from './CheckExpiry'
 import Subscribe from './Subscribe'
 import HeaderLogo from '../components/HeaderLogo'
+import { useI18n } from '../components/I18nProvider'
 
 type Props = { onBack: () => void }
 
@@ -22,6 +23,7 @@ function BackspaceIcon() {
 }
 
 export default function CreateCheck({ onBack }: Props) {
+  const { t } = useI18n()
   const [raw, setRaw] = useState('0')
   const [asset, setAsset] = useState<CheckAsset>('USDT')
   const [subscribed, setSubscribed] = useState(() => loadPro())
@@ -124,42 +126,42 @@ export default function CreateCheck({ onBack }: Props) {
     <div className="subpage check-create">
       <header className="sub-top">
         <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label="返回">
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <h1 className="sub-title">创建量子支票</h1>
+        <h1 className="sub-title">{t('createCheck')}</h1>
       </header>
 
-      <div className="check-steps" role="list" aria-label="创建步骤">
+      <div className="check-steps" role="list" aria-label={t('checkSteps')}>
         {[0, 1, 2, 3].map(i => (
           <span
             key={i}
             role="listitem"
             className={`check-dot${i === 0 ? ' is-on' : ''}`}
             aria-current={i === 0 ? 'step' : undefined}
-            aria-label={`步骤 ${i + 1}`}
+            aria-label={t('stepN', { n: i + 1 })}
           />
         ))}
       </div>
 
       <div className="check-stage">
-        <p className="check-kicker">金额</p>
+        <p className="check-kicker">{t('amount')}</p>
         <input
           className="check-amount"
           lang="en"
           inputMode="none"
           readOnly
           value={raw}
-          aria-label="金额"
+          aria-label={t('amount')}
         />
         {capped ? (
           <p className="check-cap">
-            基础版单张上限 100U · <button type="button" className="check-pro" onClick={() => setShowSub(true)}>开通 PRO</button> 解除限制
+            {t('freeCap')} · <button type="button" className="check-pro" onClick={() => setShowSub(true)}>{t('openProShort')}</button> {t('removeLimit')}
           </p>
         ) : null}
-        <div className="check-assets" role="listbox" aria-label="资产">
+        <div className="check-assets" role="listbox" aria-label={t('asset')}>
           {ASSETS.map(name => (
             <button
               key={name}
@@ -175,13 +177,13 @@ export default function CreateCheck({ onBack }: Props) {
         </div>
       </div>
 
-      <div className="check-pad" role="group" aria-label="数字键盘">
+      <div className="check-pad" role="group" aria-label={t('keypad')}>
         {KEYS.map(key => (
           <button
             key={key}
             type="button"
             className="check-key"
-            aria-label={key === 'del' ? '删除' : key}
+            aria-label={key === 'del' ? t('delete') : key}
             onClick={() => setRaw(r => pushKey(r, key))}
           >
             {key === 'del' ? <BackspaceIcon /> : key}
@@ -196,7 +198,7 @@ export default function CreateCheck({ onBack }: Props) {
           disabled={!ready}
           onClick={() => { if (ready) setStep(2) }}
         >
-          下一步
+          {t('next')}
         </button>
       </div>
     </div>

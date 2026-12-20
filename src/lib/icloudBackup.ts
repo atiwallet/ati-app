@@ -1,4 +1,5 @@
 import { decryptSecret, encryptSecret, KDF_PARAMS, type Vault } from './vault'
+import { loadLang, translate } from './i18n'
 
 export type TrVaultFileV1 = {
   v: 1
@@ -80,8 +81,8 @@ export async function shareEncryptedVault(
   const file = vaultBackupFile(envelope)
   const payload: ShareData = {
     files: [file],
-    title: 'TR 加密备份文件',
-    text: '加密备份文件，可存到 iCloud 或任何网盘',
+    title: translate(loadLang(), 'shareBackupTitle'),
+    text: translate(loadLang(), 'shareBackupText'),
   }
   const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
   if (typeof nav.share === 'function' && nav.canShare?.(payload)) {
