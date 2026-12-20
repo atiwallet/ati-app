@@ -1,12 +1,13 @@
-const BOOK_KEY = 'ati:address-book'
-
-export type AddressBookStorage = {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
+export type AddressBookEntry = {
+  id: string
+  name: string
+  address: string
 }
 
-function storageOf(storage?: AddressBookStorage): AddressBookStorage {
-  return storage ?? localStorage
+const STORE_KEY = 'ati:address-book'
+
+function normalizeBookAddress(address: string) {
+  return address.trim().toLowerCase()
 }
 
 export function normalizeAddress(value: string): string | null {
@@ -15,43 +16,85 @@ export function normalizeAddress(value: string): string | null {
   return trimmed.toLowerCase()
 }
 
-export function loadAddressBook(storage?: AddressBookStorage): string[] {
+function readAll(): AddressBookEntry[] {
   try {
-    const raw = storageOf(storage).getItem(BOOK_KEY)
+    const raw = localStorage.getItem(STORE_KEY)
     if (!raw) return []
-    const parsed = JSON.parse(raw) as unknown
+    const parsed = JSON.parse(raw) as AddressBookEntry[]
     if (!Array.isArray(parsed)) return []
-    const unique = new Set<string>()
-    for (const item of parsed) {
-      if (typeof item !== 'string') continue
-      const normalized = normalizeAddress(item)
-      if (normalized) unique.add(normalized)
-    }
-    return [...unique]
+    return parsed.filter(item => item && typeof item.id === 'string' && typeof item.address === 'string')
   } catch {
     return []
   }
 }
 
-export function saveAddressBook(addresses: string[], storage?: AddressBookStorage) {
-  const unique = new Set<string>()
-  for (const item of addresses) {
-    const normalized = normalizeAddress(item)
-    if (normalized) unique.add(normalized)
-  }
-  storageOf(storage).setItem(BOOK_KEY, JSON.stringify([...unique]))
+function writeAll(entries: AddressBookEntry[]) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(entries))
 }
 
-export function addAddressBookEntry(address: string, storage?: AddressBookStorage): string[] {
-  const next = loadAddressBook(storage)
-  const normalized = normalizeAddress(address)
-  if (normalized && !next.includes(normalized)) next.push(normalized)
-  saveAddressBook(next, storage)
+export function listAddressBook(): AddressBookEntry[] {
+  return readAll()
+}
+
+export function findAddressBookEntry(address: string): AddressBookEntry | null {
+  const needle = normalizeBookAddress(address)
+  if (!needle) return null
+  return readAll().find(item => normalizeBookAddress(item.address) === needle) ?? null
+}
+
+export function isWhitelistedAddress(address: string) {
+  return findAddressBookEntry(address) != null
+}
+
+export function addAddressBookEntry(name: string, address: string): AddressBookEntry {
+  const trimmedName = name.trim()
+  const trimmedAddress = address.trim()
+  if (!trimmedName) throw new Error('name required')
+  if (!trimmedAddress) throw new Error('address required')
+  const entries = readAll()
+  if (entries.some(item => normalizeBookAddress(item.address) === normalizeBookAddress(trimmedAddress))) {
+    throw new Error('duplicate address')
+  }
+  const entry: AddressBookEntry = {
+    id: crypto.randomUUID(),
+    name: trimmedName,
+    address: trimmedAddress,
+  }
+  writeAll([...entries, entry])
+  return entry
+}
+
+export function updateAddressBookEntry(id: string, name: string, address: string): AddressBookEntry {
+  const trimmedName = name.trim()
+  const trimmedAddress = address.trim()
+  if (!trimmedName) throw new Error('name required')
+  if (!trimmedAddress) throw new Error('address required')
+  const entries = readAll()
+  const index = entries.findIndex(item => item.id === id)
+  if (index < 0) throw new Error('not found')
+  if (entries.some(item => item.id !== id && normalizeBookAddress(item.address) === normalizeBookAddress(trimmedAddress))) {
+    throw new Error('duplicate address')
+  }
+  const next = { id, name: trimmedName, address: trimmedAddress }
+  entries[index] = next
+  writeAll(entries)
   return next
 }
 
-export function whitelistAddresses(extra: string[] = [], storage?: AddressBookStorage): string[] {
-  const unique = new Set(loadAddressBook(storage))
+export function deleteAddressBookEntry(id: string) {
+  writeAll(readAll().filter(item => item.id !== id))
+}
+
+export function clearAddressBook() {
+  localStorage.removeItem(STORE_KEY)
+}
+
+export function whitelistAddresses(extra: string[] = []): string[] {
+  const unique = new Set<string>()
+  for (const entry of listAddressBook()) {
+    const normalized = normalizeAddress(entry.address)
+    if (normalized) unique.add(normalized)
+  }
   for (const item of extra) {
     const normalized = normalizeAddress(item)
     if (normalized) unique.add(normalized)

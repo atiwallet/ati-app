@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { copyText, shortReceiveAddress } from '../lib/receiveQr'
+import { copyAddress as copyWalletAddress } from '../lib/clipboard'
+import { shortReceiveAddress } from '../lib/receiveQr'
 import { useI18n } from './I18nProvider'
 
 const LONG_PRESS_MS = 450
@@ -23,7 +24,7 @@ export default function ReceiveAddress({ address }: { address: string }) {
   }, [])
 
   const copyAddress = () => {
-    void copyText(address).then(() => {
+    void copyWalletAddress(address).then(() => {
       setCopied(true)
       if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current)
       copiedTimer.current = window.setTimeout(() => setCopied(false), 1400)

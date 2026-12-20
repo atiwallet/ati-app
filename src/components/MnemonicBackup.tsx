@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useI18n } from './I18nProvider'
 import MnemonicLangPicker from './MnemonicLangPicker'
 import type { MnemonicLang } from '../lib/mnemonic'
+import { copyText } from '../lib/clipboard'
+import { disableScreenshotProtection, enableScreenshotProtection, SCREENSHOT_NOTICE } from '../lib/screenshot'
 
 type Props = {
   words: string[]
@@ -24,26 +26,6 @@ function pickQuiz(length: number) {
     if (!consecutive) return [...picked].sort(() => Math.random() - 0.5)
   }
   return [0, 3, 7, 11].slice(0, count).sort(() => Math.random() - 0.5)
-}
-
-async function copyText(text: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return
-    } catch {
-      /* fallback below */
-    }
-  }
-  const area = document.createElement('textarea')
-  area.value = text
-  area.setAttribute('readonly', '')
-  area.style.position = 'fixed'
-  area.style.left = '-9999px'
-  document.body.appendChild(area)
-  area.select()
-  document.execCommand('copy')
-  area.remove()
 }
 
 function ShieldIcon({ on }: { on: boolean }) {
@@ -75,7 +57,7 @@ export default function MnemonicBackup({
 }: Props) {
   const { t } = useI18n()
   const [shield, setShield] = useState(true)
-  const [peek, setPeek] = useState(false)
+  const [revealed, setRevealed] = useState<Record<number, boolean>>({})
   const [copied, setCopied] = useState(false)
   const [stage, setStage] = useState<'show' | 'quiz'>('show')
   const [quiz, setQuiz] = useState(() => pickQuiz(words.length))
@@ -84,7 +66,6 @@ export default function MnemonicBackup({
   const [error, setError] = useState('')
   const step = answers.length
   const position = quiz[Math.min(step, quiz.length - 1)]
-  const masked = shield && !peek
 
   useEffect(() => {
     setQuiz(pickQuiz(words.length))
@@ -92,12 +73,14 @@ export default function MnemonicBackup({
     setAnswers([])
     setError('')
     setStage('show')
+    setRevealed({})
   }, [words])
 
   useEffect(() => {
+    enableScreenshotProtection()
     const engage = () => {
       setShield(true)
-      setPeek(false)
+      setRevealed({})
     }
     const onVisibility = () => {
       if (document.hidden) engage()
@@ -105,6 +88,7 @@ export default function MnemonicBackup({
     window.addEventListener('blur', engage)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      disableScreenshotProtection()
       window.removeEventListener('blur', engage)
       document.removeEventListener('visibilitychange', onVisibility)
     }
@@ -139,7 +123,9 @@ export default function MnemonicBackup({
         <h1 className="gate-title">{title}</h1>
         {stage === 'show' ? (
           <>
+            <p className="screenshot-notice" role="status">{SCREENSHOT_NOTICE}</p>
             <p className="gate-lead">{t('writeDownLead')}</p>
+            <p className="gate-lead mnemonic-tap-lead">{t('tapWordToReveal')}</p>
             {onMnemonicLang ? (
               <MnemonicLangPicker
                 value={mnemonicLang}
@@ -148,18 +134,29 @@ export default function MnemonicBackup({
                 }}
               />
             ) : null}
-            <ol
-              className={`mnemonic-grid${masked ? ' is-shielded' : ''}`}
-              onClick={() => {
-                if (shield) setPeek(value => !value)
-              }}
-            >
-              {words.map((word, index) => (
-                <li key={`${index}-${word}`} className={`mnemonic-word${masked ? ' is-masked' : ''}`}>
-                  <span>{index + 1}</span>
-                  <span>{word}</span>
-                </li>
-              ))}
+            <ol className={`mnemonic-grid${shield ? ' is-shielded' : ''}`}>
+              {words.map((word, index) => {
+                const masked = shield && !revealed[index]
+                return (
+                  <li
+                    key={`${index}-${word}`}
+                    className={`mnemonic-word${masked ? ' is-masked' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="mnemonic-word-btn"
+                      onClick={() => {
+                        if (!shield) return
+                        setRevealed(current => ({ ...current, [index]: !current[index] }))
+                      }}
+                      aria-label={masked ? t('tapWordToReveal') : word}
+                    >
+                      <span>{index + 1}</span>
+                      <span>{word}</span>
+                    </button>
+                  </li>
+                )
+              })}
             </ol>
             <div className="mnemonic-actions">
               <button
@@ -178,7 +175,7 @@ export default function MnemonicBackup({
                 aria-pressed={shield}
                 onClick={() => {
                   setShield(value => !value)
-                  setPeek(false)
+                  setRevealed({})
                 }}
               >
                 <ShieldIcon on={shield} />
@@ -193,6 +190,7 @@ export default function MnemonicBackup({
           </>
         ) : (
           <>
+            <p className="screenshot-notice" role="status">{SCREENSHOT_NOTICE}</p>
             <p className="gate-lead">{t('quizWord', { n: position + 1, step: Math.min(step + 1, quiz.length), total: quiz.length })}</p>
             <div className="mnemonic-slots" aria-label={t('quizSteps', { total: quiz.length })}>
               {quiz.map((pos, index) => (

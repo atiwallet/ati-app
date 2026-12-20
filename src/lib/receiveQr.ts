@@ -21,23 +21,3 @@ export async function renderReceiveQr(address: string) {
     color: { dark: '#000000', light: '#F2EFE8' },
   })
 }
-
-export async function copyText(value: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(value)
-      return
-    } catch {
-      /* fall through to the legacy copy path */
-    }
-  }
-  const field = document.createElement('textarea')
-  field.value = value
-  field.setAttribute('readonly', '')
-  field.style.position = 'fixed'
-  field.style.left = '-9999px'
-  document.body.appendChild(field)
-  field.select()
-  document.execCommand('copy')
-  field.remove()
-}
