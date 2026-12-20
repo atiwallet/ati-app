@@ -284,6 +284,60 @@ html.is-pulling textarea {
   user-select: none;
 }
 
+.mnemonic-grid.is-shielded {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mnemonic-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.mnemonic-action {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: #E2CA99;
+  font-size: 13px;
+}
+
+.mnemonic-action.is-on {
+  border-color: #C9A96A;
+  color: #F6E7C8;
+}
+
+.mnemonic-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.mnemonic-slot {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 12px;
+  padding: 6px 4px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.mnemonic-slot.is-active {
+  border-color: #C9A96A;
+  color: #F6E7C8;
+}
+
+.mnemonic-slot.is-filled {
+  color: #fff;
+}
+
 .mnemonic-choices {
   display: flex;
   flex-wrap: wrap;
