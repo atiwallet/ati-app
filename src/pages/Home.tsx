@@ -19,6 +19,7 @@ import Settings from './Settings'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
 import { useI18n } from '../components/I18nProvider'
+import { getActiveVaultKind } from '../lib/session'
 
 type SheetKind = 'settle' | 'more' | null
 type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
@@ -221,6 +222,7 @@ export default function Home({ address }: { address: string }) {
             <HeaderLogo />
             <button type="button" className="wallet-name">
               ATI 1
+              {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
               <Caret size={12} />
             </button>
           </div>
