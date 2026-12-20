@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
-import { nextAddress } from '../lib/safe'
+import ReceiveAddress from '../components/ReceiveAddress'
 import { useI18n } from '../components/I18nProvider'
+import { renderReceiveQr } from '../lib/receiveQr'
+import { nextAddress } from '../lib/safe'
 
 type Props = { onBack: () => void }
 
@@ -10,6 +11,7 @@ const ROTATE_S = 180
 export default function SafeReceive({ onBack }: Props) {
   const { t } = useI18n()
   const [qr, setQr] = useState<string | null>(null)
+  const [address, setAddress] = useState('')
   const [left, setLeft] = useState(ROTATE_S)
 
   useEffect(() => {
@@ -20,12 +22,9 @@ export default function SafeReceive({ onBack }: Props) {
     const paint = async () => {
       try {
         const addr = nextAddress()
-        const dataUrl = await QRCode.toDataURL(addr, {
-          width: 200,
-          margin: 1,
-          color: { dark: '#1A1A1A', light: '#EDE9DE' },
-        })
+        const dataUrl = await renderReceiveQr(addr)
         if (!alive) return
+        setAddress(addr)
         setQr(dataUrl)
         remaining = ROTATE_S
         setLeft(ROTATE_S)
@@ -63,17 +62,18 @@ export default function SafeReceive({ onBack }: Props) {
         <h1 className="sub-title">{t('receive')}</h1>
       </header>
       <main className="sub-body safe-receive-body">
-        <div className="safe-qr-wrap">
+        <div className="safe-qr-wrap receive-qr-wrap">
           <span className="safe-corner safe-corner-tl" aria-hidden />
           <span className="safe-corner safe-corner-tr" aria-hidden />
           <span className="safe-corner safe-corner-bl" aria-hidden />
           <span className="safe-corner safe-corner-br" aria-hidden />
           {qr ? (
-            <img className="safe-qr" src={qr} alt="" width={200} height={200} />
+            <img className="safe-qr receive-qr" src={qr} alt="" width={240} height={240} />
           ) : (
             <div className="safe-qr safe-qr-empty" />
           )}
         </div>
+        {address ? <ReceiveAddress address={address} /> : null}
         <p className="safe-scan">{t('receiveScan')}</p>
         <p className="safe-timer">{left}s</p>
       </main>

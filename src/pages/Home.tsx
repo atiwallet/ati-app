@@ -13,6 +13,7 @@ import Transfer from './Transfer'
 import SafeGate from './SafeGate'
 import Safe from './Safe'
 import SafeReceive from './SafeReceive'
+import Receive from './Receive'
 import Checks from './Checks'
 import Settings from './Settings'
 import PullRefresh from '../components/PullRefresh'
@@ -20,7 +21,7 @@ import HeaderLogo from '../components/HeaderLogo'
 import { useI18n } from '../components/I18nProvider'
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
+type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
 
 const TOKENS = [
   { name: 'USDT', subKey: 'tether', field: 'usdt', Icon: TokenCircle },
@@ -136,6 +137,9 @@ export default function Home({ address }: { address: string }) {
     setView('home')
   }
 
+  if (view === 'receive') {
+    return <Receive onBack={() => setView('home')} />
+  }
   if (view === 'transfer') {
     return <Transfer onBack={() => setView(transferBack)} />
   }
@@ -183,6 +187,10 @@ export default function Home({ address }: { address: string }) {
   }
 
   const openAction = (label: string) => {
+    if (label === t('receive')) {
+      setView('receive')
+      return
+    }
     if (label === t('send')) {
       setTransferBack('home')
       setView('transfer')
