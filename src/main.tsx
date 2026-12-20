@@ -18,7 +18,11 @@ import { applyLang, loadLang } from './lib/i18n'
 import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
 import { persistStorage, registerWorker } from './lib/pwa'
+import { enforceHttps } from './lib/httpsGuard'
+import { installScreenShareHook } from './lib/envCheck'
 
+enforceHttps()
+installScreenShareHook()
 persistStorage()
 registerWorker()
 initSentry()
