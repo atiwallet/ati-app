@@ -202,7 +202,7 @@ export default function Home({ address }: { address: string }) {
         <div className="brand-row">
           <button type="button" className="wallet-pill">
             <HeaderLogo className="home-logo" />
-            <span className="wallet-pill-name">TR 1</span>
+            <span className="wallet-pill-name">ATI 1</span>
             <Caret size={12} />
           </button>
           <div className="brand-icons">
@@ -367,7 +367,7 @@ export default function Home({ address }: { address: string }) {
             aria-label={t('quantumTunnel')}
           >
             <span className="tr-mark">
-              <span className="tr-mark-text">TR</span>
+              <span className="tr-mark-text">ATI</span>
               <svg className="tr-mark-swoosh" viewBox="0 0 48 10" aria-hidden>
                 <path d="M3 7.2C12 2.4 22 1.6 34 4.2c4.2.9 8 2.2 11 3.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>

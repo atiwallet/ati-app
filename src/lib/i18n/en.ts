@@ -48,7 +48,7 @@ export const en = {
   backToOptions: 'Choose another method',
   setExportPassword: 'Set export password',
   confirmExportPassword: 'Confirm export password',
-  exportPasswordLead: 'The export password is separate from the wallet unlock password and is required to restore a .trvault file. Use at least 8 characters.',
+  exportPasswordLead: 'The export password is separate from the wallet unlock password and is required to restore a .ativault file. Use at least 8 characters.',
   exportPasswordMin: 'Export password must be at least 8 characters',
   exportPasswordPlaceholder: 'Export password, at least 8 characters',
   exportPasswordAgain: 'Enter the export password again',
@@ -213,7 +213,7 @@ export const en = {
   cancel: 'Cancel',
   subscribe: 'Subscribe',
   subscribeCopy: 'After opening PRO, a single check is no longer limited to the basic 100U cap.',
-  shareBackupTitle: 'TR encrypted backup file',
+  shareBackupTitle: 'ATI encrypted backup file',
   shareBackupText: 'Encrypted backup file. You can store it in iCloud or any cloud drive.',
   remainDays: '{days}d {clock}',
 } as const

@@ -1,6 +1,6 @@
 {
-  "name": "TR",
-  "short_name": "TR",
+  "name": "ATI Wallet",
+  "short_name": "ATI",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

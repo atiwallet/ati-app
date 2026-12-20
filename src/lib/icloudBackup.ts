@@ -1,15 +1,17 @@
 import { decryptSecret, encryptSecret, KDF_PARAMS, type Vault } from './vault'
 import { loadLang, translate } from './i18n'
 
+export type VaultFileKind = 'ativault' | 'trvault'
+
 export type TrVaultFileV1 = {
   v: 1
-  kind: 'trvault'
+  kind: VaultFileKind
   vault: Vault
 }
 
 export type TrVaultFileV2 = {
   v: 2
-  kind: 'trvault'
+  kind: VaultFileKind
   alg: {
     kdf: 'argon2id'
     kdfParams: typeof KDF_PARAMS
@@ -28,7 +30,7 @@ export async function packExportVault(mnemonic: string, exportPassword: string, 
   const sealed = await encryptSecret(mnemonic, exportPassword)
   return {
     v: 2,
-    kind: 'trvault',
+    kind: 'ativault',
     alg: {
       kdf: 'argon2id',
       kdfParams: { ...KDF_PARAMS },
@@ -44,12 +46,12 @@ export async function packExportVault(mnemonic: string, exportPassword: string, 
 
 export function vaultBackupFile(envelope: TrVaultFile): File {
   const body = JSON.stringify(envelope, null, 2)
-  return new File([body], 'tr-wallet.trvault', { type: 'application/json' })
+  return new File([body], 'ati-wallet.ativault', { type: 'application/json' })
 }
 
 export async function decryptTrVaultFile(raw: string, password: string): Promise<{ mnemonic: string; addr?: string; version: 1 | 2 }> {
   const parsed = JSON.parse(raw) as TrVaultFile
-  if (!parsed || parsed.kind !== 'trvault') throw new Error('invalid trvault')
+  if (!parsed || (parsed.kind !== 'ativault' && parsed.kind !== 'trvault')) throw new Error('invalid vault file')
   if (parsed.v === 2) {
     const mnemonic = await decryptSecret(password, parsed.salt, parsed.iv, parsed.ct)
     return { mnemonic, addr: parsed.addr, version: 2 }

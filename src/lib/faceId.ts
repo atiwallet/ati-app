@@ -23,8 +23,8 @@ export async function requestFaceId(): Promise<FaceIdResult> {
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge,
-        rp: { name: 'TR', id: location.hostname },
-        user: { id: userId, name: 'tr-check', displayName: 'TR' },
+        rp: { name: 'ATI', id: location.hostname },
+        user: { id: userId, name: 'ati-check', displayName: 'ATI' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
         authenticatorSelection: {
           authenticatorAttachment: 'platform',
