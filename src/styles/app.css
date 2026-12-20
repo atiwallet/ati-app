@@ -381,13 +381,13 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--home-bg);
   color: var(--home-text);
-  padding-top: 90px;
+  padding-top: calc(90px + var(--sec-banner-offset, 0px));
   padding-bottom: 110px;
 }
 
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -905,12 +905,12 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
-  padding-top: 56px;
+  padding-top: calc(56px + var(--sec-banner-offset, 0px));
 }
 
 .sub-top {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -2795,10 +2795,16 @@ html.is-pulling textarea {
 }
 
 /* —— Security batch 2 —— */
-.sec-banner {
-  position: sticky;
+.sec-banner-stack {
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 80;
+}
+
+.sec-banner {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -2884,16 +2890,18 @@ html.is-pulling textarea {
 }
 
 .dapp-shell {
-  min-height: 100svh;
+  height: 100svh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
+  padding-top: var(--sec-banner-offset, 0px);
 }
 
 .dapp-domain-bar {
-  position: sticky;
-  top: 0;
+  position: relative;
+  flex-shrink: 0;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -2954,6 +2962,7 @@ html.is-pulling textarea {
 
 .dapp-nav {
   display: flex;
+  flex-shrink: 0;
   gap: 8px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
@@ -2978,13 +2987,14 @@ html.is-pulling textarea {
 .dapp-frame-wrap {
   position: relative;
   flex: 1;
-  min-height: 60svh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .dapp-frame {
   width: 100%;
   height: 100%;
-  min-height: 60svh;
+  min-height: 0;
   border: 0;
   background: #fff;
 }

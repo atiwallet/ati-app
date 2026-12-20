@@ -19,7 +19,7 @@ import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
 import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
-import SecurityBanner from './components/SecurityBanner'
+import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner'
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
@@ -118,7 +118,7 @@ function App() {
   }
 
   const banners = (
-    <>
+    <SecurityBannerStack>
       {envWarning ? (
         <SecurityBanner
           tone="yellow"
@@ -135,7 +135,7 @@ function App() {
           onDismiss={() => setPinWarning(null)}
         />
       ) : null}
-    </>
+    </SecurityBannerStack>
   )
 
   if (phase === 'unlocked') {

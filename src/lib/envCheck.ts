@@ -80,9 +80,7 @@ export function detectJailbreak(): boolean {
 
 export function detectMdm(): boolean {
   if (typeof window === 'undefined') return false
-  if (window.AtiNative?.hasMdmProfile?.()) return true
-  const managed = (navigator as Navigator & { managed?: unknown }).managed
-  return managed != null
+  return window.AtiNative?.hasMdmProfile?.() === true
 }
 
 export function detectScreenShare(): boolean {
