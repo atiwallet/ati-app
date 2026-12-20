@@ -98,6 +98,12 @@ export default function Home({ address }: { address: string }) {
   }, [address])
 
   useEffect(() => {
+    if (view !== 'home') return
+    if (loadNetwork() !== networkRef.current) setBalances(EMPTY_BALANCES)
+    void refreshBalances()
+  }, [view, refreshBalances])
+
+  useEffect(() => {
     void refreshBalances()
     const timer = window.setInterval(() => {
       if (loadNetwork() !== networkRef.current) {
