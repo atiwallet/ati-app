@@ -3,17 +3,19 @@ type Props = {
   onChange: (value: string) => void
   disabled?: boolean
   error?: boolean
+  length?: number
 }
 
 import { useI18n } from './I18nProvider'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 
-export default function PinPad({ value, onChange, disabled, error }: Props) {
+export default function PinPad({ value, onChange, disabled, error, length = 4 }: Props) {
   const { t } = useI18n()
+  const digits = Math.max(1, length)
   const press = (digit: string) => {
-    if (disabled || value.length >= 4) return
-    onChange((value + digit).slice(0, 4))
+    if (disabled || value.length >= digits) return
+    onChange((value + digit).slice(0, digits))
   }
 
   const backspace = () => {
@@ -22,9 +24,9 @@ export default function PinPad({ value, onChange, disabled, error }: Props) {
   }
 
   return (
-    <div className={`pin-pad${error ? ' is-err' : ''}`}>
+    <div className={`pin-pad${error ? ' is-err' : ''}${digits === 8 ? ' is-eight' : ''}`}>
       <div className="pin-slots" aria-hidden>
-        {[0, 1, 2, 3].map(index => (
+        {Array.from({ length: digits }, (_, index) => (
           <span
             key={index}
             className={`pin-slot${value.length === index ? ' is-active' : ''}${value.length > index ? ' is-filled' : ''}`}

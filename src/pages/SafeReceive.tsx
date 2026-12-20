@@ -90,6 +90,7 @@ export default function SafeReceive({ onBack }: Props) {
         {address ? <ReceiveAddress address={address} /> : null}
         {updated ? <p className="receive-updated">{t('updated')}</p> : null}
         <p className="safe-scan">{t('receiveScan')}</p>
+        <p className="settings-hint">{t('clipboardClearsSoon')}</p>
         <p className="safe-timer">{left}s</p>
       </main>
     </div>
