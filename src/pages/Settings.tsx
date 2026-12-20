@@ -1,5 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Caret } from '../components/Icons'
+import {
+  APP_VERSION,
+  activeAddress,
+  loadDevOn,
+  loadDevOpen,
+  loadNetwork,
+  saveDevOn,
+  saveDevOpen,
+  saveNetwork,
+  type Network,
+} from '../lib/chain'
 import {
   applyQuantum,
   applyTheme,
@@ -43,6 +54,12 @@ export default function Settings({
   const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
   const [page, setPage] = useState<'settings' | 'fiat' | 'backup-main' | 'backup-safe'>('settings')
   const [crash, setCrash] = useState(false)
+  const [devOpen, setDevOpen] = useState(() => loadDevOpen())
+  const [devOn, setDevOn] = useState(() => loadDevOn())
+  const [network, setNetwork] = useState<Network>(() => loadNetwork())
+  const versionTaps = useRef(0)
+  const versionTapTimer = useRef<number>(0)
+  const shownAddress = activeAddress()
 
   if (crash) throw new Error('test_crash')
 
@@ -167,6 +184,67 @@ export default function Settings({
             />
           </label>
         </div>
+
+        {devOpen ? (
+          <div className="settings-group">
+            <div className="settings-group-title">开发者</div>
+            <label className="settings-row">
+              <span className="settings-row-label">开发者开关</span>
+              <input
+                className="settings-switch"
+                type="checkbox"
+                checked={devOn}
+                onChange={e => {
+                  const v = e.target.checked
+                  setDevOn(v)
+                  saveDevOn(v)
+                }}
+              />
+            </label>
+            <label className="settings-row">
+              <span className="settings-row-label">网络</span>
+              <select
+                className="settings-select"
+                value={network}
+                onChange={e => {
+                  const next = e.target.value as Network
+                  setNetwork(next)
+                  saveNetwork(next)
+                }}
+              >
+                <option value="mainnet">主网</option>
+                <option value="testnet">测试网</option>
+              </select>
+            </label>
+            {shownAddress ? (
+              <div className="settings-row">
+                <span className="settings-row-label">地址</span>
+                <span className="settings-row-value" style={{ maxWidth: '62%', overflowWrap: 'anywhere', textAlign: 'right' }}>
+                  {activeAddress()}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <button
+          type="button"
+          className="settings-row"
+          onClick={() => {
+            versionTaps.current += 1
+            window.clearTimeout(versionTapTimer.current)
+            versionTapTimer.current = window.setTimeout(() => {
+              versionTaps.current = 0
+            }, 2000)
+            if (versionTaps.current < 7) return
+            versionTaps.current = 0
+            setDevOpen(true)
+            saveDevOpen(true)
+          }}
+        >
+          <span className="settings-row-label">版本</span>
+          <span className="settings-row-value">{APP_VERSION}</span>
+        </button>
       </main>
     </div>
   )
