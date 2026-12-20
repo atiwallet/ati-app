@@ -35,16 +35,18 @@ export default function Receive({ onBack }: Props) {
         <h1 className="sub-title">{t('receive')}</h1>
       </header>
       <main className="sub-body safe-receive-body">
-        <div className="safe-qr-wrap receive-qr-wrap">
-          <span className="safe-corner safe-corner-tl" aria-hidden />
-          <span className="safe-corner safe-corner-tr" aria-hidden />
-          <span className="safe-corner safe-corner-bl" aria-hidden />
-          <span className="safe-corner safe-corner-br" aria-hidden />
-          {qr ? (
-            <img className="safe-qr receive-qr" src={qr} alt="" width={240} height={240} />
-          ) : (
-            <div className="safe-qr safe-qr-empty" />
-          )}
+        <div className="receive-qr-card">
+          <div className="safe-qr-wrap receive-qr-wrap">
+            <span className="safe-corner safe-corner-tl" aria-hidden />
+            <span className="safe-corner safe-corner-tr" aria-hidden />
+            <span className="safe-corner safe-corner-bl" aria-hidden />
+            <span className="safe-corner safe-corner-br" aria-hidden />
+            {qr ? (
+              <img className="safe-qr receive-qr" src={qr} alt="" width={240} height={240} />
+            ) : (
+              <div className="safe-qr safe-qr-empty receive-qr" />
+            )}
+          </div>
         </div>
         {address ? <ReceiveAddress address={address} /> : null}
         <p className="safe-scan">{t('receiveScan')}</p>

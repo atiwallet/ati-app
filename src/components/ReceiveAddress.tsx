@@ -22,31 +22,39 @@ export default function ReceiveAddress({ address }: { address: string }) {
     if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current)
   }, [])
 
+  const copyAddress = () => {
+    void copyText(address).then(() => {
+      setCopied(true)
+      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current)
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 1400)
+    })
+  }
+
   const startPress = () => {
     clearPress()
     timer.current = window.setTimeout(() => {
       timer.current = null
-      void copyText(address).then(() => {
-        setCopied(true)
-        if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current)
-        copiedTimer.current = window.setTimeout(() => setCopied(false), 1400)
-      })
+      copyAddress()
     }, LONG_PRESS_MS)
   }
 
   return (
-    <button
-      type="button"
-      className="receive-address"
-      data-receive-address={address}
-      onPointerDown={startPress}
-      onPointerUp={clearPress}
-      onPointerCancel={clearPress}
-      onPointerLeave={clearPress}
-      onContextMenu={event => event.preventDefault()}
-    >
-      <span className="receive-address-short">{shortReceiveAddress(address)}</span>
-      {copied ? <span className="receive-address-copied">{t('copied')}</span> : null}
-    </button>
+    <div className="receive-address-block">
+      <button
+        type="button"
+        className="receive-address"
+        data-receive-address={address}
+        onPointerDown={startPress}
+        onPointerUp={clearPress}
+        onPointerCancel={clearPress}
+        onPointerLeave={clearPress}
+        onContextMenu={event => event.preventDefault()}
+      >
+        <span className="receive-address-short">{shortReceiveAddress(address)}</span>
+      </button>
+      <button type="button" className="receive-copy" onClick={copyAddress}>
+        {copied ? t('copied') : t('copy')}
+      </button>
+    </div>
   )
 }

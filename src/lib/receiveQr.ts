@@ -2,7 +2,7 @@ import QRCode from 'qrcode'
 import { loadNetwork } from './chain'
 
 export function receiveChainId() {
-  return loadNetwork() === 'testnet' ? 11155111 : 1
+  return loadNetwork() === 'testnet' ? 84532 : 8453
 }
 
 export function eip681ReceiveUri(address: string) {
@@ -18,7 +18,7 @@ export async function renderReceiveQr(address: string) {
     errorCorrectionLevel: 'H',
     margin: 4,
     width: 240,
-    color: { dark: '#000000', light: '#FFFFFF' },
+    color: { dark: '#000000', light: '#F2EFE8' },
   })
 }
 

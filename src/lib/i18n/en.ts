@@ -8,6 +8,7 @@ export const en = {
   view: 'View',
   copy: 'Copy',
   copied: 'Copied',
+  updated: 'Updated',
   delete: 'Delete',
   language: 'Language',
   createWallet: 'Create wallet',
