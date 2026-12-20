@@ -30,6 +30,24 @@ async function copyText(text: string) {
   area.remove()
 }
 
+function EyeIcon({ open }: { open: boolean }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+      {open ? (
+        <>
+          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+        </>
+      ) : (
+        <>
+          <path d="M3 4.5l17 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M9.2 9.4A3.2 3.2 0 0 0 12 15.2c.7 0 1.3-.2 1.9-.6M6.2 7.1C4 8.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.4-.5 4.7-1.2M14.2 9.1A3.2 3.2 0 0 1 17 12c0 .3 0 .5-.1.8M12 5.5c5.2 0 8.3 4.3 9.1 5.6-.3.5-1 1.5-2.1 2.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+    </svg>
+  )
+}
+
 export default function PrivateKey({ onBack }: Props) {
   const { t } = useI18n()
   const [pw, setPw] = useState('')
@@ -89,10 +107,10 @@ export default function PrivateKey({ onBack }: Props) {
                 className={`mnemonic-action mnemonic-shield${visible ? '' : ' is-on'}`}
                 type="button"
                 aria-label={t('privateKey')}
-                aria-pressed={!visible}
+                aria-pressed={visible}
                 onClick={() => setVisible(value => !value)}
               >
-                {visible ? t('view') : '••••'}
+                <EyeIcon open={visible} />
               </button>
             </div>
           </>
