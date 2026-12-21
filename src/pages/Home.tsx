@@ -369,7 +369,7 @@ export default function Home({ address }: { address: string }) {
         ) : null}
         <button type="button" className="tab">
           <Card size={22} />
-          <span>Card</span>
+          <span>Omni</span>
         </button>
         <button type="button" className="tab" onClick={() => setView('settings')}>
           <User size={22} />
