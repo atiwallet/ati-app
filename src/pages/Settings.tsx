@@ -26,6 +26,7 @@ import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
 import VaultBackup from './VaultBackup'
 import PrivateKey from './PrivateKey'
+import VaultList from './VaultList'
 import AddressBook from './AddressBook'
 import TokenApprovals from './TokenApprovals'
 
@@ -38,7 +39,7 @@ type Props = {
   onFiatChange: (fiat: Fiat) => void
 }
 
-type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'address-book' | 'approvals'
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals'
 
 function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
@@ -86,6 +87,10 @@ export default function Settings({
 
   if (page === 'private-key') {
     return <PrivateKey onBack={() => setPage('security')} />
+  }
+
+  if (page === 'vaults') {
+    return <VaultList onBack={() => setPage('security')} />
   }
 
   if (page === 'address-book') {
@@ -174,6 +179,10 @@ export default function Settings({
           <h1 className="sub-title">{t('security')}</h1>
         </header>
         <main className="sub-body settings-body">
+          <button type="button" className="settings-row" onClick={() => setPage('vaults')}>
+            <span className="settings-row-label">{t('vaultList')}</span>
+            <Caret size={14} />
+          </button>
           <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
             <span className="settings-row-label">{t('backupMnemonic')}</span>
             <Caret size={14} />

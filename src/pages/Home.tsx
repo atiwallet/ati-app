@@ -21,6 +21,7 @@ import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
+import { getActiveVaultKind } from '../lib/session'
 import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
 type SheetKind = 'settle' | 'more' | null
@@ -255,6 +256,7 @@ export default function Home({ address }: { address: string }) {
             <HeaderLogo />
             <button type="button" className="wallet-name">
               ATI 1
+              {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
               <Caret size={12} />
             </button>
           </div>

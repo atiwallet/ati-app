@@ -1,4 +1,5 @@
 import { getAddress, keccak256, toBytes } from 'viem'
+import { getActiveVaultKind } from './session'
 import { load } from './store'
 import type { Vault } from './vault'
 
@@ -45,7 +46,8 @@ export function saveDevOn(on: boolean) {
 }
 
 function vaultMainAddress(): `0x${string}` | null {
-  const vault = load('main') as Vault | null
+  const kind = getActiveVaultKind() === 'decoy' ? 'decoy' : 'main'
+  const vault = load(kind) as Vault | null
   return vault?.addr ?? null
 }
 

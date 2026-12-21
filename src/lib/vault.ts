@@ -6,6 +6,7 @@ import {
   normalizePrivateKey,
   type MnemonicLang,
 } from './mnemonic'
+import { normalizePassphrase } from './passphrase'
 import { seal } from './seal'
 
 export const KDF = { salt: 16, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
@@ -38,6 +39,11 @@ export type Vault = {
   authMode?: AuthMode
   secretKind?: SecretKind
   mnemonicLang?: MnemonicLang
+  hasPassphrase?: boolean
+  ppSalt?: string
+  ppIv?: string
+  ppCt?: string
+  isDecoy?: boolean
 }
 
 export const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
@@ -45,6 +51,14 @@ export const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0
 
 export function vaultSecretKind(v: Vault): SecretKind {
   return v.secretKind === 'privateKey' ? 'privateKey' : 'mnemonic'
+}
+
+export function vaultHasPassphrase(v: Vault) {
+  return v.hasPassphrase === true
+}
+
+export function vaultIsDecoy(v: Vault) {
+  return v.isDecoy === true
 }
 
 export async function encryptSecret(secret: string, password: string) {
@@ -73,12 +87,26 @@ export async function decryptSecret(password: string, salt: string, iv: string, 
   return new TextDecoder().decode(pt)
 }
 
+function accountFromMnemonic(mnemonic: string, accountIndex: number, passphrase: string) {
+  return passphrase
+    ? mnemonicToAccount(mnemonic, { accountIndex, passphrase })
+    : mnemonicToAccount(mnemonic, { accountIndex })
+}
+
+export function deriveMnemonicAddress(
+  mnemonic: string,
+  passphrase = '',
+  accountIndex = 0,
+): `0x${string}` {
+  return accountFromMnemonic(mnemonic, accountIndex, normalizePassphrase(passphrase)).address
+}
+
 async function sealVault(
   secret: string,
   password: string,
   addr: `0x${string}`,
   authMode: AuthMode,
-  extra: Pick<Vault, 'secretKind' | 'mnemonicLang'>,
+  extra: Pick<Vault, 'secretKind' | 'mnemonicLang' | 'hasPassphrase' | 'ppSalt' | 'ppIv' | 'ppCt' | 'isDecoy'>,
 ): Promise<Vault> {
   const sealed = await encryptSecret(secret, password)
   return {
@@ -95,21 +123,48 @@ async function sealVault(
   }
 }
 
+async function passphraseFields(password: string, passphrase: string) {
+  const normalized = normalizePassphrase(passphrase)
+  if (!normalized) return {}
+  const sealed = await encryptSecret(normalized, password)
+  return {
+    hasPassphrase: true as const,
+    ppSalt: sealed.salt,
+    ppIv: sealed.iv,
+    ppCt: sealed.ct,
+  }
+}
+
+export async function readPassphrase(v: Vault, password: string) {
+  if (!vaultHasPassphrase(v)) return ''
+  if (!v.ppSalt || !v.ppIv || !v.ppCt) throw new Error('missing passphrase')
+  return decryptSecret(password, v.ppSalt, v.ppIv, v.ppCt)
+}
+
 export async function createVaultFromMnemonic(
   mnemonic: string,
   password: string,
   accountIndex: number = 0,
   authMode: AuthMode = 'password',
   mnemonicLang: MnemonicLang = 'en',
+  passphrase: string = '',
+  isDecoy = false,
 ): Promise<{ vault: Vault; mnemonic: string }> {
+  const normalizedPassphrase = normalizePassphrase(passphrase)
+  const extra = {
+    secretKind: 'mnemonic' as const,
+    mnemonicLang,
+    ...(await passphraseFields(password, normalizedPassphrase)),
+    ...(isDecoy ? { isDecoy: true as const } : {}),
+  }
   const vault = await sealVault(
     mnemonic,
     password,
-    mnemonicToAccount(mnemonic, { accountIndex }).address,
+    accountFromMnemonic(mnemonic, accountIndex, normalizedPassphrase).address,
     authMode,
-    { secretKind: 'mnemonic', mnemonicLang },
+    extra,
   )
-  if (accountIndex === 0) void seal(mnemonic).catch(() => {})
+  if (accountIndex === 0 && !isDecoy) void seal(mnemonic).catch(() => {})
   return { vault, mnemonic }
 }
 
@@ -117,9 +172,11 @@ export async function createVault(
   password: string,
   accountIndex: number = 0,
   authMode: AuthMode = 'password',
+  passphrase: string = '',
+  isDecoy = false,
 ): Promise<{ vault: Vault; mnemonic: string }> {
   const mnemonic = generateMnemonicPhrase()
-  return createVaultFromMnemonic(mnemonic, password, accountIndex, authMode, 'en')
+  return createVaultFromMnemonic(mnemonic, password, accountIndex, authMode, 'en', passphrase, isDecoy)
 }
 
 export async function createVaultFromPrivateKey(
@@ -149,7 +206,8 @@ export async function readPrivateKey(v: Vault, password: string): Promise<`0x${s
     if (!normalized) throw new Error('invalid private key')
     return normalized
   }
-  const hd = mnemonicToAccount(secret).getHdKey()
+  const passphrase = await readPassphrase(v, password)
+  const hd = accountFromMnemonic(secret, 0, passphrase).getHdKey()
   if (!hd.privateKey) throw new Error('no private key')
   return bytesToHex(hd.privateKey)
 }
@@ -161,5 +219,28 @@ export async function unlock(v: Vault, password: string, accountIndex: number = 
     if (!normalized) throw new Error('invalid private key')
     return privateKeyToAccount(normalized)
   }
-  return mnemonicToAccount(secret, { accountIndex })
+  const passphrase = await readPassphrase(v, password)
+  const account = accountFromMnemonic(secret, accountIndex, passphrase)
+  if (account.address.toLowerCase() !== v.addr.toLowerCase()) {
+    throw new Error('address mismatch')
+  }
+  return account
+}
+
+export async function resealVaultMnemonic(
+  vault: Vault,
+  password: string,
+  mnemonic: string,
+  mnemonicLang: MnemonicLang,
+) {
+  const passphrase = await readPassphrase(vault, password)
+  return createVaultFromMnemonic(
+    mnemonic,
+    password,
+    0,
+    vault.authMode ?? 'pin4',
+    mnemonicLang,
+    passphrase,
+    vaultIsDecoy(vault),
+  )
 }

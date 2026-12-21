@@ -12,6 +12,7 @@ export default defineConfig({
       'tests/dualRpc.test.ts',
       'tests/envCheck.test.ts',
       'tests/dappBrowser.test.ts',
+      'tests/security-batch-3.test.ts',
     ],
   },
 })

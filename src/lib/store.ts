@@ -1,6 +1,6 @@
 import type { Vault } from './vault'
 
-export type Kind = 'main' | 'safe'
+export type Kind = 'main' | 'safe' | 'decoy'
 export type Stored = Vault | Record<string, unknown>
 export const save = (k: Kind, v: Stored) => localStorage.setItem('vault:' + k, JSON.stringify(v))
 export const load = (k: Kind) => {
