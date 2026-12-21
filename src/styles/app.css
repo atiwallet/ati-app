@@ -2862,6 +2862,124 @@ html.is-pulling textarea {
   left: 0;
 }
 
+.passphrase-card .lock-input,
+.passphrase-card .create-pass {
+  margin-top: 12px;
+}
+
+.passphrase-toggle {
+  margin: 8px 0 12px;
+}
+
+.passphrase-warning,
+.passphrase-warning-short {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(176, 64, 48, 0.16);
+  color: #F3C1B6;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.passphrase-warning-short {
+  background: rgba(223, 185, 114, 0.12);
+  color: #E2CA99;
+}
+
+.shamir-panel {
+  margin-top: 22px;
+}
+
+.shamir-shares {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shamir-share,
+.vault-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 16, 14, 0.88);
+}
+
+.shamir-share-label,
+.vault-card-title {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #DFB972;
+  margin-bottom: 6px;
+}
+
+.shamir-share-value,
+.shamir-recovered,
+.vault-card-addr {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #F3EEE4;
+}
+
+.shamir-subtitle {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  color: #F7F3EA;
+}
+
+.shamir-input {
+  margin-top: 10px;
+  min-height: 72px;
+}
+
+.shamir-success {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(223, 185, 114, 0.35);
+  color: #E2CA99;
+}
+
+.vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vault-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vault-card-copy {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #9A958C;
+}
+
+.vault-card.is-decoy {
+  border-color: rgba(223, 185, 114, 0.45);
+}
+
+.decoy-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(223, 185, 114, 0.18);
+  color: #E2CA99;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
 .field-label {
   display: block;
   margin: 16px 0 8px;

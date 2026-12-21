@@ -5,25 +5,28 @@ import { clearSafe } from './lib/safe'
 import { convertMnemonic, splitMnemonic, type MnemonicLang } from './lib/mnemonic'
 import {
   createVault,
-  createVaultFromMnemonic,
   readMnemonic,
+  resealVaultMnemonic,
   unlock as unlockVault,
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
 import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
+import { loadDecoy } from './lib/decoy'
+import { getActiveVaultKind, type ActiveVaultKind } from './lib/session'
 import { useI18n } from './components/I18nProvider'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
 import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
+import DecoyOffer from './pages/DecoyOffer'
 import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner'
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
-type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'unlocked'
+type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'decoy' | 'unlocked'
 
 function App() {
   const { t } = useI18n()
@@ -57,13 +60,19 @@ function App() {
     setPhase('unlocked')
   }
 
+  const offerDecoyOrHome = () => {
+    setWords(null)
+    backupPinRef.current = ''
+    setPhase('decoy')
+  }
+
   const afterSplash = useCallback(() => {
     setPhase(load('main') ? 'locked' : 'create')
   }, [])
 
-  const openVault = async (vault: Vault, pw: string) => {
+  const openVault = async (vault: Vault, pw: string, kind: ActiveVaultKind = 'main') => {
     const account = await unlockVault(vault, pw)
-    setAccount(account)
+    setAccount(account, kind)
     setAddress(account.address)
     return account
   }
@@ -97,22 +106,16 @@ function App() {
   }, [phase])
 
   const switchBackupLang = async (next: MnemonicLang) => {
-    const vault = load('main') as Vault | null
+    const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
     const pin = backupPinRef.current
     if (!vault || !pin || vaultSecretKind(vault) === 'privateKey') return
     const currentLang = vault.mnemonicLang ?? mnemonicLang
     if (currentLang === next) return
     const phrase = await readMnemonic(vault, pin)
     const converted = convertMnemonic(phrase, currentLang, next)
-    const created = await createVaultFromMnemonic(
-      converted,
-      pin,
-      0,
-      vault.authMode ?? 'pin4',
-      next,
-    )
-    save('main', created.vault)
-    await openVault(created.vault, pin)
+    const created = await resealVaultMnemonic(vault, pin, converted, next)
+    save(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main', created.vault)
+    await openVault(created.vault, pin, getActiveVaultKind())
     setMnemonicLang(next)
     setWords(splitMnemonic(converted))
   }
@@ -161,11 +164,11 @@ function App() {
           }}
           onIcloudReady={async ({ vault, pin }) => {
             await openVault(vault, pin)
-            enterHome()
+            offerDecoyOrHome()
           }}
           onImportReady={async ({ vault, pin }) => {
             await openVault(vault, pin)
-            enterHome()
+            offerDecoyOrHome()
           }}
         />
       </>
@@ -184,11 +187,15 @@ function App() {
           onMnemonicLang={switchBackupLang}
           onDone={() => {
             markBackupDone('main')
-            enterHome()
+            offerDecoyOrHome()
           }}
         />
       </>
     )
+  }
+
+  if (phase === 'decoy') {
+    return <>{banners}<DecoyOffer onSkip={enterHome} onCreated={() => {}} /></>
   }
 
   return (
@@ -204,7 +211,15 @@ function App() {
           markAuthMode(mode)
           markNeedsBackup('main')
         }
-        await openVault(vault, pw)
+        try {
+          await openVault(vault, pw, 'main')
+        } catch (error) {
+          const decoy = loadDecoy()
+          if (!decoy) throw error
+          await openVault(decoy, pw, 'decoy')
+          enterHome()
+          return
+        }
         if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
           markMnemonicShownOnce('main')
           const phrase = await readMnemonic(vault, pw)

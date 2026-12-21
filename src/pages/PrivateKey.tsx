@@ -2,6 +2,7 @@ import { useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
 import PinPad from '../components/PinPad'
 import { useI18n } from '../components/I18nProvider'
+import { getActiveVaultKind } from '../lib/session'
 import { load } from '../lib/store'
 import { readPrivateKey, type Vault } from '../lib/vault'
 import { isPinMode, readAuthMode } from '../lib/pin'
@@ -44,7 +45,8 @@ export default function PrivateKey({ onBack }: Props) {
     setBusy(true)
     setErr('')
     try {
-      const key = await readPrivateKey(load('main') as Vault, value)
+      const kind = getActiveVaultKind() === 'decoy' ? 'decoy' : 'main'
+      const key = await readPrivateKey(load(kind) as Vault, value)
       setSecret(key)
       setPw('')
       setVisible(false)

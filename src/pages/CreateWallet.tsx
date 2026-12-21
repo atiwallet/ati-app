@@ -12,6 +12,7 @@ import {
   type MnemonicLang,
 } from '../lib/mnemonic'
 import { isCustomPassword, markAuthMode, type AuthMode } from '../lib/pin'
+import { passphraseReady } from '../lib/passphrase'
 import { save } from '../lib/store'
 import {
   createVault,
@@ -25,6 +26,7 @@ import { markBackupDone, markNeedsBackup } from '../lib/backup'
 type Step =
   | 'secret'
   | 'confirm'
+  | 'passphrase'
   | 'options'
   | 'export'
   | 'export-confirm'
@@ -72,10 +74,17 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
   const [shareNote, setShareNote] = useState('')
   const [importKind, setImportKind] = useState<'mnemonic' | 'privateKey'>('mnemonic')
   const [importSecret, setImportSecret] = useState('')
+  const [importPassphrase, setImportPassphrase] = useState('')
   const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
+  const [passphraseOn, setPassphraseOn] = useState(false)
+  const [passphrase, setPassphrase] = useState('')
+  const [passphraseConfirm, setPassphraseConfirm] = useState('')
+  const [passphraseConfirmAgain, setPassphraseConfirmAgain] = useState('')
+
+  const activePassphrase = passphraseOn ? passphrase : ''
 
   const createEncrypted = async () => {
-    const created = await createVault(secret, 0, authMode, 'en')
+    const created = await createVault(secret, 0, authMode, 'en', activePassphrase)
     save('main', created.vault)
     markAuthMode(authMode)
     return created
@@ -181,7 +190,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
           setBusy(false)
           return
         }
-        const created = await createVaultFromMnemonic(phrase, secret, 0, authMode, lang)
+        const created = await createVaultFromMnemonic(phrase, secret, 0, authMode, lang, importPassphrase)
         nextVault = created.vault
         markBackupDone('main')
       } else {
@@ -246,6 +255,16 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
             autoComplete="off"
             spellCheck={false}
           />
+          {importKind === 'mnemonic' ? (
+            <input
+              className="lock-input create-pass"
+              type="password"
+              value={importPassphrase}
+              onChange={e => { setImportPassphrase(e.target.value); setErr('') }}
+              placeholder={t('passphraseImportPlaceholder')}
+              autoComplete="off"
+            />
+          ) : null}
           {err ? <div className="lock-err">{err}</div> : null}
           <button
             className="lock-btn"
@@ -510,11 +529,103 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
     )
   }
 
+  if (step === 'passphrase') {
+    const confirms = [passphrase, passphraseConfirm, passphraseConfirmAgain]
+    const canContinue = passphraseReady(passphraseOn, confirms)
+    return (
+      <div className="create-flow">
+        <header className="pin-top">
+          <button
+            type="button"
+            className="pin-back"
+            onClick={() => {
+              setErr('')
+              setStep('confirm')
+            }}
+            aria-label={t('back')}
+          >
+            <BackIcon />
+          </button>
+          <h1>{t('createWallet')}</h1>
+          <LanguagePicker compact />
+        </header>
+        <div className="gate-card create-follow passphrase-card">
+          <h2 className="create-heading">{t('passphraseTitle')}</h2>
+          <p className="create-lead">{t('passphraseLead')}</p>
+          <label className="settings-row passphrase-toggle">
+            <span className="settings-row-label">{t('passphraseToggle')}</span>
+            <input
+              className="settings-switch"
+              type="checkbox"
+              checked={passphraseOn}
+              onChange={e => {
+                const on = e.target.checked
+                setPassphraseOn(on)
+                setErr('')
+                if (!on) {
+                  setPassphrase('')
+                  setPassphraseConfirm('')
+                  setPassphraseConfirmAgain('')
+                }
+              }}
+            />
+          </label>
+          {passphraseOn ? (
+            <>
+              <p className="passphrase-warning">{t('passphraseWarning')}</p>
+              <p className="passphrase-warning-short">{t('passphraseWarningShort')}</p>
+              <input
+                className={`lock-input create-pass${err ? ' is-err' : ''}`}
+                type="password"
+                value={passphrase}
+                onChange={e => { setPassphrase(e.target.value); setErr('') }}
+                placeholder={t('passphraseEnter')}
+                autoComplete="off"
+              />
+              <input
+                className={`lock-input create-pass${err ? ' is-err' : ''}`}
+                type="password"
+                value={passphraseConfirm}
+                onChange={e => { setPassphraseConfirm(e.target.value); setErr('') }}
+                placeholder={t('passphraseConfirm')}
+                autoComplete="off"
+              />
+              <input
+                className={`lock-input create-pass${err ? ' is-err' : ''}`}
+                type="password"
+                value={passphraseConfirmAgain}
+                onChange={e => { setPassphraseConfirmAgain(e.target.value); setErr('') }}
+                placeholder={t('passphraseConfirmAgain')}
+                autoComplete="off"
+              />
+            </>
+          ) : null}
+          {err ? <div className="lock-err">{err}</div> : null}
+          <button
+            className="lock-btn"
+            type="button"
+            disabled={!canContinue}
+            onClick={() => {
+              if (!passphraseReady(passphraseOn, confirms)) {
+                setErr(passphraseOn && !passphrase ? t('passphraseRequired') : t('passphraseMismatch'))
+                return
+              }
+              setErr('')
+              setStep('options')
+            }}
+          >
+            {t('next')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (step === 'options') {
     return (
       <div className="create-flow">
         <header className="pin-top">
-          <button type="button" className="pin-back" onClick={resetSecret} aria-label={t('back')}>
+          <button type="button" className="pin-back" onClick={() => setStep('passphrase')} aria-label={t('back')}>
             <BackIcon />
           </button>
           <h1>{t('createWallet')}</h1>
@@ -613,7 +724,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
                   setConfirm('')
                   return
                 }
-                setStep('options')
+                setStep('passphrase')
               }}
               placeholder={confirming ? t('customPasswordAgain') : t('customPasswordPlaceholder')}
               autoComplete="new-password"
@@ -637,7 +748,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
                   setConfirm('')
                   return
                 }
-                setStep('options')
+                setStep('passphrase')
               }}
             >
               {confirming ? t('confirm') : t('next')}
@@ -658,7 +769,7 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
                     setConfirm('')
                     return
                   }
-                  setStep('options')
+                  setStep('passphrase')
                 }
                 return
               }

@@ -29,9 +29,21 @@ type SafeBlob = {
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+const SAFE_ADDR_KEY = 'vault:safe:addr'
 
 let mnemonic: string | null = null
 let addressIndex = 0
+
+function rememberSafeAddress(phrase: string) {
+  const addr = mnemonicToAccount(phrase, { accountIndex: 1, addressIndex: 0 }).address
+  localStorage.setItem(SAFE_ADDR_KEY, addr)
+  return addr
+}
+
+export function readStoredSafeAddress(): `0x${string}` | null {
+  const stored = localStorage.getItem(SAFE_ADDR_KEY)
+  return stored && /^0x[0-9a-fA-F]{40}$/.test(stored) ? stored as `0x${string}` : null
+}
 
 export function hasSafe() {
   return load('safe') != null
@@ -66,6 +78,7 @@ async function sealSafe(pw: string, phrase: string, mnemonicLang: MnemonicLang) 
   save('safe', blob)
   mnemonic = phrase
   addressIndex = 0
+  rememberSafeAddress(phrase)
   return phrase
 }
 
@@ -98,6 +111,7 @@ export async function unlockSafe(pw: string) {
   )
   mnemonic = new TextDecoder().decode(pt)
   addressIndex = 0
+  rememberSafeAddress(mnemonic)
   return mnemonic
 }
 
@@ -113,6 +127,21 @@ export async function readSafeMnemonic(pw: string) {
     unb64(v.ct),
   )
   return new TextDecoder().decode(pt)
+}
+
+export function currentSafeAddress(): `0x${string}` | null {
+  if (!mnemonic) return null
+  return mnemonicToAccount(mnemonic, {
+    accountIndex: 1,
+    addressIndex: 0,
+  }).address
+}
+
+export function peekSafeAddressFromMnemonic(phrase: string): `0x${string}` {
+  return mnemonicToAccount(phrase, {
+    accountIndex: 1,
+    addressIndex: 0,
+  }).address
 }
 
 export function nextAddress(): `0x${string}` {

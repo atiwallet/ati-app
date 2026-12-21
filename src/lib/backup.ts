@@ -1,4 +1,4 @@
-export type VaultKind = 'main' | 'safe'
+export type VaultKind = 'main' | 'safe' | 'decoy'
 
 const doneKey = (kind: VaultKind) => `vault:${kind}:backup`
 const needsKey = (kind: VaultKind) => `vault:${kind}:needs-backup`
