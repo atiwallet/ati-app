@@ -109,6 +109,7 @@ export const en = {
   version: 'Version',
   me: 'Me',
   home: 'Home',
+  wallet: 'Wallet',
   explore: 'Explore',
   card: 'Card',
   availableBalance: 'Available balance',

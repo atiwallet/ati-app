@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Scan, Share, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -30,7 +30,7 @@ type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-recei
 const ACTIONS = [
   { key: 'receive', Icon: Deposit },
   { key: 'gasStation', Icon: Pump },
-  { key: 'send', Icon: Send },
+  { key: 'send', Icon: Send, accent: true },
   { key: 'topup', Icon: Topup },
   { key: 'swap', Icon: Swap },
   { key: 'more', Icon: More },
@@ -254,16 +254,11 @@ export default function Home({ address }: { address: string }) {
         <div className="brand-row">
           <div className="brand">
             <HeaderLogo />
-            <button type="button" className="wallet-name">
-              ATI 1
-              {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
-              <Caret size={12} />
-            </button>
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
             <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
-            <span className="icon-hit" aria-hidden><Mail size={20} stroke="currentColor" /></span>
+            <span className="icon-hit is-gold" aria-hidden><Share size={20} stroke="currentColor" /></span>
           </div>
         </div>
       </header>
@@ -277,6 +272,15 @@ export default function Home({ address }: { address: string }) {
         }}
       />
       <main className="scroll">
+        <div className="wallet-row">
+          <button type="button" className="wallet-name">
+            <span className="wallet-kind">{t('wallet')}</span>
+            Ati 1
+            {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
+            <Caret size={12} />
+          </button>
+        </div>
+
         <button
           type="button"
           className="bal-label"
@@ -288,18 +292,18 @@ export default function Home({ address }: { address: string }) {
         </button>
 
         <div className="balance-value">
-          <span className="amount" lang="en" data-balance-eth={balances.eth}>
+          <span className="amount" lang="en" data-balance-usdt={balances.usdt}>
             {balVisible ? (
-              balances.eth.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
+              balances.usdt.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
             ) : (
               '••••'
             )}
           </span>
-          {balVisible ? <span className="unit">ETH</span> : null}
+          {balVisible ? <span className="unit">USDT</span> : null}
         </div>
         {balVisible ? (
           <div className="fiat-line">
-            {portfolioUsd(balances) == null ? '≈ —' : formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
+            {formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
           </div>
         ) : null}
         {balanceOffline ? (
@@ -309,12 +313,13 @@ export default function Home({ address }: { address: string }) {
         ) : null}
 
         <div className="actions">
-          {ACTIONS.map(({ key, Icon }) => {
+          {ACTIONS.map(({ key, Icon, ...rest }) => {
             const label = t(key)
+            const accent = 'accent' in rest && rest.accent
             return (
               <button
                 type="button"
-                className="action"
+                className={`action${accent ? ' is-accent' : ''}`}
                 key={key}
                 onClick={() => openAction(label)}
               >
@@ -362,12 +367,7 @@ export default function Home({ address }: { address: string }) {
             onClick={() => setView('safe-gate')}
             aria-label={t('quantumTunnel')}
           >
-            <span className="tr-mark">
-              <span className="tr-mark-text">ATI</span>
-              <svg className="tr-mark-swoosh" viewBox="0 0 48 10" aria-hidden>
-                <path d="M3 7.2C12 2.4 22 1.6 34 4.2c4.2.9 8 2.2 11 3.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              </svg>
-            </span>
+            <span className="ati-orb">ATI</span>
           </button>
         ) : null}
         <button type="button" className="tab">
