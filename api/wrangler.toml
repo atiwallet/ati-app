@@ -4,5 +4,5 @@ compatibility_date = "2025-01-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "你的库名"
-database_id = "你的库ID"
+database_name = "ati-sync"
+database_id = "5ee645d0-1b93-40b3-bc45-b93c6d0fa341"
