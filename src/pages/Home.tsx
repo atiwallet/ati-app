@@ -254,6 +254,12 @@ export default function Home({ address }: { address: string }) {
         <div className="brand-row">
           <div className="brand">
             <HeaderLogo />
+            <button type="button" className="wallet-name">
+              <span className="wallet-kind">{t('wallet')}</span>
+              Ati 1
+              {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
+              <Caret size={12} />
+            </button>
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
@@ -272,15 +278,6 @@ export default function Home({ address }: { address: string }) {
         }}
       />
       <main className="scroll">
-        <div className="wallet-row">
-          <button type="button" className="wallet-name">
-            <span className="wallet-kind">{t('wallet')}</span>
-            Ati 1
-            {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
-            <Caret size={12} />
-          </button>
-        </div>
-
         <button
           type="button"
           className="bal-label"
