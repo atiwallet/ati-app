@@ -286,9 +286,33 @@ html.is-pulling textarea {
 .mnemonic-word {
   display: flex;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 0;
   border: 1px solid var(--line);
   font-size: 14px;
+}
+
+.mnemonic-word-btn {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  color: inherit;
+}
+
+.screenshot-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e24c4c;
+  color: #e24c4c;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.mnemonic-tap-lead {
+  margin-top: -8px;
 }
 
 .mnemonic-word.is-masked span:last-child {
@@ -381,13 +405,13 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--home-bg);
   color: var(--home-text);
-  padding-top: 90px;
+  padding-top: calc(90px + var(--sec-banner-offset, 0px));
   padding-bottom: 110px;
 }
 
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -905,12 +929,12 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
-  padding-top: 56px;
+  padding-top: calc(56px + var(--sec-banner-offset, 0px));
 }
 
 .sub-top {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -1361,6 +1385,7 @@ html.is-pulling textarea {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
   min-height: 56px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
@@ -2475,6 +2500,51 @@ html.is-pulling textarea {
   border-color: #e24c4c;
 }
 
+.pin-pad.is-eight .pin-slots {
+  gap: 6px;
+}
+
+.pin-pad.is-eight .pin-slot {
+  width: 34px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.safe-gate .pin-pad {
+  margin-top: 8px;
+}
+
+.safe-gate .pin-slot {
+  border-color: var(--line);
+  background: var(--bg2);
+  color: var(--gold);
+}
+
+.safe-lockout {
+  margin: 12px 0 8px;
+  padding: 16px 12px;
+  border: 1px solid #e24c4c;
+  text-align: center;
+}
+
+.safe-lockout-title {
+  margin: 0 0 8px;
+  color: #e24c4c;
+  font-weight: 700;
+}
+
+.safe-lockout-timer {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.safe-face-btn {
+  margin-top: 16px;
+}
+
 .pin-keys {
   width: min(100%, 360px);
   margin-top: auto;
@@ -2790,6 +2860,374 @@ html.is-pulling textarea {
 
 [dir="rtl"] .lang-picker-menu {
   left: 0;
+}
+
+.field-label {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.whitelist-warn {
+  margin: 10px 0 0;
+  color: #d4a017;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.whitelist-ok {
+  margin: 10px 0 0;
+  color: #3d9a5f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.whitelist-badge {
+  display: inline-flex;
+  margin-top: 6px;
+  color: #3d9a5f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.transfer-addr {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.address-book-list {
+  margin-top: 24px;
+}
+
+.address-book-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.address-book-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.address-book-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.address-book-addr {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+.address-book-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.approval-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.approval-item-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+}
+
+.approval-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.approval-badge,
+.approval-warn {
+  color: #e24c4c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.approval-warn {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e24c4c;
+}
+
+.approval-revoke-inline {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.approval-revoke {
+  background: #e24c4c;
+  color: #fff;
+}
+
+/* —— Security batch 2 —— */
+.sec-banner-stack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+}
+
+.sec-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sec-banner-yellow {
+  background: #f5c518;
+  color: #2a2108;
+}
+
+.sec-banner-red {
+  background: #8f1d1d;
+  color: #fff;
+}
+
+.sec-banner-dismiss {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.transfer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.transfer-label {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.transfer-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.poison-warning {
+  margin: 0;
+  color: #e23b3b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.transfer-secondary,
+.transfer-send {
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.transfer-secondary {
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.transfer-send {
+  margin-top: 8px;
+  background: var(--gold);
+  color: #1a1408;
+  font-weight: 600;
+}
+
+.transfer-send:disabled {
+  opacity: 0.45;
+}
+
+.transfer-ok {
+  margin: 0;
+  color: #3d9a5f;
+  font-size: 13px;
+}
+
+.dapp-shell {
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--sec-banner-offset, 0px);
+}
+
+.dapp-domain-bar {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.dapp-back {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dapp-domain-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.dapp-domain-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dapp-domain-text.is-unverified {
+  color: #9a9a9a;
+}
+
+.dapp-domain-text.is-verified {
+  color: var(--text);
+}
+
+.dapp-verified-badge {
+  flex-shrink: 0;
+  background: #1f8a46;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dapp-unverified-label {
+  flex-shrink: 0;
+  color: #9a9a9a;
+  font-size: 11px;
+}
+
+.dapp-nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dapp-url-input {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.dapp-go {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1a1408;
+}
+
+.dapp-frame-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dapp-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+.dapp-interact-gate {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 14px;
+}
+
+.dapp-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dapp-confirm-card {
+  width: min(360px, 100%);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.dapp-confirm-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.dapp-confirm-card p {
+  margin: 0 0 16px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.dapp-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dapp-confirm-actions .transfer-send,
+.dapp-confirm-actions .transfer-secondary {
+  flex: 1;
+  margin: 0;
 }
 
 /* —— Quantum Vault identity (A1–A7) —— */

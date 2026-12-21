@@ -1,0 +1,17 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+    exclude: [
+      'tests/feeConfig.test.ts',
+      'tests/addressPoison.test.ts',
+      'tests/httpsAndSpki.test.ts',
+      'tests/preSignGuard.test.ts',
+      'tests/dualRpc.test.ts',
+      'tests/envCheck.test.ts',
+      'tests/dappBrowser.test.ts',
+    ],
+  },
+})
