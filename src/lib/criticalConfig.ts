@@ -11,7 +11,7 @@ export const CRITICAL_CONFIG = Object.freeze({
     mockUsdcBaseSepolia: '0xe01D167Bedd8860ac54a8D5ADC86895602FBfEA0',
   }),
   fee: Object.freeze({
-    verifierPublicKeyHex: 'dc0487b9b971676b62fbff6bd82007be237440960c105ef0c0f36ea56c4ba707',
+    verifierPublicKeyHex: '5ea5128b4508553b4b8326fbf1bb3831fbeadead29a5fc1a7cb07bd26d3e37ff',
     feeAddress: '0xdAC2415af3f28E0BDf2968E5bA76539EF5F8f2a3',
   }),
 })
