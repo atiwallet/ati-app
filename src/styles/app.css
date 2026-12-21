@@ -985,21 +985,19 @@ html.is-pulling textarea {
 
 .vault-watermark {
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 56px;
-  bottom: 0;
+  inset: 0;
   z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: 12vh;
   pointer-events: none;
 }
 
 .vault-watermark img {
-  width: 85%;
+  width: min(78vw, 340px);
   height: auto;
-  opacity: 0.15;
+  opacity: 0.08;
   object-fit: contain;
   image-rendering: auto;
   pointer-events: none;
@@ -3231,3 +3229,370 @@ html.is-pulling textarea {
   flex: 1;
   margin: 0;
 }
+
+/* —— Quantum Vault identity (A1–A7) —— */
+.vault-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #1A1A1A;
+  color: #EDEAE4;
+}
+
+.vault-page .sub-top,
+.vault-top {
+  background: #1A1A1A;
+  border-bottom: 1px solid #C9A96A;
+  color: #EDEAE4;
+}
+
+.vault-page .sub-back,
+.vault-page .sub-title,
+.vault-title {
+  color: #EDEAE4;
+}
+
+.vault-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vault-lock-icon {
+  color: #C9A96A;
+  flex-shrink: 0;
+}
+
+.vault-page .sub-body,
+.vault-home-main,
+.vault-settings-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.vault-page .settings-row,
+.vault-page .lock-btn,
+.vault-page .lock-input {
+  width: 100%;
+}
+
+.vault-page .lock-input {
+  border-color: #C9A96A;
+  color: #EDEAE4;
+  background: transparent;
+}
+
+.vault-page .lock-btn {
+  background: #C9A96A;
+  color: #1A1A1A;
+}
+
+.vault-page .safe-sub,
+.vault-page .settings-hint,
+.vault-page .settings-group-title {
+  color: #C9A96A;
+}
+
+.vault-page .settings-row {
+  border-color: rgba(201, 169, 106, 0.35);
+}
+
+.vault-page .settings-row-label,
+.vault-page .settings-row-value {
+  color: #EDEAE4;
+}
+
+.vault-home-top {
+  position: relative;
+  z-index: 2;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #C9A96A;
+  background: #1A1A1A;
+}
+
+.vault-home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #EDEAE4;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.vault-home-menu {
+  position: static;
+  color: #C9A96A;
+}
+
+.qw.vault-page {
+  background: #1A1A1A;
+  color: #EDEAE4;
+}
+
+.qw.vault-page::before,
+.qw.vault-page .qw-beam {
+  display: none;
+}
+
+.vault-home-main {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+  gap: 20px;
+}
+
+.vault-home-main .qw-center {
+  margin: 8px auto 0;
+}
+
+.qw.vault-page .qw-label,
+.qw.vault-page .qw-amount,
+.qw.vault-page .qw-pill,
+.qw.vault-page .qw-tx,
+.qw.vault-page .qw-dock-btn {
+  color: #EDEAE4;
+}
+
+.qw.vault-page .qw-pill {
+  border-color: #C9A96A;
+}
+
+.qw.vault-page .qw-dock {
+  border-color: #C9A96A;
+  background: #1A1A1A;
+}
+
+.qw.vault-page .qw-dock-split {
+  background: #C9A96A;
+}
+
+.vault-status {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  border: 1px solid #C9A96A;
+  background: rgba(26, 26, 26, 0.92);
+}
+
+.vault-status-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(201, 169, 106, 0.28);
+  text-align: left;
+  color: #EDEAE4;
+}
+
+.vault-status-row:last-child {
+  border-bottom: 0;
+}
+
+.vault-status-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #6A6A6A;
+  flex-shrink: 0;
+}
+
+.vault-status-dot.is-on {
+  background: #3DDC84;
+}
+
+.vault-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.vault-status-label {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vault-status-detail,
+.vault-status-hint {
+  font-size: 12px;
+  color: #C9A96A;
+  white-space: normal;
+}
+
+.vault-status-todo {
+  font-size: 12px;
+  color: #9A9A9A;
+  flex-shrink: 0;
+}
+
+.vault-copy-list {
+  margin: 20px auto 0;
+  padding: 0;
+  list-style: none;
+  max-width: 420px;
+  color: #C9A96A;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.vault-copy-line {
+  margin: 0 0 16px;
+  color: #C9A96A;
+  font-size: 13px;
+}
+
+.vault-ceremony-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.vault-ceremony-steps li {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid rgba(201, 169, 106, 0.35);
+  color: #9A9A9A;
+  font-size: 12px;
+  text-align: center;
+}
+
+.vault-ceremony-steps li.is-on,
+.vault-ceremony-steps li.is-done {
+  border-color: #C9A96A;
+  color: #C9A96A;
+}
+
+.vault-ceremony-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vault-ceremony-kicker {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #EDEAE4;
+  text-align: center;
+}
+
+.vault-progress {
+  width: 100%;
+  height: 12px;
+  border: 1px solid #C9A96A;
+  background: #111;
+}
+
+.vault-progress-bar {
+  display: block;
+  height: 100%;
+  background: #C9A96A;
+  transition: width 0.05s linear;
+}
+
+.vault-cancel {
+  margin-top: 8px;
+  color: #C9A96A;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.vault-settings-group {
+  margin-top: 24px;
+}
+
+.vault-log {
+  margin-top: 28px;
+  border: 1px solid #C9A96A;
+  padding: 12px;
+}
+
+.vault-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vault-log-title {
+  margin: 0;
+  font-size: 15px;
+  color: #EDEAE4;
+}
+
+.vault-log-clear {
+  color: #C9A96A;
+  font-size: 13px;
+}
+
+.vault-log-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vault-log-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(201, 169, 106, 0.25);
+  font-size: 13px;
+  color: #EDEAE4;
+}
+
+.vault-receipt {
+  text-align: center;
+}
+
+.vault-receipt-title {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  color: #EDEAE4;
+}
+
+.vault-receipt-amt {
+  margin: 0;
+  font-size: 32px;
+  color: #C9A96A;
+}
+
+.vault-receipt-addr {
+  margin: 12px 0 0;
+  font-size: 13px;
+  word-break: break-all;
+  color: #9A9A9A;
+}
+
+.vault-receipt-channels {
+  margin: 24px 0;
+  font-size: 16px;
+  color: #C9A96A;
+}
+
+.vault-mono {
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.qw-settings.vault-page,
+.vault-page.qw-settings {
+  background: #1A1A1A;
+  color: #EDEAE4;
+}
+

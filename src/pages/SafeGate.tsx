@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createSafe, hasSafe, unlockSafe } from '../lib/safe'
 import { recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { useLockout } from '../components/useLockout'
 import { useI18n } from '../components/I18nProvider'
+import { VaultPage } from '../components/VaultChrome'
 import PinPad from '../components/PinPad'
-import { requestFaceId } from '../lib/faceId'
+import { requestFaceId, type FaceIdResult } from '../lib/faceId'
 import {
   enableSafeFaceUnlock,
   isEightDigitPin,
@@ -13,6 +14,14 @@ import {
   markSafePin8,
   readSafeFaceSecret,
 } from '../lib/safePin'
+import {
+  CEREMONY_PROGRESS_MS,
+  INITIAL_CEREMONY,
+  reduceCeremony,
+  type CeremonyState,
+} from '../lib/vaultCeremony'
+import { markVaultFaceDone } from '../lib/vaultFace'
+import { appendVaultLog } from '../lib/vaultLog'
 
 type Props = {
   onBack: () => void
@@ -26,20 +35,40 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [faceNote, setFaceNote] = useState('')
+  const [ceremony, setCeremony] = useState<CeremonyState>(INITIAL_CEREMONY)
+  const [face, setFace] = useState<FaceIdResult | 'pending'>('pending')
+  const [progress, setProgress] = useState(0)
   const exists = hasSafe()
   const pin8 = !exists || isSafePin8()
   const lockout = useLockout('safe')
   const status = exists ? (lockout.locked ? lockout.message : (err || lockout.message)) : err
+  const faceSeq = useRef(0)
+  const enteredRef = useRef(false)
+  const onUnlockRef = useRef(onUnlock)
 
-  const finishUnlock = async (secret: string) => {
-    await unlockSafe(secret)
-    recordUnlockSuccess('safe')
-    lockout.refresh()
-    onUnlock()
+  useEffect(() => {
+    onUnlockRef.current = onUnlock
+  }, [onUnlock])
+
+  const abortCeremony = () => {
+    faceSeq.current += 1
+    enteredRef.current = false
+    setCeremony(reduceCeremony(ceremony, { type: 'cancel' }))
+    setFace('pending')
+    setProgress(0)
+    setPw('')
+    setConfirm('')
+    setErr('')
+    setFaceNote('')
+    setBusy(false)
+  }
+
+  const beginCeremony = () => {
+    setCeremony(current => reduceCeremony(current, { type: 'password-ok' }))
   }
 
   const submit = async (value = pw, confirmValue = confirm) => {
-    if (busy || !value || (exists && lockout.locked)) return
+    if (busy || !value || (exists && lockout.locked) || ceremony.step !== 'password') return
     if (pin8 && !isEightDigitPin(value)) {
       setErr(t('safePinInvalid'))
       return
@@ -54,12 +83,14 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
     setErr('')
     try {
       if (exists) {
-        await finishUnlock(value)
+        await unlockSafe(value)
+        recordUnlockSuccess('safe')
+        lockout.refresh()
       } else {
         await createSafe(value)
         markSafePin8()
-        onUnlock()
       }
+      beginCeremony()
     } catch {
       if (exists) {
         recordUnlockFailure('safe')
@@ -74,7 +105,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   }
 
   const unlockWithFace = async () => {
-    if (busy || !exists || lockout.locked) return
+    if (busy || !exists || lockout.locked || ceremony.step !== 'password') return
     setBusy(true)
     setFaceNote(t('facePending'))
     setErr('')
@@ -93,7 +124,11 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         setFaceNote(t('faceNeedPin'))
         return
       }
-      await finishUnlock(secret)
+      await unlockSafe(secret)
+      recordUnlockSuccess('safe')
+      lockout.refresh()
+      markVaultFaceDone()
+      beginCeremony()
     } catch {
       recordUnlockFailure('safe')
       lockout.refresh()
@@ -119,6 +154,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
       const result = await requestFaceId()
       if (result === 'ok') {
         enableSafeFaceUnlock(secret)
+        markVaultFaceDone()
         setFaceNote(t('faceIdEnabled'))
         return
       }
@@ -128,129 +164,246 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
     }
   }
 
+  useEffect(() => {
+    if (ceremony.step !== 'face') return
+    const id = ++faceSeq.current
+    setFace('pending')
+    void requestFaceId().then(result => {
+      if (faceSeq.current !== id) return
+      setFace(result)
+      if (result === 'ok') {
+        markVaultFaceDone()
+        setCeremony(current => reduceCeremony(current, { type: 'face-ok' }))
+      }
+    })
+    return () => {
+      faceSeq.current += 1
+    }
+  }, [ceremony.step])
+
+  useEffect(() => {
+    if (ceremony.step !== 'progress' || ceremony.entered) return
+    const started = Date.now()
+    setProgress(0)
+    const tick = window.setInterval(() => {
+      const ratio = Math.min(1, (Date.now() - started) / CEREMONY_PROGRESS_MS)
+      setProgress(ratio)
+    }, 50)
+    const done = window.setTimeout(() => {
+      setProgress(1)
+      setCeremony(current => reduceCeremony(current, { type: 'progress-done' }))
+    }, CEREMONY_PROGRESS_MS)
+    return () => {
+      window.clearInterval(tick)
+      window.clearTimeout(done)
+    }
+  }, [ceremony.step, ceremony.entered])
+
+  useEffect(() => {
+    if (!ceremony.entered || enteredRef.current) return
+    enteredRef.current = true
+    appendVaultLog('enter')
+    onUnlockRef.current()
+  }, [ceremony.entered])
+
+  const continueFace = () => {
+    markVaultFaceDone()
+    setCeremony(current => reduceCeremony(current, { type: 'face-ok' }))
+  }
+
+  const retryFace = () => {
+    const id = ++faceSeq.current
+    setFace('pending')
+    void requestFaceId().then(result => {
+      if (faceSeq.current !== id) return
+      setFace(result)
+      if (result === 'ok') {
+        markVaultFaceDone()
+        setCeremony(current => reduceCeremony(current, { type: 'face-ok' }))
+      }
+    })
+  }
+
+  const onHeaderBack = () => {
+    if (ceremony.step === 'password') {
+      onBack()
+      return
+    }
+    abortCeremony()
+  }
+
   return (
-    <div className="subpage safe-gate-page">
-      <div className="vault-watermark" aria-hidden>
-        <img src="/vault_garuda.png" alt="" draggable={false} />
-      </div>
-      <header className="sub-top">
-        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <h1 className="sub-title">{t('quantumTunnel')}</h1>
-      </header>
+    <VaultPage
+      title={t('vaultTitle')}
+      onBack={onHeaderBack}
+      backLabel={t('back')}
+      className="safe-gate-page"
+    >
       <main className="sub-body safe-gate">
-        <p className="safe-sub">{t('isolatedVault')}</p>
-        {pin8 ? (
+        <ol className="vault-ceremony-steps" aria-label={t('vaultCeremony')}>
+          <li className={ceremony.step === 'password' ? 'is-on' : 'is-done'}>
+            {t('ceremonyStepPassword')}
+          </li>
+          <li className={ceremony.step === 'face' ? 'is-on' : ceremony.step === 'progress' ? 'is-done' : ''}>
+            {t('ceremonyStepFace')}
+          </li>
+          <li className={ceremony.step === 'progress' ? 'is-on' : ''}>
+            {t('ceremonyStepProgress')}
+          </li>
+        </ol>
+
+        {ceremony.step === 'password' ? (
           <>
-            <p className="safe-sub">
-              {exists
-                ? (confirm ? t('safePinLeadUnlock') : t('enterSafePin'))
-                : (pw.length === 8 ? t('safePinLeadConfirm') : t('safePinLeadSet'))}
-            </p>
-            {lockout.locked ? (
-              <div className="safe-lockout" role="status" data-testid="safe-lockout">
-                <p className="safe-lockout-title">{t('safeLocked')}</p>
-                <p className="safe-lockout-timer" data-testid="safe-lockout-timer">{lockout.message}</p>
-              </div>
-            ) : (
+            <p className="safe-sub">{t('isolatedVault')}</p>
+            <p className="vault-copy-line">{t('copyIndependentSeed')}</p>
+            {pin8 ? (
               <>
-                {!exists && pw.length === 8 ? (
-                  <PinPad
-                    length={8}
-                    value={confirm}
-                    error={Boolean(status)}
-                    disabled={busy}
-                    onChange={value => {
-                      setErr('')
-                      setConfirm(value)
-                      if (value.length === 8) void submit(pw, value)
-                    }}
-                  />
+                <p className="safe-sub">
+                  {exists
+                    ? (confirm ? t('safePinLeadUnlock') : t('enterSafePin'))
+                    : (pw.length === 8 ? t('safePinLeadConfirm') : t('safePinLeadSet'))}
+                </p>
+                {lockout.locked ? (
+                  <div className="safe-lockout" role="status" data-testid="safe-lockout">
+                    <p className="safe-lockout-title">{t('safeLocked')}</p>
+                    <p className="safe-lockout-timer" data-testid="safe-lockout-timer">{lockout.message}</p>
+                  </div>
                 ) : (
-                  <PinPad
-                    length={8}
-                    value={pw}
-                    error={Boolean(status)}
-                    disabled={busy || (exists && lockout.locked)}
-                    onChange={value => {
-                      setErr('')
-                      setPw(value)
-                      if (value.length === 8) {
-                        if (exists) void submit(value)
-                      }
-                    }}
-                  />
-                )}
-                {exists ? (
-                  <button
-                    className="lock-btn safe-face-btn"
-                    type="button"
-                    disabled={busy || lockout.locked}
-                    onClick={() => void unlockWithFace()}
-                  >
-                    {t('useFaceId')}
-                  </button>
-                ) : (
-                  <button
-                    className="gate-text-btn"
-                    type="button"
-                    disabled={busy || pw.length !== 8}
-                    onClick={() => void enableFace()}
-                  >
-                    {t('enableFaceId')}
-                  </button>
+                  <>
+                    {!exists && pw.length === 8 ? (
+                      <PinPad
+                        length={8}
+                        value={confirm}
+                        error={Boolean(status)}
+                        disabled={busy}
+                        onChange={value => {
+                          setErr('')
+                          setConfirm(value)
+                          if (value.length === 8) void submit(pw, value)
+                        }}
+                      />
+                    ) : (
+                      <PinPad
+                        length={8}
+                        value={pw}
+                        error={Boolean(status)}
+                        disabled={busy || (exists && lockout.locked)}
+                        onChange={value => {
+                          setErr('')
+                          setPw(value)
+                          if (value.length === 8 && exists) void submit(value)
+                        }}
+                      />
+                    )}
+                    {exists ? (
+                      <button
+                        className="lock-btn safe-face-btn"
+                        type="button"
+                        disabled={busy || lockout.locked}
+                        onClick={() => void unlockWithFace()}
+                      >
+                        {t('useFaceId')}
+                      </button>
+                    ) : (
+                      <button
+                        className="gate-text-btn"
+                        type="button"
+                        disabled={busy || pw.length !== 8}
+                        onClick={() => void enableFace()}
+                      >
+                        {t('enableFaceId')}
+                      </button>
+                    )}
+                  </>
                 )}
               </>
+            ) : (
+              <>
+                <input
+                  className={`lock-input${status ? ' is-err' : ''}`}
+                  type="password"
+                  value={pw}
+                  disabled={busy || (exists && lockout.locked)}
+                  onChange={e => {
+                    setErr('')
+                    setPw(e.target.value)
+                  }}
+                  onKeyDown={e => { if (e.key === 'Enter') void submit() }}
+                  placeholder={exists ? t('enterVaultPassword') : t('setVaultPassword')}
+                  autoComplete={exists ? 'current-password' : 'new-password'}
+                />
+                {exists ? null : (
+                  <input
+                    className={`lock-input${status ? ' is-err' : ''}`}
+                    style={{ marginTop: 12 }}
+                    type="password"
+                    value={confirm}
+                    disabled={busy}
+                    onChange={e => {
+                      setErr('')
+                      setConfirm(e.target.value)
+                    }}
+                    onKeyDown={e => { if (e.key === 'Enter') void submit() }}
+                    placeholder={t('confirmVaultPassword')}
+                    autoComplete="new-password"
+                  />
+                )}
+                <button
+                  className="lock-btn"
+                  type="button"
+                  disabled={busy || !pw || (!exists && !confirm) || (exists && lockout.locked)}
+                  onClick={() => void submit()}
+                >
+                  {exists ? t('unlock') : t('create')}
+                </button>
+              </>
             )}
+            {status && !lockout.locked ? <div className="lock-err">{status}</div> : null}
+            {faceNote ? <p className="safe-sub">{faceNote}</p> : null}
+            {exists && isSafeFaceUnlockEnabled() ? <p className="safe-sub">{t('faceIdEnabled')}</p> : null}
           </>
-        ) : (
-          <>
-            <input
-              className={`lock-input${status ? ' is-err' : ''}`}
-              type="password"
-              value={pw}
-              disabled={busy || (exists && lockout.locked)}
-              onChange={e => {
-                setErr('')
-                setPw(e.target.value)
-              }}
-              onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-              placeholder={exists ? t('enterVaultPassword') : t('setVaultPassword')}
-              autoComplete={exists ? 'current-password' : 'new-password'}
-            />
-            {exists ? null : (
-              <input
-                className={`lock-input${status ? ' is-err' : ''}`}
-                style={{ marginTop: 12 }}
-                type="password"
-                value={confirm}
-                disabled={busy}
-                onChange={e => {
-                  setErr('')
-                  setConfirm(e.target.value)
-                }}
-                onKeyDown={e => { if (e.key === 'Enter') void submit() }}
-                placeholder={t('confirmVaultPassword')}
-                autoComplete="new-password"
-              />
-            )}
-            <button
-              className="lock-btn"
-              type="button"
-              disabled={busy || !pw || (!exists && !confirm) || (exists && lockout.locked)}
-              onClick={() => void submit()}
-            >
-              {exists ? t('unlock') : t('create')}
+        ) : null}
+
+        {ceremony.step === 'face' ? (
+          <div className="vault-ceremony-panel" data-ceremony="face">
+            <p className="vault-ceremony-kicker">{t('ceremonyStepFace')}</p>
+            {face === 'pending' ? <p className="safe-sub">{t('facePending')}</p> : null}
+            {face === 'unavailable' ? <p className="safe-sub">{t('faceUnavailable')}</p> : null}
+            {face === 'failed' ? <p className="safe-sub">{t('faceFailed')}</p> : null}
+            {face === 'unavailable' ? (
+              <button type="button" className="lock-btn" onClick={continueFace}>
+                {t('faceContinue')}
+              </button>
+            ) : null}
+            {face === 'failed' ? (
+              <button type="button" className="lock-btn" onClick={retryFace}>
+                {t('retry')}
+              </button>
+            ) : null}
+            <button type="button" className="vault-cancel" onClick={abortCeremony}>
+              {t('cancel')}
             </button>
-          </>
-        )}
-        {status && !lockout.locked ? <div className="lock-err">{status}</div> : null}
-        {faceNote ? <p className="safe-sub">{faceNote}</p> : null}
-        {exists && isSafeFaceUnlockEnabled() ? <p className="safe-sub">{t('faceIdEnabled')}</p> : null}
+          </div>
+        ) : null}
+
+        {ceremony.step === 'progress' ? (
+          <div className="vault-ceremony-panel" data-ceremony="progress">
+            <p className="vault-ceremony-kicker">{t('independentSeed')}</p>
+            <div className="vault-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+              <span className="vault-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+            <button type="button" className="vault-cancel" onClick={abortCeremony}>
+              {t('cancel')}
+            </button>
+          </div>
+        ) : null}
+
+        <ul className="vault-copy-list">
+          <li>{t('copyLocalKey')}</li>
+          <li>{t('copyEncryptedBackup')}</li>
+          <li>{t('copyRevocable')}</li>
+        </ul>
       </main>
-    </div>
+    </VaultPage>
   )
 }

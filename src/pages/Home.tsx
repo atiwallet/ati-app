@@ -176,7 +176,7 @@ export default function Home({ address }: { address: string }) {
     return <Receive onBack={() => setView('home')} />
   }
   if (view === 'transfer') {
-    return <Transfer onBack={() => setView(transferBack)} />
+    return <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
   }
   if (view === 'safe-gate') {
     return (
