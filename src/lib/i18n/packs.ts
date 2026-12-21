@@ -355,7 +355,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "禁止截屏",
     "copyAddress": "复制地址",
     "receiveAddress": "您的收款地址",
-    "clipboardClearsSoon": "复制地址 60 秒后将自动清空剪贴板。"
+    "clipboardClearsSoon": "复制地址 60 秒后将自动清空剪贴板。",
+    "useExistingMnemonic": "使用已有助记词",
+    "useExistingMnemonicLead": "输入量子金库专用的 12 或 24 个英文助记词。须与主钱包助记词独立，以免地址冲突。",
+    "vaultMnemonicPlaceholder": "输入 12 或 24 个英文助记词",
+    "invalidMnemonicCount": "请输入 12 或 24 个助记词",
+    "invalidMnemonicWord": "第 {n} 个单词不在英文 BIP39 词表中",
+    "invalidMnemonicChecksum": "助记词校验和无效",
+    "duplicateMainMnemonic": "该助记词与主钱包重复，请使用独立助记词以免地址冲突",
+    "exportVaultPrivateKey": "导出量子金库私钥",
+    "vaultPrivateKeyLead": "输入量子金库密码后显示私钥。请离线保管，切勿泄露。"
   },
   ar: {
     "back": "رجوع",
@@ -708,7 +717,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "يُمنع التقاط الشاشة",
     "copyAddress": "نسخ العنوان",
     "receiveAddress": "عنوان الاستلام الخاص بك",
-    "clipboardClearsSoon": "سيتم مسح الحافظة بعد 60 ثانية من نسخ العنوان."
+    "clipboardClearsSoon": "سيتم مسح الحافظة بعد 60 ثانية من نسخ العنوان.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   nl: {
     "back": "Terug",
@@ -1061,7 +1079,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Geen screenshot maken",
     "copyAddress": "Adres kopiëren",
     "receiveAddress": "Je ontvangstadres",
-    "clipboardClearsSoon": "Het klembord wordt 60 seconden na het kopiëren van een adres gewist."
+    "clipboardClearsSoon": "Het klembord wordt 60 seconden na het kopiëren van een adres gewist.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   fil: {
     "back": "Bumalik",
@@ -1414,7 +1441,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Huwag mag-screenshot",
     "copyAddress": "Kopyahin ang address",
     "receiveAddress": "Ang iyong receiving address",
-    "clipboardClearsSoon": "Mabubura ang clipboard 60 segundo pagkatapos kopyahin ang address."
+    "clipboardClearsSoon": "Mabubura ang clipboard 60 segundo pagkatapos kopyahin ang address.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   fr: {
     "back": "Retour",
@@ -1767,7 +1803,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Ne pas faire de capture",
     "copyAddress": "Copier l’adresse",
     "receiveAddress": "Votre adresse de réception",
-    "clipboardClearsSoon": "Le presse-papiers sera vidé 60 secondes après la copie d’une adresse."
+    "clipboardClearsSoon": "Le presse-papiers sera vidé 60 secondes après la copie d’une adresse.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   de: {
     "back": "Zurück",
@@ -2120,7 +2165,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Kein Screenshot",
     "copyAddress": "Adresse kopieren",
     "receiveAddress": "Ihre Empfangsadresse",
-    "clipboardClearsSoon": "Die Zwischenablage wird 60 Sekunden nach dem Kopieren einer Adresse geleert."
+    "clipboardClearsSoon": "Die Zwischenablage wird 60 Sekunden nach dem Kopieren einer Adresse geleert.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   hi: {
     "back": "वापस",
@@ -2473,7 +2527,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "स्क्रीनशॉट न लें",
     "copyAddress": "पता कॉपी करें",
     "receiveAddress": "आपका प्राप्ति पता",
-    "clipboardClearsSoon": "पता कॉपी करने के 60 सेकंड बाद क्लिपबोर्ड साफ़ हो जाएगा।"
+    "clipboardClearsSoon": "पता कॉपी करने के 60 सेकंड बाद क्लिपबोर्ड साफ़ हो जाएगा।",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   id: {
     "back": "Kembali",
@@ -2826,7 +2889,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Jangan tangkap layar",
     "copyAddress": "Salin alamat",
     "receiveAddress": "Alamat penerimaan Anda",
-    "clipboardClearsSoon": "Papan klip akan dikosongkan 60 detik setelah menyalin alamat."
+    "clipboardClearsSoon": "Papan klip akan dikosongkan 60 detik setelah menyalin alamat.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   ja: {
     "back": "戻る",
@@ -3179,7 +3251,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "スクリーンショット禁止",
     "copyAddress": "アドレスをコピー",
     "receiveAddress": "受取アドレス",
-    "clipboardClearsSoon": "アドレスをコピーしてから60秒後にクリップボードを消去します。"
+    "clipboardClearsSoon": "アドレスをコピーしてから60秒後にクリップボードを消去します。",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   ko: {
     "back": "뒤로",
@@ -3532,7 +3613,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "스크린샷 금지",
     "copyAddress": "주소 복사",
     "receiveAddress": "입금 주소",
-    "clipboardClearsSoon": "주소를 복사한 뒤 60초가 지나면 클립보드가 비워집니다."
+    "clipboardClearsSoon": "주소를 복사한 뒤 60초가 지나면 클립보드가 비워집니다.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   ms: {
     "back": "Kembali",
@@ -3885,7 +3975,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Jangan tangkap skrin",
     "copyAddress": "Salin alamat",
     "receiveAddress": "Alamat penerimaan anda",
-    "clipboardClearsSoon": "Papan keratan akan dikosongkan 60 saat selepas menyalin alamat."
+    "clipboardClearsSoon": "Papan keratan akan dikosongkan 60 saat selepas menyalin alamat.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   yo: {
     "back": "Padà",
@@ -4238,7 +4337,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Má ṣe ya àwòrán ojú-ìwé",
     "copyAddress": "Da àdírẹ́sì kọ",
     "receiveAddress": "Àdírẹ́sì gbígbà rẹ",
-    "clipboardClearsSoon": "A óò pa clipboard rẹ́ ní ìṣẹ́jú-àáyá 60 lẹ́yìn tí a bá da àdírẹ́sì kọ."
+    "clipboardClearsSoon": "A óò pa clipboard rẹ́ ní ìṣẹ́jú-àáyá 60 lẹ́yìn tí a bá da àdírẹ́sì kọ.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   pt: {
     "back": "Voltar",
@@ -4591,7 +4699,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Não capture o ecrã",
     "copyAddress": "Copiar endereço",
     "receiveAddress": "O seu endereço de receção",
-    "clipboardClearsSoon": "A área de transferência será limpa 60 segundos após copiar um endereço."
+    "clipboardClearsSoon": "A área de transferência será limpa 60 segundos após copiar um endereço.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   ru: {
     "back": "Назад",
@@ -4944,7 +5061,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Не делайте скриншот",
     "copyAddress": "Копировать адрес",
     "receiveAddress": "Ваш адрес для получения",
-    "clipboardClearsSoon": "Буфер обмена будет очищен через 60 секунд после копирования адреса."
+    "clipboardClearsSoon": "Буфер обмена будет очищен через 60 секунд после копирования адреса.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   es: {
     "back": "Atrás",
@@ -5297,7 +5423,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "No haga capturas",
     "copyAddress": "Copiar dirección",
     "receiveAddress": "Su dirección de recepción",
-    "clipboardClearsSoon": "El portapapeles se borrará 60 segundos después de copiar una dirección."
+    "clipboardClearsSoon": "El portapapeles se borrará 60 segundos después de copiar una dirección.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   th: {
     "back": "กลับ",
@@ -5650,7 +5785,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "ห้ามจับภาพหน้าจอ",
     "copyAddress": "คัดลอกที่อยู่",
     "receiveAddress": "ที่อยู่รับของคุณ",
-    "clipboardClearsSoon": "คลิปบอร์ดจะถูกล้างหลังคัดลอกที่อยู่ 60 วินาที"
+    "clipboardClearsSoon": "คลิปบอร์ดจะถูกล้างหลังคัดลอกที่อยู่ 60 วินาที",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   tr: {
     "back": "Geri",
@@ -6003,7 +6147,16 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Ekran görüntüsü almayın",
     "copyAddress": "Adresi kopyala",
     "receiveAddress": "Alım adresiniz",
-    "clipboardClearsSoon": "Adres kopyalandıktan 60 saniye sonra pano temizlenir."
+    "clipboardClearsSoon": "Adres kopyalandıktan 60 saniye sonra pano temizlenir.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
   vi: {
     "back": "Quay lại",
@@ -6356,6 +6509,15 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "noScreenshot": "Không chụp màn hình",
     "copyAddress": "Sao chép địa chỉ",
     "receiveAddress": "Địa chỉ nhận của bạn",
-    "clipboardClearsSoon": "Bộ nhớ tạm sẽ được xóa sau 60 giây kể từ khi sao chép địa chỉ."
+    "clipboardClearsSoon": "Bộ nhớ tạm sẽ được xóa sau 60 giây kể từ khi sao chép địa chỉ.",
+    "useExistingMnemonic": "Use existing mnemonic",
+    "useExistingMnemonicLead": "Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.",
+    "vaultMnemonicPlaceholder": "Enter 12 or 24 English mnemonic words",
+    "invalidMnemonicCount": "Enter 12 or 24 mnemonic words",
+    "invalidMnemonicWord": "Word {n} is not in the English BIP39 wordlist",
+    "invalidMnemonicChecksum": "Mnemonic checksum is invalid",
+    "duplicateMainMnemonic": "This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.",
+    "exportVaultPrivateKey": "Export Quantum Vault private key",
+    "vaultPrivateKeyLead": "Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it."
   },
 }
