@@ -1,17 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
 import { useI18n } from '../components/I18nProvider'
+import { VaultPage } from '../components/VaultChrome'
 import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '../lib/addressBook'
 import { canSendDespitePoisonWarning, detectAddressPoison, POISON_WARNING } from '../lib/addressPoison'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { CRITICAL_CONFIG, expectedChainId, expectedFeeRouter, expectedTokenAddresses } from '../lib/criticalConfig'
 import { assertFeeConfigBeforeSend, feeConfigUserMessage } from '../lib/feeConfig'
 import { guardSign, PreSignError } from '../lib/preSignGuard'
+import { boundChannelCount } from '../lib/vaultChannels'
+import { appendVaultLog } from '../lib/vaultLog'
 import AddressBook from './AddressBook'
 
-type Props = { onBack: () => void }
+type Props = {
+  onBack: () => void
+  vault?: boolean
+}
 
-type Step = 'form' | 'confirm-unknown' | 'review'
+type Step = 'form' | 'confirm-unknown' | 'review' | 'receipt'
 
 const DEMO_WHITELIST = '0x1111111111111111111111111111111111111111'
 
@@ -35,7 +41,43 @@ function poisonWhitelist(extra: string[] = []) {
   return whitelistAddresses(known)
 }
 
-export default function Transfer({ onBack }: Props) {
+function TransferShell({
+  vault,
+  title,
+  onBack,
+  backLabel,
+  children,
+}: {
+  vault: boolean
+  title: string
+  onBack: () => void
+  backLabel: string
+  children: ReactNode
+}) {
+  if (vault) {
+    return (
+      <VaultPage title={title} onBack={onBack} backLabel={backLabel}>
+        {children}
+      </VaultPage>
+    )
+  }
+  return (
+    <div className="subpage">
+      <header className="sub-top">
+        <HeaderLogo />
+        <button type="button" className="sub-back" onClick={onBack} aria-label={backLabel}>
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <h1 className="sub-title">{title}</h1>
+      </header>
+      {children}
+    </div>
+  )
+}
+
+export default function Transfer({ onBack, vault = false }: Props) {
   const { t } = useI18n()
   const poisonDemo = demoPoisonAddress()
   const [bookOpen, setBookOpen] = useState(false)
@@ -52,6 +94,7 @@ export default function Transfer({ onBack }: Props) {
   const poisonAddresses = useMemo(() => poisonWhitelist(), [bookTick, recipient])
   const poison = detectAddressPoison(recipient, poisonAddresses)
   const sendEnabled = feeReady && canSendDespitePoisonWarning(recipient, poisonAddresses)
+  const channels = boundChannelCount()
 
   useEffect(() => {
     let cancelled = false
@@ -100,6 +143,15 @@ export default function Transfer({ onBack }: Props) {
     }
   }
 
+  const finishReview = () => {
+    if (vault) {
+      appendVaultLog('transfer')
+      setStep('receipt')
+      return
+    }
+    onBack()
+  }
+
   if (bookOpen) {
     return (
       <AddressBook
@@ -133,16 +185,12 @@ export default function Transfer({ onBack }: Props) {
 
   if (step === 'confirm-unknown') {
     return (
-      <div className="subpage">
-        <header className="sub-top">
-          <HeaderLogo />
-          <button type="button" className="sub-back" onClick={() => setStep('form')} aria-label={t('back')}>
-            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <h1 className="sub-title">{t('secondConfirm')}</h1>
-        </header>
+      <TransferShell
+        vault={vault}
+        title={t('secondConfirm')}
+        onBack={() => setStep('form')}
+        backLabel={t('back')}
+      >
         <main className="sub-body">
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
           {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
@@ -172,22 +220,39 @@ export default function Transfer({ onBack }: Props) {
           </button>
           <button className="gate-text-btn" type="button" onClick={() => setStep('form')}>{t('cancel')}</button>
         </main>
-      </div>
+      </TransferShell>
+    )
+  }
+
+  if (step === 'receipt') {
+    return (
+      <TransferShell
+        vault={vault}
+        title={t('transferReceipt')}
+        onBack={onBack}
+        backLabel={t('back')}
+      >
+        <main className="sub-body vault-receipt" data-vault-receipt="1">
+          <p className="vault-receipt-title">{t('transferSuccess')}</p>
+          <p className="vault-receipt-amt">{amount || '0.00'} USDT</p>
+          <p className="vault-receipt-addr">{recipient}</p>
+          <p className="vault-receipt-channels" data-channel-count={channels}>
+            {t('notifiedChannels', { n: channels })}
+          </p>
+          <button type="button" className="lock-btn" onClick={onBack}>{t('done')}</button>
+        </main>
+      </TransferShell>
     )
   }
 
   if (step === 'review') {
     return (
-      <div className="subpage">
-        <header className="sub-top">
-          <HeaderLogo />
-          <button type="button" className="sub-back" onClick={() => setStep('form')} aria-label={t('back')}>
-            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <h1 className="sub-title">{t('transfer')}</h1>
-        </header>
+      <TransferShell
+        vault={vault}
+        title={vault ? t('vaultTransfer') : t('transfer')}
+        onBack={() => setStep('form')}
+        backLabel={t('back')}
+      >
         <main className="sub-body">
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
           {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
@@ -208,23 +273,19 @@ export default function Transfer({ onBack }: Props) {
             <span className="settings-row-value">{amount} USDT</span>
           </div>
           <p className="settings-hint">{t('transferReviewLead')}</p>
-          <button className="lock-btn" type="button" onClick={onBack}>{t('done')}</button>
+          <button className="lock-btn" type="button" onClick={finishReview}>{t('done')}</button>
         </main>
-      </div>
+      </TransferShell>
     )
   }
 
   return (
-    <div className="subpage">
-      <header className="sub-top">
-        <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <h1 className="sub-title">{t('transfer')}</h1>
-      </header>
+    <TransferShell
+      vault={vault}
+      title={vault ? t('vaultTransfer') : t('transfer')}
+      onBack={onBack}
+      backLabel={t('back')}
+    >
       <main className="sub-body">
         {feeError ? (
           <p className="sub-placeholder" role="alert">{feeError}</p>
@@ -279,6 +340,6 @@ export default function Transfer({ onBack }: Props) {
           </>
         )}
       </main>
-    </div>
+    </TransferShell>
   )
 }

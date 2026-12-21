@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Sheet, SheetOption } from '../components/Sheet'
 import { Caret, Quantum, Transfer } from '../components/Icons'
 import {
@@ -9,6 +9,21 @@ import {
 } from '../lib/ui'
 import VaultBackup from './VaultBackup'
 import { useI18n } from '../components/I18nProvider'
+import { VaultLockIcon, VaultPage, VaultWatermark } from '../components/VaultChrome'
+import VaultStatusCard from '../components/VaultStatusCard'
+import type { VaultStatusId } from '../lib/vaultStatus'
+import { appendVaultLog, clearVaultLog, formatVaultLogTime, readVaultLog } from '../lib/vaultLog'
+import { requestFaceId } from '../lib/faceId'
+import { isVaultFaceDone, markVaultFaceDone } from '../lib/vaultFace'
+import { loadShardFlags, markShardBacked, shardBackupCount } from '../lib/vaultShards'
+import { addWhitelistAddress, loadWhitelist } from '../lib/vaultWhitelist'
+import {
+  bindChannel,
+  loadBoundChannels,
+  unbindChannel,
+  VAULT_CHANNEL_IDS,
+  type VaultChannelId,
+} from '../lib/vaultChannels'
 
 type Props = {
   onBack: () => void
@@ -16,6 +31,8 @@ type Props = {
   onTransfer: () => void
   onChecks: () => void
 }
+
+type Panel = 'wallet' | 'settings' | 'backup' | 'face' | 'shards' | 'whitelist'
 
 function Eye({ open }: { open: boolean }) {
   return (
@@ -99,13 +116,38 @@ function MenuBars() {
   )
 }
 
+function noteSettings() {
+  appendVaultLog('settings')
+}
+
 export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [showBal, setShowBal] = useState(true)
   const [sendOpen, setSendOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [panel, setPanel] = useState<'wallet' | 'settings' | 'backup'>('wallet')
+  const [panel, setPanel] = useState<Panel>('wallet')
   const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
+  const [faceDone, setFaceDone] = useState(() => isVaultFaceDone())
+  const [faceBusy, setFaceBusy] = useState(false)
+  const [shardFlags, setShardFlags] = useState(() => loadShardFlags())
+  const [whitelist, setWhitelist] = useState(() => loadWhitelist())
+  const [whitelistDraft, setWhitelistDraft] = useState('')
+  const [channels, setChannels] = useState(() => loadBoundChannels())
+  const [logRows, setLogRows] = useState(() => readVaultLog())
+  const shards = shardBackupCount(shardFlags)
+  const locale = lang === 'zh' ? 'zh-CN' : lang
+
+  const jump = (id: VaultStatusId) => {
+    if (id === 'password') setPanel('settings')
+    if (id === 'face') setPanel('face')
+    if (id === 'shards') setPanel('shards')
+    if (id === 'whitelist') setPanel('whitelist')
+  }
+
+  const channelLabel = useMemo(() => ({
+    email: t('channelEmail'),
+    device: t('channelDevice'),
+  }), [t])
 
   if (panel === 'backup') {
     return (
@@ -116,19 +158,104 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     )
   }
 
+  if (panel === 'face') {
+    return (
+      <VaultPage title={t('faceSetup')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+        <main className="sub-body vault-settings-body">
+          <p className="safe-sub">{t('faceSetupLead')}</p>
+          {faceDone ? <p className="vault-copy-line">{t('faceReady')}</p> : null}
+          <button
+            type="button"
+            className="lock-btn"
+            disabled={faceBusy}
+            onClick={() => {
+              setFaceBusy(true)
+              void requestFaceId().then(result => {
+                if (result === 'ok' || result === 'unavailable') {
+                  markVaultFaceDone()
+                  setFaceDone(true)
+                  noteSettings()
+                  setLogRows(readVaultLog())
+                }
+                setFaceBusy(false)
+              })
+            }}
+          >
+            {faceDone ? t('faceReady') : t('ceremonyStepFace')}
+          </button>
+        </main>
+      </VaultPage>
+    )
+  }
+
+  if (panel === 'shards') {
+    return (
+      <VaultPage title={t('shardBackup')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+        <main className="sub-body vault-settings-body">
+          <p className="safe-sub">{t('shardBackupLead')}</p>
+          <p className="vault-copy-line">{t('shardsBacked', { n: shards })}</p>
+          {shards < 2 ? <p className="vault-status-hint">{t('shardOffsiteHint')}</p> : null}
+          {([0, 1, 2] as const).map(index => (
+            <button
+              key={index}
+              type="button"
+              className="settings-row"
+              onClick={() => {
+                if (shardFlags[index]) return
+                const next = markShardBacked(index)
+                setShardFlags([...next] as typeof shardFlags)
+                noteSettings()
+                setLogRows(readVaultLog())
+              }}
+            >
+              <span className="settings-row-label">{t('shardN', { n: index + 1 })}</span>
+              <span className="settings-row-value">{shardFlags[index] ? t('done') : t('markBacked')}</span>
+            </button>
+          ))}
+        </main>
+      </VaultPage>
+    )
+  }
+
+  if (panel === 'whitelist') {
+    return (
+      <VaultPage title={t('whitelist')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+        <main className="sub-body vault-settings-body">
+          <p className="safe-sub">{t('whitelistLead')}</p>
+          <input
+            className="lock-input"
+            value={whitelistDraft}
+            onChange={e => setWhitelistDraft(e.target.value)}
+            placeholder={t('whitelistPlaceholder')}
+          />
+          <button
+            type="button"
+            className="lock-btn"
+            disabled={!whitelistDraft.trim()}
+            onClick={() => {
+              setWhitelist(addWhitelistAddress(whitelistDraft))
+              setWhitelistDraft('')
+              noteSettings()
+              setLogRows(readVaultLog())
+            }}
+          >
+            {t('whitelistAdd')}
+          </button>
+          {whitelist.length === 0 ? <p className="safe-sub">{t('whitelistEmpty')}</p> : null}
+          {whitelist.map(addr => (
+            <div className="settings-row" key={addr}>
+              <span className="settings-row-label vault-mono">{addr}</span>
+            </div>
+          ))}
+        </main>
+      </VaultPage>
+    )
+  }
+
   if (panel === 'settings') {
     return (
-      <div className="subpage qw-settings">
-        <header className="sub-top">
-          <img className="header-logo" src="/vault_garuda.png" alt="" draggable={false} />
-          <button type="button" className="sub-back" onClick={() => setPanel('wallet')} aria-label={t('back')}>
-            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <h1 className="sub-title">{t('vaultSettings')}</h1>
-        </header>
-        <main className="sub-body settings-body">
+      <VaultPage title={t('vaultSettings')} onBack={() => setPanel('wallet')} backLabel={t('back')} className="qw-settings">
+        <main className="sub-body settings-body vault-settings-body">
           <div className="settings-row">
             <span className="settings-row-label">{t('quantumTheme')}</span>
             <div className="quantum-swatches" role="group" aria-label={t('quantumTheme')}>
@@ -143,6 +270,8 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
                     setQuantum(q)
                     saveQuantum(q)
                     applyQuantum(q)
+                    noteSettings()
+                    setLogRows(readVaultLog())
                   }}
                 />
               ))}
@@ -152,26 +281,97 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
             <span className="settings-row-label">{t('vaultBackup')}</span>
             <Caret size={14} />
           </button>
+          <button type="button" className="settings-row" onClick={() => setPanel('face')}>
+            <span className="settings-row-label">{t('faceSetup')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPanel('shards')}>
+            <span className="settings-row-label">{t('shardBackup')}</span>
+            <span className="settings-row-value">{t('shardsBacked', { n: shards })}</span>
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPanel('whitelist')}>
+            <span className="settings-row-label">{t('whitelist')}</span>
+            <Caret size={14} />
+          </button>
+
+          <p className="settings-group-title vault-settings-group">{t('notifyChannels')}</p>
+          <p className="settings-hint">{t('notifyChannelsLead')}</p>
+          {VAULT_CHANNEL_IDS.map(id => {
+            const on = channels.includes(id)
+            return (
+              <button
+                key={id}
+                type="button"
+                className="settings-row"
+                onClick={() => {
+                  const next = on ? unbindChannel(id) : bindChannel(id as VaultChannelId)
+                  setChannels(next)
+                  noteSettings()
+                  setLogRows(readVaultLog())
+                }}
+              >
+                <span className="settings-row-label">{channelLabel[id]}</span>
+                <span className="settings-row-value">{on ? t('done') : t('bindChannel')}</span>
+              </button>
+            )
+          })}
+
+          <div className="vault-log" data-vault-log="1">
+            <div className="vault-log-head">
+              <h2 className="vault-log-title">{t('securityLog')}</h2>
+              <button
+                type="button"
+                className="vault-log-clear"
+                onClick={() => {
+                  clearVaultLog()
+                  setLogRows([])
+                }}
+              >
+                {t('clearLog')}
+              </button>
+            </div>
+            {logRows.length === 0 ? <p className="safe-sub">{t('logEmpty')}</p> : null}
+            <ul className="vault-log-list">
+              {logRows.map((row, index) => (
+                <li key={`${row.at}-${row.kind}-${index}`}>
+                  <span>{formatVaultLogTime(row.at, locale)}</span>
+                  <span>
+                    {row.kind === 'enter' ? t('logEnter') : row.kind === 'transfer' ? t('logTransfer') : t('logSettings')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul className="vault-copy-list">
+            <li>{t('copyLocalKey')}</li>
+            <li>{t('copyEncryptedBackup')}</li>
+            <li>{t('copyIndependentSeed')}</li>
+            <li>{t('copyRevocable')}</li>
+          </ul>
         </main>
-      </div>
+      </VaultPage>
     )
   }
 
   return (
-    <div className="qw">
-      <div className="qw-beam" aria-hidden />
-      <header className="qw-top">
-        <img className="header-logo qw-logo" src="/vault_garuda.png" alt="" draggable={false} />
-        <div className="qw-brand">ATI</div>
-        <button type="button" className="qw-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
+    <div className="qw vault-page">
+      <VaultWatermark />
+      <header className="vault-home-top">
+        <div className="vault-home-brand">
+          <VaultLockIcon size={20} />
+          <span>{t('vaultTitle')}</span>
+        </div>
+        <button type="button" className="qw-menu vault-home-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
           <MenuBars />
         </button>
       </header>
 
-      <main className="qw-main">
+      <main className="qw-main vault-home-main">
+        <VaultStatusCard onJump={jump} />
         <div className="qw-center">
           <button type="button" className="qw-label" onClick={() => setShowBal(v => !v)}>
-            <span>Quantum Wallet</span>
+            <span>{t('vaultTitle')}</span>
             <Eye open={showBal} />
           </button>
           <div className="qw-amount">{showBal ? '0.00' : '••••'}</div>
@@ -186,22 +386,28 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
             <span className="qw-tx-caret" aria-hidden>›</span>
           </button>
         </div>
+        <ul className="vault-copy-list vault-home-copy">
+          <li>{t('copyLocalKey')}</li>
+          <li>{t('copyEncryptedBackup')}</li>
+          <li>{t('copyIndependentSeed')}</li>
+          <li>{t('copyRevocable')}</li>
+        </ul>
       </main>
 
       <div className="qw-dock">
         <button type="button" className="qw-dock-btn" onClick={onReceive}>
-          <span>Receive</span>
+          <span>{t('receive')}</span>
           <ReceiveArrow />
         </button>
         <span className="qw-dock-split" aria-hidden />
         <button type="button" className="qw-dock-btn qw-dock-send" onClick={() => setSendOpen(true)}>
-          <span>Send</span>
+          <span>{t('send')}</span>
           <SendArrow />
         </button>
       </div>
 
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label={t('vaultMenu')}>
-        <div className="sheet-title">{t('quantumTunnel')}</div>
+        <div className="sheet-title">{t('vaultTitle')}</div>
         <div className="sheet-options">
           <SheetOption
             icon={<Quantum size={24} stroke="var(--gold)" />}
@@ -209,6 +415,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
             desc={t('vaultSettingsDesc')}
             onClick={() => {
               setMenuOpen(false)
+              setLogRows(readVaultLog())
               setPanel('settings')
             }}
           />
