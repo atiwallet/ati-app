@@ -1,0 +1,8 @@
+name = "ati-api"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "你的库名"
+database_id = "你的库ID"
