@@ -1,4 +1,5 @@
 import { argon2id } from 'hash-wasm'
+import { bytesToHex } from 'viem'
 import { mnemonicToAccount } from 'viem/accounts'
 import { generateMnemonicPhrase, type MnemonicLang } from './mnemonic'
 import { load, save } from './store'
@@ -127,6 +128,16 @@ export async function readSafeMnemonic(pw: string) {
     unb64(v.ct),
   )
   return new TextDecoder().decode(pt)
+}
+
+export async function readSafePrivateKey(pw: string): Promise<`0x${string}`> {
+  const phrase = await readSafeMnemonic(pw)
+  const hd = mnemonicToAccount(phrase, {
+    accountIndex: 1,
+    addressIndex: 0,
+  }).getHdKey()
+  if (!hd.privateKey) throw new Error('no private key')
+  return bytesToHex(hd.privateKey)
 }
 
 export function currentSafeAddress(): `0x${string}` | null {

@@ -350,6 +350,15 @@ export const en = {
   copyAddress: 'Copy address',
   receiveAddress: 'Your receiving address',
   clipboardClearsSoon: 'The clipboard will be cleared 60 seconds after copying an address.',
+  useExistingMnemonic: 'Use existing mnemonic',
+  useExistingMnemonicLead: 'Enter a 12-word or 24-word English BIP39 mnemonic for Quantum Vault. It must be independent from the main wallet.',
+  vaultMnemonicPlaceholder: 'Enter 12 or 24 English mnemonic words',
+  invalidMnemonicCount: 'Enter 12 or 24 mnemonic words',
+  invalidMnemonicWord: 'Word {n} is not in the English BIP39 wordlist',
+  invalidMnemonicChecksum: 'Mnemonic checksum is invalid',
+  duplicateMainMnemonic: 'This mnemonic matches the main wallet. Use an independent mnemonic to avoid address conflicts.',
+  exportVaultPrivateKey: 'Export Quantum Vault private key',
+  vaultPrivateKeyLead: 'Enter the Quantum Vault password to reveal the private key. Keep it offline and never share it.',
 } as const
 
 export type MsgKey = keyof typeof en

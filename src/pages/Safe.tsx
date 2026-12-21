@@ -8,6 +8,8 @@ import {
   type QuantumTheme,
 } from '../lib/ui'
 import VaultBackup from './VaultBackup'
+import VaultMnemonicImport from './VaultMnemonicImport'
+import VaultPrivateKey from './VaultPrivateKey'
 import { useI18n } from '../components/I18nProvider'
 import { VaultPage } from '../components/VaultChrome'
 import VaultStatusCard from '../components/VaultStatusCard'
@@ -32,7 +34,7 @@ type Props = {
   onChecks: () => void
 }
 
-type Panel = 'wallet' | 'settings' | 'backup' | 'face' | 'shards' | 'whitelist'
+type Panel = 'wallet' | 'settings' | 'backup' | 'import-mnemonic' | 'private-key' | 'face' | 'shards' | 'whitelist'
 
 function Eye({ open }: { open: boolean }) {
   return (
@@ -153,6 +155,22 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     return (
       <VaultBackup
         kind="safe"
+        onBack={() => setPanel('settings')}
+      />
+    )
+  }
+
+  if (panel === 'import-mnemonic') {
+    return (
+      <VaultMnemonicImport
+        onBack={() => setPanel('settings')}
+      />
+    )
+  }
+
+  if (panel === 'private-key') {
+    return (
+      <VaultPrivateKey
         onBack={() => setPanel('settings')}
       />
     )
@@ -280,6 +298,14 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
           </div>
           <button type="button" className="settings-row" onClick={() => setPanel('backup')}>
             <span className="settings-row-label">{t('vaultBackup')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPanel('import-mnemonic')}>
+            <span className="settings-row-label">{t('useExistingMnemonic')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" onClick={() => setPanel('private-key')}>
+            <span className="settings-row-label">{t('exportVaultPrivateKey')}</span>
             <Caret size={14} />
           </button>
           <button type="button" className="settings-row" onClick={() => setPanel('face')}>
