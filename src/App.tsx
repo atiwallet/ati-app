@@ -19,6 +19,9 @@ import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
 import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
+import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner'
+import { runStartupEnvCheck } from './lib/envCheck'
+import { subscribePinResult } from './lib/nativeNetwork'
 
 type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'unlocked'
 
@@ -30,6 +33,22 @@ function App() {
   const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
   const backupPinRef = useRef('')
   const unlockedAtRef = useRef(0)
+  const [envWarning, setEnvWarning] = useState<string | null>(null)
+  const [pinWarning, setPinWarning] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void runStartupEnvCheck().then(result => {
+      if (!cancelled) setEnvWarning(result.warning)
+    })
+    const unsubscribe = subscribePinResult(result => {
+      if (result.warning) setPinWarning(result.warning)
+    })
+    return () => {
+      cancelled = true
+      unsubscribe()
+    }
+  }, [])
 
   const enterHome = () => {
     setWords(null)
@@ -98,76 +117,106 @@ function App() {
     setWords(splitMnemonic(converted))
   }
 
+  const banners = (
+    <SecurityBannerStack>
+      {envWarning ? (
+        <SecurityBanner
+          tone="yellow"
+          text={envWarning}
+          testId="env-warning-banner"
+          onDismiss={() => setEnvWarning(null)}
+        />
+      ) : null}
+      {pinWarning ? (
+        <SecurityBanner
+          tone="yellow"
+          text={pinWarning}
+          testId="pin-warning-banner"
+          onDismiss={() => setPinWarning(null)}
+        />
+      ) : null}
+    </SecurityBannerStack>
+  )
+
   if (phase === 'unlocked') {
-    return <Home address={address} />
+    return <>{banners}<Home address={address} /></>
   }
 
   if (phase === 'splash') {
-    return <Splash onDone={afterSplash} />
+    return <>{banners}<Splash onDone={afterSplash} /></>
   }
 
   if (phase === 'create') {
     return (
-      <CreateWallet
-        onMnemonicReady={async ({ vault, mnemonic, pin, mnemonicLang: lang }) => {
-          backupPinRef.current = pin
-          await openVault(vault, pin)
-          setMnemonicLang(lang)
-          setWords(splitMnemonic(mnemonic))
-          markMnemonicShownOnce('main')
-          setPhase('backup')
-        }}
-        onIcloudReady={async ({ vault, pin }) => {
-          await openVault(vault, pin)
-          enterHome()
-        }}
-        onImportReady={async ({ vault, pin }) => {
-          await openVault(vault, pin)
-          enterHome()
-        }}
-      />
+      <>
+        {banners}
+        <CreateWallet
+          onMnemonicReady={async ({ vault, mnemonic, pin, mnemonicLang: lang }) => {
+            backupPinRef.current = pin
+            await openVault(vault, pin)
+            setMnemonicLang(lang)
+            setWords(splitMnemonic(mnemonic))
+            markMnemonicShownOnce('main')
+            setPhase('backup')
+          }}
+          onIcloudReady={async ({ vault, pin }) => {
+            await openVault(vault, pin)
+            enterHome()
+          }}
+          onImportReady={async ({ vault, pin }) => {
+            await openVault(vault, pin)
+            enterHome()
+          }}
+        />
+      </>
     )
   }
 
   if (phase === 'backup' && words) {
     return (
-      <MnemonicBackup
-        words={words}
-        title={t('backupMnemonic')}
-        forced
-        mnemonicLang={mnemonicLang}
-        onMnemonicLang={switchBackupLang}
-        onDone={() => {
-          markBackupDone('main')
-          enterHome()
-        }}
-      />
+      <>
+        {banners}
+        <MnemonicBackup
+          words={words}
+          title={t('backupMnemonic')}
+          forced
+          mnemonicLang={mnemonicLang}
+          onMnemonicLang={switchBackupLang}
+          onDone={() => {
+            markBackupDone('main')
+            enterHome()
+          }}
+        />
+      </>
     )
   }
 
   return (
-    <Lock onUnlock={async (pw) => {
-      let vault = load('main') as Vault | null
-      if (!vault) {
-        const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
-        const created = await createVault(pw, 0, mode)
-        vault = created.vault
-        save('main', vault)
-        markAuthMode(mode)
-        markNeedsBackup('main')
-      }
-      await openVault(vault, pw)
-      if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
-        markMnemonicShownOnce('main')
-        const phrase = await readMnemonic(vault, pw)
-        backupPinRef.current = pw
-        setMnemonicLang(vault.mnemonicLang ?? 'en')
-        setWords(splitMnemonic(phrase))
-        setPhase('backup')
-        return
-      }
-      enterHome()
-    }} />
+    <>
+      {banners}
+      <Lock onUnlock={async (pw) => {
+        let vault = load('main') as Vault | null
+        if (!vault) {
+          const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
+          const created = await createVault(pw, 0, mode)
+          vault = created.vault
+          save('main', vault)
+          markAuthMode(mode)
+          markNeedsBackup('main')
+        }
+        await openVault(vault, pw)
+        if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
+          markMnemonicShownOnce('main')
+          const phrase = await readMnemonic(vault, pw)
+          backupPinRef.current = pw
+          setMnemonicLang(vault.mnemonicLang ?? 'en')
+          setWords(splitMnemonic(phrase))
+          setPhase('backup')
+          return
+        }
+        enterHome()
+      }} />
+    </>
   )
 }
 

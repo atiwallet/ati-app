@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run && tsx --test tests/feeConfig.test.ts"
+    "test": "vitest run && tsx --test tests/feeConfig.test.ts tests/addressPoison.test.ts tests/httpsAndSpki.test.ts tests/preSignGuard.test.ts tests/dualRpc.test.ts tests/envCheck.test.ts tests/dappBrowser.test.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

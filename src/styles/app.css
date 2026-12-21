@@ -405,13 +405,13 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--home-bg);
   color: var(--home-text);
-  padding-top: 90px;
+  padding-top: calc(90px + var(--sec-banner-offset, 0px));
   padding-bottom: 110px;
 }
 
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -929,12 +929,12 @@ html.is-pulling textarea {
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
-  padding-top: 56px;
+  padding-top: calc(56px + var(--sec-banner-offset, 0px));
 }
 
 .sub-top {
   position: fixed;
-  top: 0;
+  top: var(--sec-banner-offset, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -2976,4 +2976,258 @@ html.is-pulling textarea {
 .approval-revoke {
   background: #e24c4c;
   color: #fff;
+}
+
+/* —— Security batch 2 —— */
+.sec-banner-stack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+}
+
+.sec-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sec-banner-yellow {
+  background: #f5c518;
+  color: #2a2108;
+}
+
+.sec-banner-red {
+  background: #8f1d1d;
+  color: #fff;
+}
+
+.sec-banner-dismiss {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.transfer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.transfer-label {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.transfer-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.poison-warning {
+  margin: 0;
+  color: #e23b3b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.transfer-secondary,
+.transfer-send {
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.transfer-secondary {
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.transfer-send {
+  margin-top: 8px;
+  background: var(--gold);
+  color: #1a1408;
+  font-weight: 600;
+}
+
+.transfer-send:disabled {
+  opacity: 0.45;
+}
+
+.transfer-ok {
+  margin: 0;
+  color: #3d9a5f;
+  font-size: 13px;
+}
+
+.dapp-shell {
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--sec-banner-offset, 0px);
+}
+
+.dapp-domain-bar {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.dapp-back {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dapp-domain-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.dapp-domain-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dapp-domain-text.is-unverified {
+  color: #9a9a9a;
+}
+
+.dapp-domain-text.is-verified {
+  color: var(--text);
+}
+
+.dapp-verified-badge {
+  flex-shrink: 0;
+  background: #1f8a46;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dapp-unverified-label {
+  flex-shrink: 0;
+  color: #9a9a9a;
+  font-size: 11px;
+}
+
+.dapp-nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dapp-url-input {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.dapp-go {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1a1408;
+}
+
+.dapp-frame-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dapp-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+.dapp-interact-gate {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 14px;
+}
+
+.dapp-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dapp-confirm-card {
+  width: min(360px, 100%);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.dapp-confirm-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.dapp-confirm-card p {
+  margin: 0 0 16px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.dapp-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dapp-confirm-actions .transfer-send,
+.dapp-confirm-actions .transfer-secondary {
+  flex: 1;
+  margin: 0;
 }

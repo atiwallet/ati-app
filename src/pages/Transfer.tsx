@@ -1,30 +1,57 @@
 import { useEffect, useMemo, useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
 import { useI18n } from '../components/I18nProvider'
-import { findAddressBookEntry, isWhitelistedAddress } from '../lib/addressBook'
-import { loadNetwork } from '../lib/chain'
+import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '../lib/addressBook'
+import { canSendDespitePoisonWarning, detectAddressPoison, POISON_WARNING } from '../lib/addressPoison'
+import { activeAddress, loadNetwork } from '../lib/chain'
+import { CRITICAL_CONFIG, expectedChainId, expectedFeeRouter, expectedTokenAddresses } from '../lib/criticalConfig'
 import { assertFeeConfigBeforeSend, feeConfigUserMessage } from '../lib/feeConfig'
+import { guardSign, PreSignError } from '../lib/preSignGuard'
 import AddressBook from './AddressBook'
 
 type Props = { onBack: () => void }
 
 type Step = 'form' | 'confirm-unknown' | 'review'
 
+const DEMO_WHITELIST = '0x1111111111111111111111111111111111111111'
+
+function demoPoisonAddress() {
+  return new URLSearchParams(window.location.search).get('poison') === '1'
+}
+
+function spoofAddress(known: string) {
+  const body = known.toLowerCase().replace(/^0x/, '')
+  const middle = body.slice(6, -6).replace(/[0-9a-f]/g, ch => (ch === 'f' ? '0' : 'f'))
+  return `0x${body.slice(0, 6)}${middle}${body.slice(-6)}`
+}
+
 function activeChainId() {
-  return loadNetwork() === 'testnet' ? 84532 : 8453
+  return expectedChainId(loadNetwork())
+}
+
+function poisonWhitelist(extra: string[] = []) {
+  const known = [activeAddress(), ...extra]
+  if (demoPoisonAddress()) known.push(DEMO_WHITELIST)
+  return whitelistAddresses(known)
 }
 
 export default function Transfer({ onBack }: Props) {
   const { t } = useI18n()
+  const poisonDemo = demoPoisonAddress()
   const [bookOpen, setBookOpen] = useState(false)
-  const [recipient, setRecipient] = useState('')
+  const [recipient, setRecipient] = useState(() => (poisonDemo ? spoofAddress(DEMO_WHITELIST) : ''))
   const [amount, setAmount] = useState('')
   const [step, setStep] = useState<Step>('form')
   const [feeReady, setFeeReady] = useState(false)
   const [feeError, setFeeError] = useState<string | null>(null)
-  const entry = useMemo(() => findAddressBookEntry(recipient), [recipient])
+  const [signError, setSignError] = useState<string | null>(null)
+  const [bookTick, setBookTick] = useState(0)
+  const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
   const whitelisted = typed && isWhitelistedAddress(recipient)
+  const poisonAddresses = useMemo(() => poisonWhitelist(), [bookTick, recipient])
+  const poison = detectAddressPoison(recipient, poisonAddresses)
+  const sendEnabled = feeReady && canSendDespitePoisonWarning(recipient, poisonAddresses)
 
   useEffect(() => {
     let cancelled = false
@@ -50,8 +77,24 @@ export default function Transfer({ onBack }: Props) {
       await assertFeeConfigBeforeSend(activeChainId())
       setFeeError(null)
       setFeeReady(true)
+      const network = loadNetwork()
+      const tokens = expectedTokenAddresses(network)
+      guardSign({
+        network,
+        chainId: expectedChainId(network),
+        usdtAddress: tokens.usdt,
+        usdcAddress: tokens.usdc,
+        feeRouterAddress: expectedFeeRouter(network),
+        feeAddress: CRITICAL_CONFIG.fee.feeAddress,
+        verifierPublicKeyHex: CRITICAL_CONFIG.fee.verifierPublicKeyHex,
+      }, () => true)
+      setSignError(null)
       next()
     } catch (error) {
+      if (error instanceof PreSignError) {
+        setSignError(error.message)
+        return
+      }
       setFeeReady(false)
       setFeeError(feeConfigUserMessage(error))
     }
@@ -60,17 +103,21 @@ export default function Transfer({ onBack }: Props) {
   if (bookOpen) {
     return (
       <AddressBook
-        onBack={() => setBookOpen(false)}
+        onBack={() => {
+          setBookOpen(false)
+          setBookTick(value => value + 1)
+        }}
         onPick={picked => {
           setRecipient(picked.address)
           setBookOpen(false)
+          setBookTick(value => value + 1)
         }}
       />
     )
   }
 
   const continueTransfer = () => {
-    if (!feeReady || feeError || !recipient.trim() || !amount.trim()) return
+    if (!feeReady || feeError || !recipient.trim() || !amount.trim() || !sendEnabled) return
     void verifyFeeThen(() => {
       if (!isWhitelistedAddress(recipient)) {
         setStep('confirm-unknown')
@@ -79,6 +126,10 @@ export default function Transfer({ onBack }: Props) {
       setStep('review')
     })
   }
+
+  const poisonBanner = poison.poisoned ? (
+    <p className="poison-warning" role="alert" data-testid="poison-warning">{POISON_WARNING}</p>
+  ) : null
 
   if (step === 'confirm-unknown') {
     return (
@@ -94,7 +145,9 @@ export default function Transfer({ onBack }: Props) {
         </header>
         <main className="sub-body">
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
+          {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
           <p className="whitelist-warn" data-testid="not-in-whitelist">未在白名单</p>
+          {poisonBanner}
           <p className="settings-hint">{t('confirmUnknownLead')}</p>
           <div className="transfer-review">
             <div className="settings-row">
@@ -137,6 +190,7 @@ export default function Transfer({ onBack }: Props) {
         </header>
         <main className="sub-body">
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
+          {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
           {entry ? (
             <p className="whitelist-ok" data-testid="whitelist-ok">
               {t('whitelisted')} · {entry.name}
@@ -144,6 +198,7 @@ export default function Transfer({ onBack }: Props) {
           ) : (
             <p className="whitelist-warn">未在白名单</p>
           )}
+          {poisonBanner}
           <div className="settings-row">
             <span className="settings-row-label">{t('recipient')}</span>
             <span className="settings-row-value transfer-addr">{recipient}</span>
@@ -180,7 +235,10 @@ export default function Transfer({ onBack }: Props) {
               className="lock-input"
               data-testid="transfer-recipient"
               value={recipient}
-              onChange={e => setRecipient(e.target.value)}
+              onChange={e => {
+                setRecipient(e.target.value)
+                setSignError(null)
+              }}
               placeholder={t('recipientPlaceholder')}
               autoCapitalize="off"
               autoCorrect="off"
@@ -194,6 +252,7 @@ export default function Transfer({ onBack }: Props) {
                 {t('whitelisted')} · {entry.name}
               </p>
             ) : null}
+            {poisonBanner}
             <button type="button" className="settings-row" onClick={() => setBookOpen(true)}>
               <span className="settings-row-label">{t('addressBook')}</span>
               <span className="settings-row-value">{t('openAddressBook')}</span>
@@ -207,11 +266,12 @@ export default function Transfer({ onBack }: Props) {
               placeholder="0.00"
               inputMode="decimal"
             />
+            {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
             <button
               className="lock-btn"
               type="button"
               data-testid="transfer-continue"
-              disabled={!recipient.trim() || !amount.trim()}
+              disabled={!recipient.trim() || !amount.trim() || !sendEnabled}
               onClick={continueTransfer}
             >
               {t('continueTransfer')}
