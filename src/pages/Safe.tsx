@@ -9,7 +9,7 @@ import {
 } from '../lib/ui'
 import VaultBackup from './VaultBackup'
 import { useI18n } from '../components/I18nProvider'
-import { VaultLockIcon, VaultPage, VaultWatermark } from '../components/VaultChrome'
+import { VaultPage } from '../components/VaultChrome'
 import VaultStatusCard from '../components/VaultStatusCard'
 import type { VaultStatusId } from '../lib/vaultStatus'
 import { appendVaultLog, clearVaultLog, formatVaultLogTime, readVaultLog } from '../lib/vaultLog'
@@ -160,7 +160,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'face') {
     return (
-      <VaultPage title={t('faceSetup')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+      <VaultPage title={t('faceSetup')} onBack={() => setPanel('settings')} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('faceSetupLead')}</p>
           {faceDone ? <p className="vault-copy-line">{t('faceReady')}</p> : null}
@@ -190,7 +190,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'shards') {
     return (
-      <VaultPage title={t('shardBackup')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+      <VaultPage title={t('shardBackup')} onBack={() => setPanel('settings')} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('shardBackupLead')}</p>
           <p className="vault-copy-line">{t('shardsBacked', { n: shards })}</p>
@@ -219,7 +219,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'whitelist') {
     return (
-      <VaultPage title={t('whitelist')} onBack={() => setPanel('wallet')} backLabel={t('back')}>
+      <VaultPage title={t('whitelist')} onBack={() => setPanel('settings')} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('whitelistLead')}</p>
           <input
@@ -256,6 +256,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
     return (
       <VaultPage title={t('vaultSettings')} onBack={() => setPanel('wallet')} backLabel={t('back')} className="qw-settings">
         <main className="sub-body settings-body vault-settings-body">
+          <VaultStatusCard onJump={jump} />
           <div className="settings-row">
             <span className="settings-row-label">{t('quantumTheme')}</span>
             <div className="quantum-swatches" role="group" aria-label={t('quantumTheme')}>
@@ -355,20 +356,16 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
   }
 
   return (
-    <div className="qw vault-page">
-      <VaultWatermark />
-      <header className="vault-home-top">
-        <div className="vault-home-brand">
-          <VaultLockIcon size={20} />
-          <span>{t('vaultTitle')}</span>
-        </div>
-        <button type="button" className="qw-menu vault-home-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
+    <div className="qw">
+      <div className="qw-beam" aria-hidden />
+      <header className="qw-top">
+        <div className="qw-brand">ATI</div>
+        <button type="button" className="qw-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
           <MenuBars />
         </button>
       </header>
 
-      <main className="qw-main vault-home-main">
-        <VaultStatusCard onJump={jump} />
+      <main className="qw-main">
         <div className="qw-center">
           <button type="button" className="qw-label" onClick={() => setShowBal(v => !v)}>
             <span>{t('vaultTitle')}</span>
@@ -386,12 +383,6 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
             <span className="qw-tx-caret" aria-hidden>›</span>
           </button>
         </div>
-        <ul className="vault-copy-list vault-home-copy">
-          <li>{t('copyLocalKey')}</li>
-          <li>{t('copyEncryptedBackup')}</li>
-          <li>{t('copyIndependentSeed')}</li>
-          <li>{t('copyRevocable')}</li>
-        </ul>
       </main>
 
       <div className="qw-dock">

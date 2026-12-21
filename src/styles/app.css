@@ -3333,7 +3333,6 @@ html.is-pulling textarea {
 }
 
 .vault-page .sub-body,
-.vault-home-main,
 .vault-settings-body {
   position: relative;
   z-index: 1;
@@ -3372,81 +3371,10 @@ html.is-pulling textarea {
   color: #EDEAE4;
 }
 
-.vault-home-top {
-  position: relative;
-  z-index: 2;
-  height: 56px;
-  padding: 0 12px 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #C9A96A;
-  background: #1A1A1A;
-}
-
-.vault-home-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #EDEAE4;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.vault-home-menu {
-  position: static;
-  color: #C9A96A;
-}
-
-.qw.vault-page {
-  background: #1A1A1A;
-  color: #EDEAE4;
-}
-
-.qw.vault-page::before,
-.qw.vault-page .qw-beam {
-  display: none;
-}
-
-.vault-home-main {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  overflow-y: auto;
-  padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
-  gap: 20px;
-}
-
-.vault-home-main .qw-center {
-  margin: 8px auto 0;
-}
-
-.qw.vault-page .qw-label,
-.qw.vault-page .qw-amount,
-.qw.vault-page .qw-pill,
-.qw.vault-page .qw-tx,
-.qw.vault-page .qw-dock-btn {
-  color: #EDEAE4;
-}
-
-.qw.vault-page .qw-pill {
-  border-color: #C9A96A;
-}
-
-.qw.vault-page .qw-dock {
-  border-color: #C9A96A;
-  background: #1A1A1A;
-}
-
-.qw.vault-page .qw-dock-split {
-  background: #C9A96A;
-}
-
 .vault-status {
   width: 100%;
   max-width: 420px;
-  margin: 0 auto;
+  margin: 0 auto 16px;
   border: 1px solid #C9A96A;
   background: rgba(26, 26, 26, 0.92);
 }

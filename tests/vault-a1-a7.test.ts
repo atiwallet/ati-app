@@ -92,6 +92,22 @@ describe('A2 unlock ceremony', () => {
 })
 
 describe('A3/A7 security status card', () => {
+  it('renders the 4-row status card in Quantum Vault Settings, not on Vault Home', () => {
+    const src = readFileSync(new URL('../src/pages/Safe.tsx', import.meta.url), 'utf8')
+    const homeStart = src.lastIndexOf('return (\n    <div className="qw">')
+    const settingsStart = src.indexOf("if (panel === 'settings')")
+    assert.equal(homeStart > 0, true)
+    assert.equal(settingsStart > 0, true)
+    const home = src.slice(homeStart)
+    const settings = src.slice(settingsStart, homeStart)
+    assert.equal(home.includes('<VaultStatusCard'), false)
+    assert.equal(settings.includes('<VaultStatusCard onJump={jump} />'), true)
+    assert.equal(home.includes('qw-brand'), true)
+    assert.equal(home.includes('vault-home-top'), false)
+    assert.equal(home.includes("t('copyLocalKey')"), false)
+    assert.equal(settings.includes("t('copyLocalKey')"), true)
+  })
+
   it('shows 1/3 shard backup with the off-site prompt and incomplete shards', () => {
     seedSafe()
     saveShardFlags([true, false, false])
