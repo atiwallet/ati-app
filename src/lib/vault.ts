@@ -172,12 +172,11 @@ export async function createVault(
   password: string,
   accountIndex: number = 0,
   authMode: AuthMode = 'password',
-  mnemonicLang: MnemonicLang = 'en',
   passphrase: string = '',
   isDecoy = false,
 ): Promise<{ vault: Vault; mnemonic: string }> {
-  const mnemonic = generateMnemonicPhrase(mnemonicLang)
-  return createVaultFromMnemonic(mnemonic, password, accountIndex, authMode, mnemonicLang, passphrase, isDecoy)
+  const mnemonic = generateMnemonicPhrase()
+  return createVaultFromMnemonic(mnemonic, password, accountIndex, authMode, 'en', passphrase, isDecoy)
 }
 
 export async function createVaultFromPrivateKey(

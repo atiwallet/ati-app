@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
-import { convertMnemonic, splitMnemonic, type MnemonicLang } from './lib/mnemonic'
+import { splitMnemonic } from './lib/mnemonic'
 import {
   createVault,
   readMnemonic,
-  resealVaultMnemonic,
   unlock as unlockVault,
   vaultSecretKind,
   type Vault,
@@ -14,7 +13,7 @@ import {
 import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
 import { loadDecoy } from './lib/decoy'
-import { getActiveVaultKind, type ActiveVaultKind } from './lib/session'
+import { type ActiveVaultKind } from './lib/session'
 import { useI18n } from './components/I18nProvider'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
@@ -33,7 +32,6 @@ function App() {
   const [phase, setPhase] = useState<Phase>('splash')
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
-  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
   const backupPinRef = useRef('')
   const unlockedAtRef = useRef(0)
   const [envWarning, setEnvWarning] = useState<string | null>(null)
@@ -105,21 +103,6 @@ function App() {
     }
   }, [phase])
 
-  const switchBackupLang = async (next: MnemonicLang) => {
-    const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
-    const pin = backupPinRef.current
-    if (!vault || !pin || vaultSecretKind(vault) === 'privateKey') return
-    const currentLang = vault.mnemonicLang ?? mnemonicLang
-    if (currentLang === next) return
-    const phrase = await readMnemonic(vault, pin)
-    const converted = convertMnemonic(phrase, currentLang, next)
-    const created = await resealVaultMnemonic(vault, pin, converted, next)
-    save(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main', created.vault)
-    await openVault(created.vault, pin, getActiveVaultKind())
-    setMnemonicLang(next)
-    setWords(splitMnemonic(converted))
-  }
-
   const banners = (
     <SecurityBannerStack>
       {envWarning ? (
@@ -154,10 +137,9 @@ function App() {
       <>
         {banners}
         <CreateWallet
-          onMnemonicReady={async ({ vault, mnemonic, pin, mnemonicLang: lang }) => {
+          onMnemonicReady={async ({ vault, mnemonic, pin }) => {
             backupPinRef.current = pin
             await openVault(vault, pin)
-            setMnemonicLang(lang)
             setWords(splitMnemonic(mnemonic))
             markMnemonicShownOnce('main')
             setPhase('backup')
@@ -183,8 +165,6 @@ function App() {
           words={words}
           title={t('backupMnemonic')}
           forced
-          mnemonicLang={mnemonicLang}
-          onMnemonicLang={switchBackupLang}
           onDone={() => {
             markBackupDone('main')
             offerDecoyOrHome()
@@ -224,7 +204,6 @@ function App() {
           markMnemonicShownOnce('main')
           const phrase = await readMnemonic(vault, pw)
           backupPinRef.current = pw
-          setMnemonicLang(vault.mnemonicLang ?? 'en')
           setWords(splitMnemonic(phrase))
           setPhase('backup')
           return

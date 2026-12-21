@@ -135,12 +135,12 @@ describe('item 17 Shamir 2-of-3', () => {
 
 describe('item 18 decoy wallet', () => {
   test('decoy vault uses independent entropy, a distinct address, and isDecoy metadata', async () => {
-    const main = await createVault(PASSWORD, 0, 'password', 'en')
+    const main = await createVault(PASSWORD, 0, 'password')
     save('main', main.vault)
     await createSafe(PASSWORD)
     const safeMnemonic = await readSafeMnemonic(PASSWORD)
     const safeAddr = peekSafeAddressFromMnemonic(safeMnemonic)
-    const decoy = await createDecoyVault(PASSWORD, 'password', 'en')
+    const decoy = await createDecoyVault(PASSWORD, 'password')
     const stored = loadDecoy()
     const storedMain = loadMainVault()
 

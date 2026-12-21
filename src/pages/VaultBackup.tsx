@@ -5,11 +5,11 @@ import MnemonicBackup from '../components/MnemonicBackup'
 import PinPad from '../components/PinPad'
 import ShamirPanel from '../components/ShamirPanel'
 import { useI18n } from '../components/I18nProvider'
-import { convertMnemonic, detectMnemonicLang, splitMnemonic, type MnemonicLang } from '../lib/mnemonic'
-import { hasSafe, readSafeMnemonic, readSafeMnemonicLang, rewriteSafeMnemonic } from '../lib/safe'
+import { splitMnemonic } from '../lib/mnemonic'
+import { hasSafe, readSafeMnemonic } from '../lib/safe'
 import { getActiveVaultKind } from '../lib/session'
-import { load, save } from '../lib/store'
-import { readMnemonic, resealVaultMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
+import { load } from '../lib/store'
+import { readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
 import { isPinMode, readAuthMode } from '../lib/pin'
 import { appendVaultLog } from '../lib/vaultLog'
@@ -37,7 +37,6 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [words, setWords] = useState<string[] | null>(null)
-  const [mnemonicLang, setMnemonicLang] = useState<MnemonicLang>('en')
   const [shamir, setShamir] = useState(false)
   const [shamirMnemonic, setShamirMnemonic] = useState<string | null>(null)
   const [wantShamir, setWantShamir] = useState(false)
@@ -49,13 +48,9 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const safePin8 = kind === 'safe' && isSafePin8()
 
   const unlockPhrase = async (value: string) => {
-    const phrase = kind === 'safe'
+    return kind === 'safe'
       ? await readSafeMnemonic(value)
       : await readMnemonic(loadSpendingVault(kind) as Vault, value)
-    const lang = kind === 'safe'
-      ? (readSafeMnemonicLang() !== 'en' ? readSafeMnemonicLang() : (detectMnemonicLang(phrase) ?? 'en'))
-      : ((loadSpendingVault(kind) as Vault).mnemonicLang ?? detectMnemonicLang(phrase) ?? 'en')
-    return { phrase, lang }
   }
 
   const submit = async (value = pw) => {
@@ -63,8 +58,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
     setBusy(true)
     setErr('')
     try {
-      const { phrase, lang } = await unlockPhrase(value)
-      setMnemonicLang(lang)
+      const phrase = await unlockPhrase(value)
       setWords(splitMnemonic(phrase))
       setPw(value)
     } catch {
@@ -85,7 +79,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
     setBusy(true)
     setErr('')
     try {
-      const { phrase } = await unlockPhrase(value)
+      const phrase = await unlockPhrase(value)
       setShamirMnemonic(phrase)
       setShamir(true)
       setPw(value)
@@ -95,21 +89,6 @@ export default function VaultBackup({ kind, onBack }: Props) {
     } finally {
       setBusy(false)
     }
-  }
-
-  const switchLang = async (next: MnemonicLang) => {
-    if (!words || next === mnemonicLang) return
-    const phrase = words.join(' ')
-    const converted = convertMnemonic(phrase, mnemonicLang, next)
-    if (kind !== 'safe') {
-      const current = loadSpendingVault(kind) as Vault
-      const created = await resealVaultMnemonic(current, pw, converted, next)
-      save(spendingKind(kind), created.vault)
-    } else {
-      await rewriteSafeMnemonic(pw, converted, next)
-    }
-    setMnemonicLang(next)
-    setWords(splitMnemonic(converted))
   }
 
   if (shamir) {
@@ -145,8 +124,6 @@ export default function VaultBackup({ kind, onBack }: Props) {
         words={words}
         title={title}
         forced={false}
-        mnemonicLang={mnemonicLang}
-        onMnemonicLang={switchLang}
         onBack={() => {
           setWords(null)
           setPw('')

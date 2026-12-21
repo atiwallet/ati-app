@@ -89,8 +89,8 @@ export function readSafeMnemonicLang(): MnemonicLang {
   return lang ?? 'en'
 }
 
-export async function createSafe(pw: string, mnemonicLang: MnemonicLang = 'en') {
-  return sealSafe(pw, generateMnemonicPhrase(mnemonicLang), mnemonicLang)
+export async function createSafe(pw: string) {
+  return sealSafe(pw, generateMnemonicPhrase(), 'en')
 }
 
 export async function rewriteSafeMnemonic(pw: string, phrase: string, mnemonicLang: MnemonicLang) {

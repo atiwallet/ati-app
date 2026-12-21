@@ -1,4 +1,4 @@
-import { generateMnemonicPhrase, type MnemonicLang } from './mnemonic'
+import { generateMnemonicPhrase } from './mnemonic'
 import { load, save } from './store'
 import {
   createVaultFromMnemonic,
@@ -30,25 +30,24 @@ export function loadMainVault(): Vault | null {
 export async function createDecoyVault(
   password: string,
   authMode: AuthMode = 'password',
-  mnemonicLang: MnemonicLang = 'en',
 ): Promise<{ vault: Vault; mnemonic: string }> {
   const main = loadMainVault()
   let created = await createVaultFromMnemonic(
-    generateMnemonicPhrase(mnemonicLang),
+    generateMnemonicPhrase(),
     password,
     0,
     authMode,
-    mnemonicLang,
+    'en',
     '',
     true,
   )
   if (main && created.vault.addr.toLowerCase() === main.addr.toLowerCase()) {
     created = await createVaultFromMnemonic(
-      generateMnemonicPhrase(mnemonicLang),
+      generateMnemonicPhrase(),
       password,
       0,
       authMode,
-      mnemonicLang,
+      'en',
       '',
       true,
     )
