@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
+import { VaultPage } from '../components/VaultChrome'
 import MnemonicBackup from '../components/MnemonicBackup'
 import PinPad from '../components/PinPad'
 import { useI18n } from '../components/I18nProvider'
@@ -9,6 +10,7 @@ import { load } from '../lib/store'
 import { readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
 import { isPinMode, readAuthMode } from '../lib/pin'
+import { appendVaultLog } from '../lib/vaultLog'
 import { isSafePin8 } from '../lib/safePin'
 
 type Props = {
@@ -60,6 +62,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
         }}
         onDone={() => {
           markBackupDone(kind)
+          if (kind === 'safe') appendVaultLog('settings')
           setWords(null)
           setPw('')
           onBack()
@@ -68,17 +71,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
     )
   }
 
-  return (
-    <div className="subpage">
-      <header className="sub-top">
-        <HeaderLogo />
-        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <h1 className="sub-title">{title}</h1>
-      </header>
+  const body = (
       <main className="sub-body safe-gate">
         {missing ? (
           <p className="safe-sub">{t('safeMnemonicMissing')}</p>
@@ -119,6 +112,28 @@ export default function VaultBackup({ kind, onBack }: Props) {
           </>
         )}
       </main>
+  )
+
+  if (kind === 'safe') {
+    return (
+      <VaultPage title={title} onBack={onBack} backLabel={t('back')}>
+        {body}
+      </VaultPage>
+    )
+  }
+
+  return (
+    <div className="subpage">
+      <header className="sub-top">
+        <HeaderLogo />
+        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <h1 className="sub-title">{title}</h1>
+      </header>
+      {body}
     </div>
   )
 }

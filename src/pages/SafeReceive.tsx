@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ReceiveAddress from '../components/ReceiveAddress'
 import { useI18n } from '../components/I18nProvider'
+import { VaultPage } from '../components/VaultChrome'
 import { renderReceiveQr } from '../lib/receiveQr'
 import { nextAddress } from '../lib/safe'
 
@@ -63,16 +64,7 @@ export default function SafeReceive({ onBack }: Props) {
   }, [])
 
   return (
-    <div className="subpage">
-      <header className="sub-top">
-        <img className="header-logo" src="/vault_garuda.png" alt="" draggable={false} />
-        <button type="button" className="sub-back" onClick={onBack} aria-label={t('back')}>
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <h1 className="sub-title">{t('receive')}</h1>
-      </header>
+    <VaultPage title={t('receive')} onBack={onBack} backLabel={t('back')}>
       <main className="sub-body safe-receive-body">
         <div className="receive-qr-card">
           <div className="safe-qr-wrap receive-qr-wrap">
@@ -93,6 +85,6 @@ export default function SafeReceive({ onBack }: Props) {
         <p className="settings-hint">{t('clipboardClearsSoon')}</p>
         <p className="safe-timer">{left}s</p>
       </main>
-    </div>
+    </VaultPage>
   )
 }

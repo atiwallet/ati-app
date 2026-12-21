@@ -16,12 +16,15 @@ import Safe from './Safe'
 import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
+import DappBrowser from './DappBrowser'
 import PullRefresh from '../components/PullRefresh'
 import HeaderLogo from '../components/HeaderLogo'
+import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
+import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings'
+type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings' | 'dapp'
 
 const ACTIONS = [
   { key: 'receive', Icon: Deposit },
@@ -71,13 +74,19 @@ export default function Home({ address }: { address: string }) {
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
-  const [view, setView] = useState<View>('home')
+  const [view, setView] = useState<View>(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('poison') === '1') return 'transfer'
+    if (params.get('dappUnknown') === '1' || params.get('dappKnown') === '1') return 'dapp'
+    return 'home'
+  })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
   const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
   const [balVisible, setBalVisible] = useState(true)
   const [balances, setBalances] = useState<BalanceSnapshot>(EMPTY_BALANCES)
   const [balanceOffline, setBalanceOffline] = useState(false)
+  const [rpcWarning, setRpcWarning] = useState<string | null>(null)
   const requestId = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
   const networkRef = useRef(loadNetwork())
@@ -114,6 +123,20 @@ export default function Home({ address }: { address: string }) {
   }, [view, refreshBalances])
 
   useEffect(() => {
+    let cancelled = false
+    void verifyDualRpcReads(activeAddress(address), {
+      forceMismatch: readRpcMismatchDemoFlag(),
+    }).then(result => {
+      if (!cancelled) setRpcWarning(result.warning)
+    }).catch(() => {
+      if (!cancelled) setRpcWarning(null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [address])
+
+  useEffect(() => {
     void refreshBalances()
     const timer = window.setInterval(() => {
       if (loadNetwork() !== networkRef.current) {
@@ -146,11 +169,14 @@ export default function Home({ address }: { address: string }) {
     setView('home')
   }
 
+  if (view === 'dapp') {
+    return <DappBrowser onBack={() => setView('home')} />
+  }
   if (view === 'receive') {
     return <Receive onBack={() => setView('home')} />
   }
   if (view === 'transfer') {
-    return <Transfer onBack={() => setView(transferBack)} />
+    return <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
   }
   if (view === 'safe-gate') {
     return (
@@ -215,6 +241,14 @@ export default function Home({ address }: { address: string }) {
 
   return (
     <div className="home">
+      {rpcWarning ? (
+        <SecurityBanner
+          tone="yellow"
+          text={rpcWarning}
+          testId="rpc-mismatch-banner"
+          onDismiss={() => setRpcWarning(null)}
+        />
+      ) : null}
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">
@@ -315,7 +349,7 @@ export default function Home({ address }: { address: string }) {
           <HomeIcon size={22} filled stroke="currentColor" />
           <span>{t('home')}</span>
         </button>
-        <button type="button" className="tab">
+        <button type="button" className="tab" onClick={() => setView('dapp')}>
           <Explore size={22} />
           <span>{t('explore')}</span>
         </button>

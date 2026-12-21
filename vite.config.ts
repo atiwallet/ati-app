@@ -98,11 +98,19 @@ self.addEventListener('fetch', (event) => {
 `
 }
 
+const hstsHeaders = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+}
+
 export default defineConfig({
   plugins: [react(), atiServiceWorker()],
   server: {
     host: true,
     port: 5173,
+    headers: hstsHeaders,
+  },
+  preview: {
+    headers: hstsHeaders,
   },
   build: {
     outDir: 'dist',
