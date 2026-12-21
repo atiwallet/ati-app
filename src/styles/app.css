@@ -47,7 +47,7 @@ button {
 .lock {
   position: relative;
   min-height: 100svh;
-  background: #000;
+  background: var(--home-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,7 +125,7 @@ html.is-pulling textarea {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #000;
+  background: var(--home-bg);
 }
 
 .pull-mark {
@@ -217,7 +217,7 @@ html.is-pulling textarea {
 
 .gate-screen {
   min-height: 100svh;
-  background: #000;
+  background: var(--home-bg);
   color: #fff;
   display: flex;
   justify-content: center;
@@ -847,7 +847,7 @@ html.is-pulling textarea {
   margin-top: -14px;
   border-radius: 50%;
   border: 1.5px solid var(--home-accent);
-  background: #000;
+  background: var(--home-bar);
   display: inline-flex;
   align-items: center;
   justify-content: center;

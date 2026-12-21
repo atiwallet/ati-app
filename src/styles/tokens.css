@@ -1,9 +1,9 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111111;
-  --bg2: #171717;
-  --line: #2A2A2A;
+  --bg: #201C19;
+  --bg2: #28231F;
+  --line: #3A332D;
   --gold: #C9A96A;
   --gold2: #9C8150;
   --text: #EDEAE4;
@@ -13,16 +13,16 @@
   --olive: #4F5B4C;
   --brown: #8A5A38;
   --ink: #1A1A1A;
-  --home-bg: #000000;
+  --home-bg: #221E1B;
   --home-text: #FFFFFF;
-  --home-mute: #9A9A9A;
+  --home-mute: #A8A097;
   --home-amount: #FFFFFF;
   --home-unit: #FFFFFF;
-  --home-fiat: #9A9A9A;
+  --home-fiat: #A8A097;
   --home-accent: #C9A96A;
   --home-accent-soft: #E2CA99;
   --home-accent-deep: #9C8150;
-  --home-line: #2A2A2A;
+  --home-line: #3A332D;
   --home-pill-border: rgba(212, 176, 106, 0.38);
   --home-pill-top: rgba(48, 38, 26, 0.92);
   --home-pill-bot: rgba(22, 18, 14, 0.96);
@@ -30,9 +30,9 @@
   --home-sheet-1: #2A2218;
   --home-sheet-2: #14110E;
   --home-sheet-3: #0C0B0A;
-  --home-bar: #000000;
-  --home-tab: #9A9A9A;
-  --home-rule: #2A2A2A;
+  --home-bar: #1C1916;
+  --home-tab: #A8A097;
+  --home-rule: #3A332D;
   --home-ribbon-1: #3A2C1C;
   --home-ribbon-2: #8A6840;
   --home-ribbon-3: #D4B06A;
@@ -133,9 +133,9 @@
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
     color-scheme: dark;
-    --bg: #111111;
-    --bg2: #171717;
-    --line: #2A2A2A;
+    --bg: #201C19;
+    --bg2: #28231F;
+    --line: #3A332D;
     --gold: #C9A96A;
     --gold2: #9C8150;
     --text: #EDEAE4;
@@ -145,16 +145,16 @@
     --olive: #4F5B4C;
     --brown: #8A5A38;
     --ink: #1A1A1A;
-    --home-bg: #000000;
+    --home-bg: #221E1B;
     --home-text: #FFFFFF;
-    --home-mute: #9A9A9A;
+    --home-mute: #A8A097;
     --home-amount: #FFFFFF;
     --home-unit: #FFFFFF;
-    --home-fiat: #9A9A9A;
+    --home-fiat: #A8A097;
     --home-accent: #C9A96A;
     --home-accent-soft: #E2CA99;
     --home-accent-deep: #9C8150;
-    --home-line: #2A2A2A;
+    --home-line: #3A332D;
     --home-pill-border: rgba(212, 176, 106, 0.38);
     --home-pill-top: rgba(48, 38, 26, 0.92);
     --home-pill-bot: rgba(22, 18, 14, 0.96);
@@ -162,9 +162,9 @@
     --home-sheet-1: #2A2218;
     --home-sheet-2: #14110E;
     --home-sheet-3: #0C0B0A;
-    --home-bar: #000000;
-    --home-tab: #9A9A9A;
-    --home-rule: #2A2A2A;
+    --home-bar: #1C1916;
+    --home-tab: #A8A097;
+    --home-rule: #3A332D;
     --home-ribbon-1: #3A2C1C;
     --home-ribbon-2: #8A6840;
     --home-ribbon-3: #D4B06A;
