@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
+import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
 import { useI18n } from '../components/I18nProvider'
 import { VaultPage } from '../components/VaultChrome'
 import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '../lib/addressBook'
@@ -80,6 +81,7 @@ function TransferShell({
 export default function Transfer({ onBack, vault = false }: Props) {
   const { t } = useI18n()
   const poisonDemo = demoPoisonAddress()
+  const { networkId, token, network, selectNetwork, selectToken } = useAssetSelection()
   const [bookOpen, setBookOpen] = useState(false)
   const [recipient, setRecipient] = useState(() => (poisonDemo ? spoofAddress(DEMO_WHITELIST) : ''))
   const [amount, setAmount] = useState('')
@@ -204,7 +206,11 @@ export default function Transfer({ onBack, vault = false }: Props) {
             </div>
             <div className="settings-row">
               <span className="settings-row-label">{t('amount')}</span>
-              <span className="settings-row-value">{amount} USDT</span>
+              <span className="settings-row-value">{amount} {token.symbol}</span>
+            </div>
+            <div className="settings-row">
+              <span className="settings-row-label">{t('network')}</span>
+              <span className="settings-row-value">{network.name}</span>
             </div>
           </div>
           <button
@@ -234,7 +240,8 @@ export default function Transfer({ onBack, vault = false }: Props) {
       >
         <main className="sub-body vault-receipt" data-vault-receipt="1">
           <p className="vault-receipt-title">{t('transferSuccess')}</p>
-          <p className="vault-receipt-amt">{amount || '0.00'} USDT</p>
+          <p className="vault-receipt-amt">{amount || '0.00'} {token.symbol}</p>
+          <p className="vault-receipt-addr">{network.name}</p>
           <p className="vault-receipt-addr">{recipient}</p>
           <p className="vault-receipt-channels" data-channel-count={channels}>
             {t('notifiedChannels', { n: channels })}
@@ -270,7 +277,11 @@ export default function Transfer({ onBack, vault = false }: Props) {
           </div>
           <div className="settings-row">
             <span className="settings-row-label">{t('amount')}</span>
-            <span className="settings-row-value">{amount} USDT</span>
+            <span className="settings-row-value">{amount} {token.symbol}</span>
+          </div>
+          <div className="settings-row">
+            <span className="settings-row-label">{t('network')}</span>
+            <span className="settings-row-value">{network.name}</span>
           </div>
           <p className="settings-hint">{t('transferReviewLead')}</p>
           <button className="lock-btn" type="button" onClick={finishReview}>{t('done')}</button>
@@ -287,6 +298,19 @@ export default function Transfer({ onBack, vault = false }: Props) {
       backLabel={t('back')}
     >
       <main className="sub-body">
+        <TokenNetworkPicker
+          networkId={networkId}
+          token={token}
+          onNetworkChange={selectNetwork}
+          onTokenChange={selectToken}
+        />
+        {network.kind === 'solana' ? (
+          <p className="receive-network-warn" data-testid="transfer-solana-notice">
+            {t('solanaEvmAddressNotice')}
+          </p>
+        ) : (
+          <p className="settings-hint">{t('sendingOnNetwork', { token: token.symbol, network: network.name })}</p>
+        )}
         {feeError ? (
           <p className="sub-placeholder" role="alert">{feeError}</p>
         ) : !feeReady ? null : (
