@@ -1,6 +1,2 @@
 packages:
   - "."
-
-# Cloudflare Workers Builds (pnpm 10): allow esbuild so Vite can bundle.
-onlyBuiltDependencies:
-  - esbuild

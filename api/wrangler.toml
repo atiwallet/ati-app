@@ -1,6 +1,8 @@
 name = "ati-app-git"
 main = "worker.js"
 compatibility_date = "2025-01-01"
+preview_urls = true
+previews = { }
 
 [[d1_databases]]
 binding = "DB"
@@ -8,5 +10,14 @@ database_name = "ati-sync"
 database_id = "5ee645d0-1b93-40b3-bc45-b93c6d0fa341"
 
 [[kv_namespaces]]
+binding = "FEE_CONFIG_KV"
+id = "a4bb1c3e20d74988bfbae6237c4d997a"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "ati-sync"
+database_id = "5ee645d0-1b93-40b3-bc45-b93c6d0fa341"
+
+[[previews.kv_namespaces]]
 binding = "FEE_CONFIG_KV"
 id = "a4bb1c3e20d74988bfbae6237c4d997a"
