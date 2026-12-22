@@ -1,6 +1,7 @@
 {
   "name": "ati-api",
   "private": true,
+  "packageManager": "npm@11.3.0",
   "scripts": {
     "build": "node -e \"process.exit(0)\""
   },
