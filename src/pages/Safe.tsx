@@ -11,6 +11,7 @@ import VaultBackup from './VaultBackup'
 import VaultMnemonicImport from './VaultMnemonicImport'
 import VaultPrivateKey from './VaultPrivateKey'
 import { useI18n } from '../components/I18nProvider'
+import { en } from '../lib/i18n/en'
 import { VaultPage } from '../components/VaultChrome'
 import VaultStatusCard from '../components/VaultStatusCard'
 import type { VaultStatusId } from '../lib/vaultStatus'
@@ -394,7 +395,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
       <main className="qw-main">
         <div className="qw-center">
           <button type="button" className="qw-label" onClick={() => setShowBal(v => !v)}>
-            <span>{t('vaultTitle')}</span>
+            <span>{en.vaultTitle}</span>
             <Eye open={showBal} />
           </button>
           <div className="qw-amount">{showBal ? '0.00' : '••••'}</div>
@@ -424,7 +425,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
       </div>
 
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label={t('vaultMenu')}>
-        <div className="sheet-title">{t('vaultTitle')}</div>
+        <div className="sheet-title">{en.vaultTitle}</div>
         <div className="sheet-options">
           <SheetOption
             icon={<Quantum size={24} stroke="var(--gold)" />}
