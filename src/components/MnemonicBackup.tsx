@@ -95,20 +95,27 @@ export default function MnemonicBackup({
   }, [copied])
 
   const choose = (word: string) => {
-    const next = [...answers, word]
-    if (next.length < quiz.length) {
-      setAnswers(next)
-      setError('')
-      return
-    }
-    if (next.length < QUIZ_MIN) return
-    const ok = quiz.every((pos, index) => words[pos] === next[index])
-    if (!ok) {
-      setAnswers([])
+    if (step >= quiz.length) return
+    if (word !== words[quiz[step]]) {
       setError(t('quizWrong'))
       return
     }
-    onDone()
+    const next = [...answers, word]
+    setAnswers(next)
+    setError('')
+    if (next.length === quiz.length) onDone()
+  }
+
+  const undoFrom = (index: number) => {
+    if (index >= answers.length) return
+    setAnswers(answers.slice(0, index))
+    setError('')
+  }
+
+  const returnToShow = () => {
+    setAnswers([])
+    setError('')
+    setStage('show')
   }
 
   return (
@@ -179,14 +186,27 @@ export default function MnemonicBackup({
             <p className="screenshot-notice" role="status">{SCREENSHOT_NOTICE}</p>
             <p className="gate-lead">{t('quizWord', { n: position + 1, step: Math.min(step + 1, quiz.length), total: quiz.length })}</p>
             <div className="mnemonic-slots" aria-label={t('quizSteps', { total: quiz.length })}>
-              {quiz.map((pos, index) => (
-                <span
-                  key={pos}
-                  className={`mnemonic-slot${index === step ? ' is-active' : ''}${index < step ? ' is-filled' : ''}`}
-                >
-                  {index < step ? answers[index] : index + 1}
-                </span>
-              ))}
+              {quiz.map((pos, index) => {
+                const filled = index < step
+                const className = `mnemonic-slot${index === step ? ' is-active' : ''}${filled ? ' is-filled' : ''}`
+                if (filled) {
+                  return (
+                    <button
+                      key={pos}
+                      type="button"
+                      className={className}
+                      onClick={() => undoFrom(index)}
+                    >
+                      {answers[index]}
+                    </button>
+                  )
+                }
+                return (
+                  <span key={pos} className={className}>
+                    {`#${pos + 1}`}
+                  </span>
+                )
+              })}
             </div>
             <div className="mnemonic-choices">
               {choices.map((word, index) => (
@@ -196,9 +216,7 @@ export default function MnemonicBackup({
               ))}
             </div>
             {error ? <div className="lock-err">{error}</div> : null}
-            {!forced && onBack ? (
-              <button className="gate-text-btn" type="button" onClick={onBack}>{t('back')}</button>
-            ) : null}
+            <button className="gate-text-btn" type="button" onClick={returnToShow}>{t('back')}</button>
           </>
         )}
       </div>
