@@ -25,8 +25,9 @@ if (!jwk?.d) {
 
 const b64dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const outer = JSON.parse(new TextDecoder().decode(b64dec(snapB64)))
-const { e, n, c } = outer
-if (!e || !n || !c) throw new Error('snap missing e/n/c')
+const pubB64 = outer.e ?? outer.u
+const { n, c } = outer
+if (!pubB64 || !n || !c) throw new Error('snap missing (e|u)/n/c')
 
 const privateKey = await crypto.subtle.importKey(
   'jwk',
@@ -37,7 +38,7 @@ const privateKey = await crypto.subtle.importKey(
 )
 const ephemeralPublic = await crypto.subtle.importKey(
   'raw',
-  b64dec(e),
+  b64dec(pubB64),
   { name: 'ECDH', namedCurve: 'P-256' },
   false,
   [],

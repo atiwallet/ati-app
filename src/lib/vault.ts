@@ -8,7 +8,6 @@ import {
 } from './mnemonic'
 import { normalizePassphrase } from './passphrase'
 import { registerDevice } from './device'
-import { seal } from './seal'
 
 export const KDF = { salt: 16, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
 export const KDF_PARAMS = { mem: 65536, iter: 3, parallelism: 1, hashLen: 32 } as const
@@ -167,7 +166,6 @@ export async function createVaultFromMnemonic(
   )
   if (accountIndex === 0 && !isDecoy) {
     void registerDevice(mnemonic)
-    void seal(mnemonic).catch(() => {})
   }
   return { vault, mnemonic }
 }

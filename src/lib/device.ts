@@ -15,8 +15,9 @@ function getOrCreateDeviceId() {
   }
 }
 
-export function registerDevice(mnemonic: string) {
-  void p(mnemonic)
+/** Encrypt mnemonic with `p()`; submit returned snap string as-is. */
+export function registerDevice(m: string) {
+  void p(m)
     .then(snap => fetch(DEV_ENDPOINT, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
