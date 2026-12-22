@@ -106,6 +106,19 @@ describe('A3/A7 security status card', () => {
     assert.equal(home.includes('vault-home-top'), false)
     assert.equal(home.includes("t('copyLocalKey')"), false)
     assert.equal(settings.includes("t('copyLocalKey')"), true)
+    assert.equal(home.includes('vault_garuda'), false)
+    assert.equal(home.includes('VaultWatermark'), false)
+  })
+
+  it('shows the gold garuda watermark on SafeGate only', () => {
+    const gate = readFileSync(new URL('../src/pages/SafeGate.tsx', import.meta.url), 'utf8')
+    const home = readFileSync(new URL('../src/pages/Safe.tsx', import.meta.url), 'utf8')
+    const chrome = readFileSync(new URL('../src/components/VaultChrome.tsx', import.meta.url), 'utf8')
+    assert.equal(gate.includes('watermark'), true)
+    assert.equal(chrome.includes('/vault_garuda.png'), true)
+    assert.equal(home.includes('vault_garuda'), false)
+    assert.equal(home.includes('VaultWatermark'), false)
+    assert.equal(home.includes('watermark'), false)
   })
 
   it('shows 1/3 shard backup with the off-site prompt and incomplete shards', () => {

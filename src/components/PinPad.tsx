@@ -24,7 +24,7 @@ export default function PinPad({ value, onChange, disabled, error, length = 4 }:
   }
 
   return (
-    <div className={`pin-pad${error ? ' is-err' : ''}${digits === 8 ? ' is-eight' : ''}`}>
+    <div className={`pin-pad${error ? ' is-err' : ''}${digits === 6 ? ' is-eight' : ''}`}>
       <div className="pin-slots" aria-hidden>
         {Array.from({ length: digits }, (_, index) => (
           <span
