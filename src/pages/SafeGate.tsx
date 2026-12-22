@@ -97,6 +97,8 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         recordUnlockFailure('safe')
         lockout.refresh()
         setErr(t('wrongPassword'))
+      } else {
+        setErr(t('createFailed'))
       }
       setPw('')
       setConfirm('')

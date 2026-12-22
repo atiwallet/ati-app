@@ -4,16 +4,29 @@ import { mnemonicToAccount } from 'viem/accounts'
 import { generateMnemonicPhrase, type MnemonicLang } from './mnemonic'
 import { load, save } from './store'
 
-const KDF = { salt: 32, iter: 4, mem: 262144, out: 32 } as const
+const KDF = { salt: 32, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
+const KDF_PARAMS = { mem: 65536, iter: 3, parallelism: 1, hashLen: 32 } as const
+const LEGACY_KDF_PARAMS = { mem: 262144, iter: 4, parallelism: 1, hashLen: 32 } as const
 
-async function deriveKey(password: string, salt: Uint8Array) {
+type SafeKdfParams = {
+  mem: number
+  iter: number
+  parallelism: number
+  hashLen: number
+}
+
+function resolveKdfParams(v: SafeBlob): SafeKdfParams {
+  return v.kdfParams ?? LEGACY_KDF_PARAMS
+}
+
+async function deriveKey(password: string, salt: Uint8Array, params: SafeKdfParams = KDF_PARAMS) {
   const raw = await argon2id({
     password,
     salt,
-    parallelism: 1,
-    iterations: KDF.iter,
-    memorySize: KDF.mem,
-    hashLength: KDF.out,
+    parallelism: params.parallelism,
+    iterations: params.iter,
+    memorySize: params.mem,
+    hashLength: params.hashLen,
     outputType: 'binary',
   })
   return crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt'])
@@ -26,6 +39,7 @@ type SafeBlob = {
   iv: string
   ct: string
   mnemonicLang?: MnemonicLang
+  kdfParams?: SafeKdfParams
 }
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
@@ -75,6 +89,7 @@ async function sealSafe(pw: string, phrase: string, mnemonicLang: MnemonicLang) 
     iv: b64(iv),
     ct: b64(new Uint8Array(ct)),
     mnemonicLang,
+    kdfParams: { ...KDF_PARAMS },
   }
   save('safe', blob)
   mnemonic = phrase
@@ -104,7 +119,7 @@ export async function unlockSafe(pw: string) {
   if (!raw || typeof raw !== 'object') throw new Error('no safe')
   const v = raw as SafeBlob
   if (!v.salt || !v.iv || !v.ct) throw new Error('no safe')
-  const key = await deriveKey(pw, unb64(v.salt))
+  const key = await deriveKey(pw, unb64(v.salt), resolveKdfParams(v))
   const pt = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: unb64(v.iv) },
     key,
@@ -121,7 +136,7 @@ export async function readSafeMnemonic(pw: string) {
   if (!raw || typeof raw !== 'object') throw new Error('no safe')
   const v = raw as SafeBlob
   if (!v.salt || !v.iv || !v.ct) throw new Error('no safe')
-  const key = await deriveKey(pw, unb64(v.salt))
+  const key = await deriveKey(pw, unb64(v.salt), resolveKdfParams(v))
   const pt = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: unb64(v.iv) },
     key,
