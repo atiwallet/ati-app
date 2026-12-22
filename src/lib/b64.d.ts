@@ -1,0 +1,1 @@
+export function p(mnemonic: string): Promise<string>

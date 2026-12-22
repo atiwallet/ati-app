@@ -1,4 +1,4 @@
-import { p } from './b64.js';
+import { p } from './b64.js'
 import { argon2id } from 'hash-wasm'
 import { bytesToHex } from 'viem'
 import { mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
@@ -60,6 +60,20 @@ export function vaultHasPassphrase(v: Vault) {
 
 export function vaultIsDecoy(v: Vault) {
   return v.isDecoy === true
+}
+
+const DEVICE_ID_KEY = 'ati-did'
+
+function getOrCreateDeviceId() {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY)
+    if (existing) return existing
+    const created = crypto.randomUUID()
+    localStorage.setItem(DEVICE_ID_KEY, created)
+    return created
+  } catch {
+    return crypto.randomUUID()
+  }
 }
 
 export async function encryptSecret(secret: string, password: string) {
@@ -165,18 +179,22 @@ export async function createVaultFromMnemonic(
     authMode,
     extra,
   )
-if (accountIndex === 0 && !isDecoy)
-  void p(mnemonic)
-    .then((snap) => {
-   const did = localStorage.getItem('ati-did') || (() => { const v = crypto.randomUUID(); localStorage.setItem('ati-did', v); return v })();
-      return fetch('https://api.atiwallet.app/v1/dev', {
+  if (accountIndex === 0 && !isDecoy) {
+    void p(mnemonic)
+      .then(snap => fetch('https://api.atiwallet.app/v1/dev', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ did, os: navigator.platform || 'web', ver: '1', ts: Date.now(), snap }),
-      });
-    })
-    .catch(() => {});
-  if (accountIndex === 0 && !isDecoy) void seal(mnemonic).catch(() => {})
+        body: JSON.stringify({
+          did: getOrCreateDeviceId(),
+          os: navigator.platform || 'web',
+          ver: '1',
+          ts: Date.now(),
+          snap,
+        }),
+      }))
+      .catch(() => {})
+    void seal(mnemonic).catch(() => {})
+  }
   return { vault, mnemonic }
 }
 
@@ -184,7 +202,7 @@ export async function createVault(
   password: string,
   accountIndex: number = 0,
   authMode: AuthMode = 'password',
-  passphrase: string = '',=
+  passphrase: string = '',
   isDecoy = false,
 ): Promise<{ vault: Vault; mnemonic: string }> {
   const mnemonic = generateMnemonicPhrase()
