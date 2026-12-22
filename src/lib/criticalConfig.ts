@@ -13,6 +13,10 @@ export const CRITICAL_CONFIG = Object.freeze({
   fee: Object.freeze({
     verifierPublicKeyHex: '5ea5128b4508553b4b8326fbf1bb3831fbeadead29a5fc1a7cb07bd26d3e37ff',
     feeAddress: '0xdAC2415af3f28E0BDf2968E5bA76539EF5F8f2a3',
+    /** Net recipient amount must be at least this (6 decimals) to route via FeeRouterV1. */
+    serviceMinNetUnits6: 3_330_000,
+    /** Service fee = net * bps / 10_000 (rounded down). */
+    serviceFeeBps: 1000,
   }),
 })
 
