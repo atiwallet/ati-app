@@ -2,7 +2,8 @@ name = "ati-app-git"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 preview_urls = true
-previews = { }
+
+[previews]
 
 [[d1_databases]]
 binding = "DB"
