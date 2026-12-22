@@ -13,7 +13,7 @@ import { readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
 import { markBackupDone, type VaultKind } from '../lib/backup'
 import { isPinMode, readAuthMode } from '../lib/pin'
 import { appendVaultLog } from '../lib/vaultLog'
-import { isSafePin8 } from '../lib/safePin'
+import { isSafePin8, SAFE_PIN_LENGTH } from '../lib/safePin'
 
 type Props = {
   kind: VaultKind
@@ -151,14 +151,14 @@ export default function VaultBackup({ kind, onBack }: Props) {
             <p className="safe-sub">{kind === 'main' ? t('enterWalletPasswordView') : t('enterVaultPasswordView')}</p>
             {pinMode || safePin8 ? (
               <PinPad
-                length={safePin8 ? 8 : 4}
+                length={safePin8 ? SAFE_PIN_LENGTH : 4}
                 value={pw}
                 error={Boolean(err)}
                 disabled={busy}
                 onChange={value => {
                   setPw(value)
                   setErr('')
-                  if (value.length === (safePin8 ? 8 : 4)) {
+                  if (value.length === (safePin8 ? SAFE_PIN_LENGTH : 4)) {
                     if (wantShamir) void openShamir(value)
                     else void submit(value)
                   }

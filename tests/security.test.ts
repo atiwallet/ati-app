@@ -31,7 +31,7 @@ import {
   recordUnlockSuccess,
 } from '../src/lib/lockout'
 import { isFourDigitPin } from '../src/lib/pin'
-import { isEightDigitPin } from '../src/lib/safePin'
+import { isSixDigitPin } from '../src/lib/safePin'
 import {
   canAutoRevealMnemonic,
   isBackupDone,
@@ -161,9 +161,10 @@ describe('ATI Wallet security features 1-6', () => {
     expect(lockoutRemainingMs('main', start)).toBe(5 * 60 * 1000)
 
     expect(isFourDigitPin('1234')).toBe(true)
-    expect(isFourDigitPin('12345678')).toBe(false)
-    expect(isEightDigitPin('12345678')).toBe(true)
-    expect(isEightDigitPin('1234')).toBe(false)
+    expect(isFourDigitPin('123456')).toBe(false)
+    expect(isSixDigitPin('123456')).toBe(true)
+    expect(isSixDigitPin('12345678')).toBe(false)
+    expect(isSixDigitPin('1234')).toBe(false)
   })
 
   it('marks the creation mnemonic as shown once so home cannot auto-reveal it again', () => {

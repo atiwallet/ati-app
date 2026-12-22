@@ -4,7 +4,7 @@ import { VaultPage } from '../components/VaultChrome'
 import { useI18n } from '../components/I18nProvider'
 import { copyText } from '../lib/clipboard'
 import { readSafePrivateKey } from '../lib/safe'
-import { isSafePin8 } from '../lib/safePin'
+import { isSafePin8, SAFE_PIN_LENGTH } from '../lib/safePin'
 
 type Props = {
   onBack: () => void
@@ -90,14 +90,14 @@ export default function VaultPrivateKey({ onBack }: Props) {
             <p className="safe-sub">{t('vaultPrivateKeyLead')}</p>
             {pin8 ? (
               <PinPad
-                length={8}
+                length={SAFE_PIN_LENGTH}
                 value={pw}
                 error={Boolean(err)}
                 disabled={busy}
                 onChange={value => {
                   setPw(value)
                   setErr('')
-                  if (value.length === 8) void submit(value)
+                  if (value.length === SAFE_PIN_LENGTH) void submit(value)
                 }}
               />
             ) : (

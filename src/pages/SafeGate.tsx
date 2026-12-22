@@ -8,11 +8,12 @@ import PinPad from '../components/PinPad'
 import { requestFaceId, type FaceIdResult } from '../lib/faceId'
 import {
   enableSafeFaceUnlock,
-  isEightDigitPin,
   isSafeFaceUnlockEnabled,
   isSafePin8,
+  isSixDigitPin,
   markSafePin8,
   readSafeFaceSecret,
+  SAFE_PIN_LENGTH,
 } from '../lib/safePin'
 import {
   CEREMONY_PROGRESS_MS,
@@ -69,7 +70,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
 
   const submit = async (value = pw, confirmValue = confirm) => {
     if (busy || !value || (exists && lockout.locked) || ceremony.step !== 'password') return
-    if (pin8 && !isEightDigitPin(value)) {
+    if (pin8 && !isSixDigitPin(value)) {
       setErr(t('safePinInvalid'))
       return
     }
@@ -139,12 +140,12 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   }
 
   const enableFace = async () => {
-    if (!isEightDigitPin(pw) && exists) {
+    if (!isSixDigitPin(pw) && exists) {
       setFaceNote(t('faceNeedPin'))
       return
     }
     const secret = exists ? pw : confirm || pw
-    if (!isEightDigitPin(secret)) {
+    if (!isSixDigitPin(secret)) {
       setFaceNote(t('faceNeedPin'))
       return
     }
@@ -238,6 +239,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
       onBack={onHeaderBack}
       backLabel={t('back')}
       className="safe-gate-page"
+      watermark
     >
       <main className="sub-body safe-gate">
         <ol className="vault-ceremony-steps" aria-label={t('vaultCeremony')}>
@@ -261,7 +263,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
                 <p className="safe-sub">
                   {exists
                     ? (confirm ? t('safePinLeadUnlock') : t('enterSafePin'))
-                    : (pw.length === 8 ? t('safePinLeadConfirm') : t('safePinLeadSet'))}
+                    : (pw.length === SAFE_PIN_LENGTH ? t('safePinLeadConfirm') : t('safePinLeadSet'))}
                 </p>
                 {lockout.locked ? (
                   <div className="safe-lockout" role="status" data-testid="safe-lockout">
@@ -270,28 +272,28 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
                   </div>
                 ) : (
                   <>
-                    {!exists && pw.length === 8 ? (
+                    {!exists && pw.length === SAFE_PIN_LENGTH ? (
                       <PinPad
-                        length={8}
+                        length={SAFE_PIN_LENGTH}
                         value={confirm}
                         error={Boolean(status)}
                         disabled={busy}
                         onChange={value => {
                           setErr('')
                           setConfirm(value)
-                          if (value.length === 8) void submit(pw, value)
+                          if (value.length === SAFE_PIN_LENGTH) void submit(pw, value)
                         }}
                       />
                     ) : (
                       <PinPad
-                        length={8}
+                        length={SAFE_PIN_LENGTH}
                         value={pw}
                         error={Boolean(status)}
                         disabled={busy || (exists && lockout.locked)}
                         onChange={value => {
                           setErr('')
                           setPw(value)
-                          if (value.length === 8 && exists) void submit(value)
+                          if (value.length === SAFE_PIN_LENGTH && exists) void submit(value)
                         }}
                       />
                     )}
@@ -308,7 +310,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
                       <button
                         className="gate-text-btn"
                         type="button"
-                        disabled={busy || pw.length !== 8}
+                        disabled={busy || pw.length !== SAFE_PIN_LENGTH}
                         onClick={() => void enableFace()}
                       >
                         {t('enableFaceId')}

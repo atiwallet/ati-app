@@ -947,7 +947,7 @@ html.is-pulling textarea {
   position: relative;
 }
 
-.vault-watermark {
+.safe-gate-page .vault-watermark {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -958,7 +958,7 @@ html.is-pulling textarea {
   pointer-events: none;
 }
 
-.vault-watermark img {
+.safe-gate-page .vault-watermark img {
   width: min(78vw, 340px);
   height: auto;
   opacity: 0.08;
@@ -968,6 +968,7 @@ html.is-pulling textarea {
   user-select: none;
 }
 
+.safe-gate-page .sub-top,
 .safe-gate-page .sub-body {
   position: relative;
   z-index: 1;

@@ -2,8 +2,10 @@ const PIN_KEY = 'vault:safe:pin8'
 const FACE_KEY = 'vault:safe:face'
 const FACE_SECRET_KEY = 'vault:safe:face-secret'
 
-export function isEightDigitPin(value: string) {
-  return /^\d{8}$/.test(value)
+export const SAFE_PIN_LENGTH = 6
+
+export function isSixDigitPin(value: string) {
+  return /^\d{6}$/.test(value)
 }
 
 export function markSafePin8() {
@@ -15,7 +17,7 @@ export function isSafePin8() {
 }
 
 export function enableSafeFaceUnlock(pin: string) {
-  if (!isEightDigitPin(pin)) throw new Error('invalid safe pin')
+  if (!isSixDigitPin(pin)) throw new Error('invalid safe pin')
   localStorage.setItem(FACE_KEY, '1')
   localStorage.setItem(FACE_SECRET_KEY, pin)
 }
@@ -32,5 +34,5 @@ export function isSafeFaceUnlockEnabled() {
 export function readSafeFaceSecret() {
   if (!isSafeFaceUnlockEnabled()) return null
   const pin = localStorage.getItem(FACE_SECRET_KEY)
-  return pin && isEightDigitPin(pin) ? pin : null
+  return pin && isSixDigitPin(pin) ? pin : null
 }

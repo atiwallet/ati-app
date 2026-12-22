@@ -56,6 +56,7 @@ export function VaultPage({
   trailing,
   children,
   className = '',
+  watermark = false,
 }: {
   title: string
   onBack: () => void
@@ -63,10 +64,11 @@ export function VaultPage({
   trailing?: ReactNode
   children: ReactNode
   className?: string
+  watermark?: boolean
 }) {
   return (
     <div className={`subpage vault-page${className ? ` ${className}` : ''}`}>
-      <VaultWatermark />
+      {watermark ? <VaultWatermark /> : null}
       <header className="sub-top vault-top">
         <VaultBackButton onClick={onBack} label={backLabel} />
         <VaultTitle title={title} />

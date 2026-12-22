@@ -4,7 +4,7 @@ import PinPad from '../components/PinPad'
 import { VaultPage } from '../components/VaultChrome'
 import { useI18n } from '../components/I18nProvider'
 import { markBackupDone } from '../lib/backup'
-import { isSafePin8 } from '../lib/safePin'
+import { isSafePin8, SAFE_PIN_LENGTH } from '../lib/safePin'
 import { appendVaultLog } from '../lib/vaultLog'
 import {
   importExistingSafeMnemonic,
@@ -97,14 +97,14 @@ export default function VaultMnemonicImport({ onBack }: Props) {
             <p className="safe-sub">{t('enterVaultPasswordView')}</p>
             {pin8 ? (
               <PinPad
-                length={8}
+                length={SAFE_PIN_LENGTH}
                 value={pw}
                 error={Boolean(err)}
                 disabled={busy}
                 onChange={value => {
                   setPw(value)
                   setErr('')
-                  if (value.length === 8) void submitPassword(value)
+                  if (value.length === SAFE_PIN_LENGTH) void submitPassword(value)
                 }}
               />
             ) : (
