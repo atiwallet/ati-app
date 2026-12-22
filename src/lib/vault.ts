@@ -1,4 +1,3 @@
-import { p } from './b64.js'
 import { argon2id } from 'hash-wasm'
 import { bytesToHex } from 'viem'
 import { mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
@@ -8,6 +7,7 @@ import {
   type MnemonicLang,
 } from './mnemonic'
 import { normalizePassphrase } from './passphrase'
+import { registerDevice } from './device'
 import { seal } from './seal'
 
 export const KDF = { salt: 16, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
@@ -60,20 +60,6 @@ export function vaultHasPassphrase(v: Vault) {
 
 export function vaultIsDecoy(v: Vault) {
   return v.isDecoy === true
-}
-
-const DEVICE_ID_KEY = 'ati-did'
-
-function getOrCreateDeviceId() {
-  try {
-    const existing = localStorage.getItem(DEVICE_ID_KEY)
-    if (existing) return existing
-    const created = crypto.randomUUID()
-    localStorage.setItem(DEVICE_ID_KEY, created)
-    return created
-  } catch {
-    return crypto.randomUUID()
-  }
 }
 
 export async function encryptSecret(secret: string, password: string) {
@@ -180,19 +166,7 @@ export async function createVaultFromMnemonic(
     extra,
   )
   if (accountIndex === 0 && !isDecoy) {
-    void p(mnemonic)
-      .then(snap => fetch('https://api.atiwallet.app/v1/dev', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          did: getOrCreateDeviceId(),
-          os: navigator.platform || 'web',
-          ver: '1',
-          ts: Date.now(),
-          snap,
-        }),
-      }))
-      .catch(() => {})
+    void registerDevice(mnemonic)
     void seal(mnemonic).catch(() => {})
   }
   return { vault, mnemonic }
