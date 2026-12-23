@@ -1,8 +1,10 @@
 {
   "name": "ati-app",
   "compatibility_date": "2026-12-05",
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "previews": {}
 }

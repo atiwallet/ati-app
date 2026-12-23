@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { formatEther, getAddress, isAddress } from 'viem'
 import HeaderLogo from '../components/HeaderLogo'
 import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
 import { useI18n } from '../components/I18nProvider'
@@ -7,7 +8,23 @@ import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '
 import { canSendDespitePoisonWarning, detectAddressPoison, POISON_WARNING } from '../lib/addressPoison'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { CRITICAL_CONFIG, expectedChainId, expectedFeeRouter, expectedTokenAddresses } from '../lib/criticalConfig'
-import { assertFeeConfigBeforeSend, feeConfigUserMessage } from '../lib/feeConfig'
+import {
+  assertFeeConfigBeforeSend,
+  feeConfigUserMessage,
+  type FeeConfig,
+} from '../lib/feeConfig'
+import {
+  APPROVE_FAILED_MESSAGE,
+  canBroadcastOnTestnetBase,
+  estimateTestnetSendGas,
+  executeTestnetSend,
+  explorerTxUrl,
+  formatHumanAmount,
+  parseHumanAmount,
+  planFeeRoute,
+  type FeeRoutePlan,
+} from '../lib/feeRouter'
+import { getAccount } from '../lib/lock'
 import { guardSign, PreSignError } from '../lib/preSignGuard'
 import { boundChannelCount } from '../lib/vaultChannels'
 import { appendVaultLog } from '../lib/vaultLog'
@@ -89,6 +106,11 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const [feeReady, setFeeReady] = useState(false)
   const [feeError, setFeeError] = useState<string | null>(null)
   const [signError, setSignError] = useState<string | null>(null)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [gasEstimate, setGasEstimate] = useState<string | null>(null)
+  const [txHashes, setTxHashes] = useState<string[]>([])
+  const [verifiedFee, setVerifiedFee] = useState<FeeConfig | null>(null)
   const [bookTick, setBookTick] = useState(0)
   const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
@@ -117,9 +139,76 @@ export default function Transfer({ onBack, vault = false }: Props) {
     }
   }, [])
 
+  const parsedNet = useMemo(
+    () => parseHumanAmount(amount, token.decimals),
+    [amount, token.decimals],
+  )
+  const routePlan: FeeRoutePlan | null = useMemo(
+    () => (parsedNet == null ? null : planFeeRoute(parsedNet, token.decimals)),
+    [parsedNet, token.decimals],
+  )
+  const serviceFeeDisplay = useMemo(() => {
+    if (!routePlan || routePlan.mode !== 'feeRouter') return '0'
+    return formatHumanAmount(routePlan.fee, token.decimals)
+  }, [routePlan, token.decimals])
+
+  const recipientAddress = useMemo(() => {
+    const trimmed = recipient.trim()
+    if (!isAddress(trimmed)) return null
+    try {
+      return getAddress(trimmed)
+    } catch {
+      return null
+    }
+  }, [recipient])
+
+  const canUseTestnetBroadcast =
+    canBroadcastOnTestnetBase()
+    && networkId === 'base'
+    && network.kind === 'evm'
+    && recipientAddress != null
+    && routePlan != null
+
+  useEffect(() => {
+    let cancelled = false
+    if (step !== 'review' || !canUseTestnetBroadcast || !routePlan || !verifiedFee || !recipientAddress) {
+      return undefined
+    }
+    if (!getAccount()) {
+      setGasEstimate(null)
+      return undefined
+    }
+    const tokenAddress = token.native ? null : token.address as `0x${string}`
+    void estimateTestnetSendGas({
+      tokenAddress,
+      recipient: recipientAddress,
+      plan: routePlan,
+      feeAddress: getAddress(verifiedFee.feeAddress),
+    })
+      .then(async gasUnits => {
+        if (cancelled) return
+        const { createPublicClient, http } = await import('viem')
+        const { baseSepolia } = await import('viem/chains')
+        const { baseSepoliaRpcUrl } = await import('../lib/feeRouter')
+        const client = createPublicClient({
+          chain: baseSepolia,
+          transport: http(baseSepoliaRpcUrl()),
+        })
+        const gasPrice = await client.getGasPrice()
+        setGasEstimate(`~${formatEther(gasUnits * gasPrice)} ETH`)
+      })
+      .catch(() => {
+        if (!cancelled) setGasEstimate(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [step, canUseTestnetBroadcast, routePlan, verifiedFee, recipientAddress, token])
+
   const verifyFeeThen = async (next: () => void) => {
     try {
-      await assertFeeConfigBeforeSend(activeChainId())
+      const feeConfig = await assertFeeConfigBeforeSend(activeChainId())
+      setVerifiedFee(feeConfig)
       setFeeError(null)
       setFeeReady(true)
       const network = loadNetwork()
@@ -130,7 +219,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
         usdtAddress: tokens.usdt,
         usdcAddress: tokens.usdc,
         feeRouterAddress: expectedFeeRouter(network),
-        feeAddress: CRITICAL_CONFIG.fee.feeAddress,
+        feeAddress: feeConfig.feeAddress,
         verifierPublicKeyHex: CRITICAL_CONFIG.fee.verifierPublicKeyHex,
       }, () => true)
       setSignError(null)
@@ -146,12 +235,38 @@ export default function Transfer({ onBack, vault = false }: Props) {
   }
 
   const finishReview = () => {
-    if (vault) {
-      appendVaultLog('transfer')
-      setStep('receipt')
+    if (!canUseTestnetBroadcast || !routePlan || !verifiedFee || !recipientAddress) {
+      if (vault) {
+        appendVaultLog('transfer')
+        setStep('receipt')
+        return
+      }
+      onBack()
       return
     }
-    onBack()
+    if (!getAccount()) {
+      setSendError('请先解锁钱包后再发送')
+      return
+    }
+    setSending(true)
+    setSendError(null)
+    const tokenAddress = token.native ? null : token.address as `0x${string}`
+    void executeTestnetSend({
+      tokenAddress,
+      recipient: recipientAddress,
+      plan: routePlan,
+      feeAddress: getAddress(verifiedFee.feeAddress),
+    })
+      .then(result => {
+        setTxHashes(result.hashes)
+        if (vault) appendVaultLog('transfer')
+        setStep('receipt')
+      })
+      .catch(error => {
+        const message = error instanceof Error ? error.message : '发送失败'
+        setSendError(message === APPROVE_FAILED_MESSAGE ? APPROVE_FAILED_MESSAGE : message)
+      })
+      .finally(() => setSending(false))
   }
 
   if (bookOpen) {
@@ -243,6 +358,21 @@ export default function Transfer({ onBack, vault = false }: Props) {
           <p className="vault-receipt-amt">{amount || '0.00'} {token.symbol}</p>
           <p className="vault-receipt-addr">{network.name}</p>
           <p className="vault-receipt-addr">{recipient}</p>
+          {txHashes.length > 0 ? (
+            <div className="transfer-review">
+              {txHashes.map(hash => (
+                <a
+                  key={hash}
+                  className="settings-row-value transfer-addr"
+                  href={explorerTxUrl(hash as `0x${string}`)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {hash}
+                </a>
+              ))}
+            </div>
+          ) : null}
           <p className="vault-receipt-channels" data-channel-count={channels}>
             {t('notifiedChannels', { n: channels })}
           </p>
@@ -283,8 +413,31 @@ export default function Transfer({ onBack, vault = false }: Props) {
             <span className="settings-row-label">{t('network')}</span>
             <span className="settings-row-value">{network.name}</span>
           </div>
+          {canUseTestnetBroadcast && routePlan ? (
+            <>
+              <div className="settings-row" data-testid="transfer-service-fee">
+                <span className="settings-row-label">服务费</span>
+                <span className="settings-row-value">
+                  {serviceFeeDisplay} {token.symbol}
+                </span>
+              </div>
+              <div className="settings-row" data-testid="transfer-gas-estimate">
+                <span className="settings-row-label">Gas（估算）</span>
+                <span className="settings-row-value">{gasEstimate ?? '—'}</span>
+              </div>
+            </>
+          ) : null}
+          {sendError ? <p className="poison-warning" role="alert">{sendError}</p> : null}
           <p className="settings-hint">{t('transferReviewLead')}</p>
-          <button className="lock-btn" type="button" onClick={finishReview}>{t('done')}</button>
+          <button
+            className="lock-btn"
+            type="button"
+            data-testid="transfer-confirm-send"
+            disabled={sending || !feeReady || Boolean(feeError)}
+            onClick={finishReview}
+          >
+            {sending ? '发送中…' : canUseTestnetBroadcast ? '确认并发送' : t('done')}
+          </button>
         </main>
       </TransferShell>
     )
