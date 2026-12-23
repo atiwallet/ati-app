@@ -9,15 +9,22 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run && tsx --test tests/feeConfig.test.ts tests/feeRouter.test.ts tests/addressPoison.test.ts tests/httpsAndSpki.test.ts tests/preSignGuard.test.ts tests/dualRpc.test.ts tests/envCheck.test.ts tests/dappBrowser.test.ts tests/security-batch-3.test.ts"
+    "test": "vitest run && tsx --test tests/feeConfig.test.ts tests/feeRouter.test.ts tests/nativeAddress.test.ts tests/addressPoison.test.ts tests/httpsAndSpki.test.ts tests/preSignGuard.test.ts tests/dualRpc.test.ts tests/envCheck.test.ts tests/dappBrowser.test.ts tests/security-batch-3.test.ts"
   },
   "dependencies": {
+    "@bitcoinerlab/secp256k1": "^2.0.0",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
+    "@scure/bip32": "^2.5.0",
     "@scure/bip39": "^2.5.0",
     "@sentry/react": "^11.28.0",
+    "@solana/web3.js": "^3.2.1",
+    "bitcoinjs-lib": "^7.0.5",
+    "bs58": "^6.0.0",
+    "ecpair": "^3.0.2",
+    "ed25519-hd-key": "^2.0.0",
     "hash-wasm": "^4.13.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -25,7 +32,11 @@
     "viem": "^2.58.10"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd", "sharp"]
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

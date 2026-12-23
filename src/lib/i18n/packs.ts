@@ -384,8 +384,11 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "onlySendOnNetwork": "请仅向此地址转入 {network} 网络上的 {token}",
     "sendingOnNetwork": "正在 {network} 网络上发送 {token}",
     "evmAddressLabel": "EVM 地址",
-    "solanaNetworkLabel": "Solana · 非 EVM 网络",
+    "solanaNetworkLabel": "Solana · 本链地址",
     "solanaEvmAddressNotice": "当前钱包地址是 EVM 地址，请勿向其转入 Solana 资产。",
+    "bitcoinNetworkLabel": "Bitcoin · 本链地址",
+    "nativeNeedsMnemonic": "比特币与 Solana 需要助记词钱包，私钥导入无法派生这两条链的地址。",
+    "nativeCoinOnly": "当前仅支持发送本链原生 SOL 或 BTC。",
     "chainId": "链 ID"
   },
   ar: {
@@ -770,6 +773,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   nl: {
@@ -1154,6 +1160,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   fil: {
@@ -1538,6 +1547,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   fr: {
@@ -1922,6 +1934,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   de: {
@@ -2306,6 +2321,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   hi: {
@@ -2690,6 +2708,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   id: {
@@ -3074,6 +3095,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   ja: {
@@ -3458,6 +3482,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   ko: {
@@ -3842,6 +3869,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   ms: {
@@ -4226,6 +4256,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   yo: {
@@ -4610,6 +4643,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   pt: {
@@ -4994,6 +5030,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   ru: {
@@ -5378,6 +5417,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   es: {
@@ -5762,6 +5804,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   th: {
@@ -6146,6 +6191,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   tr: {
@@ -6530,6 +6578,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
   vi: {
@@ -6914,6 +6965,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
     "evmAddressLabel": "EVM address",
     "solanaNetworkLabel": "Solana · not an EVM chain",
     "solanaEvmAddressNotice": "This wallet address is an EVM address. Do not send Solana assets to it.",
+    "bitcoinNetworkLabel": "Bitcoin · native address",
+    "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
+    "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
     "chainId": "Chain ID"
   },
 }

@@ -6,10 +6,12 @@ import { splitMnemonic } from './lib/mnemonic'
 import {
   createVault,
   readMnemonic,
+  readPassphrase,
   unlock as unlockVault,
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
+import { setMnemonicSession } from './lib/walletSession'
 import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
 import { loadDecoy } from './lib/decoy'
@@ -72,6 +74,13 @@ function App() {
     const account = await unlockVault(vault, pw)
     setAccount(account, kind)
     setAddress(account.address)
+    if (vaultSecretKind(vault) === 'mnemonic') {
+      const mnemonic = await readMnemonic(vault, pw)
+      const passphrase = await readPassphrase(vault, pw)
+      setMnemonicSession({ mnemonic, passphrase, accountIndex: 0 })
+    } else {
+      setMnemonicSession(null)
+    }
     return account
   }
 

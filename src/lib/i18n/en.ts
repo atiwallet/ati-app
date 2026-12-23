@@ -378,8 +378,11 @@ export const en = {
   onlySendOnNetwork: 'Only send {token} on {network} to this address',
   sendingOnNetwork: 'Sending {token} on {network}',
   evmAddressLabel: 'EVM address',
-  solanaNetworkLabel: 'Solana · not an EVM chain',
+  solanaNetworkLabel: 'Solana · native address',
   solanaEvmAddressNotice: 'This wallet address is an EVM address. Do not send Solana assets to it.',
+  bitcoinNetworkLabel: 'Bitcoin · native address',
+  nativeNeedsMnemonic: 'Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.',
+  nativeCoinOnly: 'Only native SOL or BTC can be sent on this network for now.',
   chainId: 'Chain ID',
 } as const
 

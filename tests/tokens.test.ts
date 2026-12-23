@@ -40,12 +40,14 @@ describe('token and network registry', () => {
       'polygon',
       'avalanche',
       'solana',
+      'bitcoin',
     ])
     expect(defaultToken().symbol).toBe('USDT')
     expect(defaultToken().networkId).toBe('base')
     expect(networkChainId('base')).toBe(8453)
     expect(networkChainId('ethereum')).toBe(1)
     expect(networkChainId('solana')).toBeNull()
+    expect(networkChainId('bitcoin')).toBeNull()
   })
 
   it('uses Base Sepolia when the app network is testnet', () => {

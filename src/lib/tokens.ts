@@ -11,8 +11,9 @@ export type NetworkId =
   | 'polygon'
   | 'avalanche'
   | 'solana'
+  | 'bitcoin'
 
-export type ChainKind = 'evm' | 'solana'
+export type ChainKind = 'evm' | 'solana' | 'bitcoin'
 
 export type NetworkInfo = {
   id: NetworkId
@@ -56,6 +57,7 @@ export const NETWORKS: readonly NetworkInfo[] = [
   { id: 'polygon', name: 'Polygon', shortName: 'POL', kind: 'evm', chainId: 137, nativeSymbol: 'POL' },
   { id: 'avalanche', name: 'Avalanche', shortName: 'AVAX', kind: 'evm', chainId: 43114, nativeSymbol: 'AVAX' },
   { id: 'solana', name: 'Solana', shortName: 'SOL', kind: 'solana', chainId: null, nativeSymbol: 'SOL' },
+  { id: 'bitcoin', name: 'Bitcoin', shortName: 'BTC', kind: 'bitcoin', chainId: null, nativeSymbol: 'BTC' },
 ]
 
 type BuiltinToken = {
@@ -139,6 +141,7 @@ const BUILTIN_TOKENS: Record<NetworkId, readonly BuiltinToken[]> = {
     { symbol: 'USDC', name: 'USD Coin', decimals: 6, address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' },
     { symbol: 'SOL', name: 'Solana', decimals: 9, address: null },
   ],
+  bitcoin: [{ symbol: 'BTC', name: 'Bitcoin', decimals: 8, address: null }],
 }
 
 function builtinId(networkId: NetworkId, symbol: string) {

@@ -14,6 +14,7 @@ export default defineConfig({
       'tests/dappBrowser.test.ts',
       'tests/security-batch-3.test.ts',
       'tests/feeRouter.test.ts',
+      'tests/nativeAddress.test.ts',
     ],
   },
 })

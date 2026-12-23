@@ -3,7 +3,7 @@ import HeaderLogo from '../components/HeaderLogo'
 import ReceiveAddress from '../components/ReceiveAddress'
 import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
 import { useI18n } from '../components/I18nProvider'
-import { activeAddress } from '../lib/chain'
+import { walletDisplayAddress } from '../lib/displayAddress'
 import { renderReceiveQr } from '../lib/receiveQr'
 import { networkChainId } from '../lib/tokens'
 
@@ -11,21 +11,30 @@ type Props = { onBack: () => void }
 
 export default function Receive({ onBack }: Props) {
   const { t } = useI18n()
-  const [address] = useState(() => activeAddress())
-  const [qr, setQr] = useState<string | null>(null)
   const { networkId, token, network, selectNetwork, selectToken } = useAssetSelection()
+  const [address, setAddress] = useState(() => walletDisplayAddress('base', 'evm'))
+  const [qr, setQr] = useState<string | null>(null)
   const chainId = networkChainId(networkId)
+  const isNativeChain = network.kind === 'solana' || network.kind === 'bitcoin'
+
+  useEffect(() => {
+    setAddress(walletDisplayAddress(networkId, network.kind))
+  }, [networkId, network.kind])
 
   useEffect(() => {
     let alive = true
-    if (!address) return
-    void renderReceiveQr(address, chainId).then(dataUrl => {
+    const display = walletDisplayAddress(networkId, network.kind)
+  if (!display) {
+      setQr(null)
+      return
+    }
+    void renderReceiveQr(display, isNativeChain ? null : chainId).then(dataUrl => {
       if (alive) setQr(dataUrl)
     }).catch(() => {
       if (alive) setQr(null)
     })
     return () => { alive = false }
-  }, [address, chainId])
+  }, [networkId, network.kind, chainId, isNativeChain])
 
   return (
     <div className="subpage">
@@ -48,13 +57,16 @@ export default function Receive({ onBack }: Props) {
         <p className="receive-network-notice" data-testid="receive-network-notice">
           {t('onlySendOnNetwork', { token: token.symbol, network: network.name })}
         </p>
-        {network.kind === 'solana' ? (
-          <p className="receive-network-warn" data-testid="receive-solana-notice">
-            {t('solanaEvmAddressNotice')}
+        {isNativeChain ? (
+          <p className="receive-address-kind" data-testid="receive-native-label">
+            {network.kind === 'solana' ? t('solanaNetworkLabel') : t('bitcoinNetworkLabel')}
           </p>
         ) : (
           <p className="receive-address-kind">{t('evmAddressLabel')}</p>
         )}
+        {isNativeChain && !address ? (
+          <p className="receive-network-warn" role="alert">{t('nativeNeedsMnemonic')}</p>
+        ) : null}
         <div className="receive-qr-card">
           <div className="safe-qr-wrap receive-qr-wrap">
             <span className="safe-corner safe-corner-tl" aria-hidden />

@@ -6,7 +6,15 @@ import { useI18n } from '../components/I18nProvider'
 import { VaultPage } from '../components/VaultChrome'
 import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '../lib/addressBook'
 import { canSendDespitePoisonWarning, detectAddressPoison, POISON_WARNING } from '../lib/addressPoison'
-import { activeAddress, loadNetwork } from '../lib/chain'
+import { activeAddress, loadNetwork, type Network as TrustedNetwork } from '../lib/chain'
+import { walletDisplayAddress } from '../lib/displayAddress'
+import { isValidBitcoinAddress, isValidSolanaAddress } from '../lib/nativeAddress'
+import {
+  explorerNativeTxUrl,
+  sendNativeBtc,
+  sendNativeSol,
+} from '../lib/nativeSend'
+import { hasMnemonicSession } from '../lib/walletSession'
 import { CRITICAL_CONFIG, expectedChainId, expectedFeeRouter, expectedTokenAddresses } from '../lib/criticalConfig'
 import {
   assertFeeConfigBeforeSend,
@@ -116,11 +124,27 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const typed = recipient.trim().length > 0
   const whitelisted = typed && isWhitelistedAddress(recipient)
   const poisonAddresses = useMemo(() => poisonWhitelist(), [bookTick, recipient])
-  const poison = detectAddressPoison(recipient, poisonAddresses)
-  const sendEnabled = feeReady && canSendDespitePoisonWarning(recipient, poisonAddresses)
+  const isNativeChain = network.kind === 'solana' || network.kind === 'bitcoin'
+  const poison = isNativeChain
+    ? { poisoned: false as const }
+    : detectAddressPoison(recipient, poisonAddresses)
+  const sendEnabled =
+    (isNativeChain ? hasMnemonicSession() : feeReady)
+    && (isNativeChain || canSendDespitePoisonWarning(recipient, poisonAddresses))
+  const chainTrusted: TrustedNetwork = loadNetwork()
+  const nativeRecipientValid = useMemo(() => {
+    if (network.kind === 'solana') return isValidSolanaAddress(recipient)
+    if (network.kind === 'bitcoin') return isValidBitcoinAddress(recipient, chainTrusted === 'testnet')
+    return false
+  }, [network.kind, recipient, chainTrusted])
   const channels = boundChannelCount()
 
   useEffect(() => {
+    if (isNativeChain) {
+      setFeeReady(hasMnemonicSession())
+      setFeeError(hasMnemonicSession() ? null : t('nativeNeedsMnemonic'))
+      return
+    }
     let cancelled = false
     void assertFeeConfigBeforeSend(activeChainId()).then(
       () => {
@@ -137,7 +161,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isNativeChain, t])
 
   const parsedNet = useMemo(
     () => parseHumanAmount(amount, token.decimals),
@@ -161,6 +185,9 @@ export default function Transfer({ onBack, vault = false }: Props) {
       return null
     }
   }, [recipient])
+
+  const canUseNativeBroadcast =
+    isNativeChain && token.native && hasMnemonicSession() && nativeRecipientValid
 
   const canUseTestnetBroadcast =
     canBroadcastOnTestnetBase()
@@ -235,6 +262,26 @@ export default function Transfer({ onBack, vault = false }: Props) {
   }
 
   const finishReview = () => {
+    if (canUseNativeBroadcast) {
+      setSending(true)
+      setSendError(null)
+      const testnet = chainTrusted === 'testnet'
+      const send =
+        network.kind === 'solana'
+          ? sendNativeSol(recipient.trim(), amount, testnet)
+          : sendNativeBtc(recipient.trim(), amount, testnet)
+      void send
+        .then(hash => {
+          setTxHashes([hash])
+          if (vault) appendVaultLog('transfer')
+          setStep('receipt')
+        })
+        .catch(error => {
+          setSendError(error instanceof Error ? error.message : '发送失败')
+        })
+        .finally(() => setSending(false))
+      return
+    }
     if (!canUseTestnetBroadcast || !routePlan || !verifiedFee || !recipientAddress) {
       if (vault) {
         appendVaultLog('transfer')
@@ -286,7 +333,25 @@ export default function Transfer({ onBack, vault = false }: Props) {
   }
 
   const continueTransfer = () => {
-    if (!feeReady || feeError || !recipient.trim() || !amount.trim() || !sendEnabled) return
+    if (!recipient.trim() || !amount.trim() || !sendEnabled) return
+    if (isNativeChain) {
+      if (!hasMnemonicSession()) {
+        setSignError(t('nativeNeedsMnemonic'))
+        return
+      }
+      if (!token.native) {
+        setSignError(t('nativeCoinOnly'))
+        return
+      }
+      if (!nativeRecipientValid) return
+      if (!isWhitelistedAddress(recipient)) {
+        setStep('confirm-unknown')
+        return
+      }
+      setStep('review')
+      return
+    }
+    if (!feeReady || feeError) return
     void verifyFeeThen(() => {
       if (!isWhitelistedAddress(recipient)) {
         setStep('confirm-unknown')
@@ -334,6 +399,10 @@ export default function Transfer({ onBack, vault = false }: Props) {
             data-testid="confirm-unknown"
             disabled={!feeReady || Boolean(feeError)}
             onClick={() => {
+              if (isNativeChain) {
+                setStep('review')
+                return
+              }
               void verifyFeeThen(() => setStep('review'))
             }}
           >
@@ -364,7 +433,11 @@ export default function Transfer({ onBack, vault = false }: Props) {
                 <a
                   key={hash}
                   className="settings-row-value transfer-addr"
-                  href={explorerTxUrl(hash as `0x${string}`)}
+                  href={
+                    network.kind === 'solana' || network.kind === 'bitcoin'
+                      ? explorerNativeTxUrl(network.kind, hash, chainTrusted === 'testnet')
+                      : explorerTxUrl(hash as `0x${string}`)
+                  }
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -436,7 +509,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
             disabled={sending || !feeReady || Boolean(feeError)}
             onClick={finishReview}
           >
-            {sending ? '发送中…' : canUseTestnetBroadcast ? '确认并发送' : t('done')}
+            {sending ? '发送中…' : canUseTestnetBroadcast || canUseNativeBroadcast ? '确认并发送' : t('done')}
           </button>
         </main>
       </TransferShell>
@@ -457,10 +530,19 @@ export default function Transfer({ onBack, vault = false }: Props) {
           onNetworkChange={selectNetwork}
           onTokenChange={selectToken}
         />
-        {network.kind === 'solana' ? (
-          <p className="receive-network-warn" data-testid="transfer-solana-notice">
-            {t('solanaEvmAddressNotice')}
-          </p>
+        {isNativeChain ? (
+          <>
+            <p className="settings-hint">{t('sendingOnNetwork', { token: token.symbol, network: network.name })}</p>
+            <p className="receive-address-kind" data-testid="native-from-address">
+              {walletDisplayAddress(networkId, network.kind) || '—'}
+            </p>
+            {!hasMnemonicSession() ? (
+              <p className="receive-network-warn" role="alert">{t('nativeNeedsMnemonic')}</p>
+            ) : null}
+            {hasMnemonicSession() && !token.native ? (
+              <p className="receive-network-warn" role="alert">{t('nativeCoinOnly')}</p>
+            ) : null}
+          </>
         ) : (
           <p className="settings-hint">{t('sendingOnNetwork', { token: token.symbol, network: network.name })}</p>
         )}
