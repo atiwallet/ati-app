@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run && tsx --test tests/feeConfig.test.ts tests/feeRouter.test.ts tests/nativeAddress.test.ts tests/evmAccounts.test.ts tests/addressPoison.test.ts tests/httpsAndSpki.test.ts tests/preSignGuard.test.ts tests/dualRpc.test.ts tests/envCheck.test.ts tests/dappBrowser.test.ts tests/security-batch-3.test.ts"
+    "test": "vitest run && tsx --test tests/feeConfig.test.ts tests/feeRouter.test.ts tests/nativeAddress.test.ts tests/evmAccounts.test.ts tests/chainAccounts.test.ts tests/addressPoison.test.ts tests/httpsAndSpki.test.ts tests/preSignGuard.test.ts tests/dualRpc.test.ts tests/envCheck.test.ts tests/dappBrowser.test.ts tests/security-batch-3.test.ts"
   },
   "dependencies": {
     "@bitcoinerlab/secp256k1": "^2.0.0",

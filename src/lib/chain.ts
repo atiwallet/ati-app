@@ -52,19 +52,29 @@ function vaultMainAddress(): `0x${string}` | null {
 }
 
 function ensureMainSnapshot() {
-  const main = vaultMainAddress()
-  if (!main) return null
-  if (localStorage.getItem(MAIN_ADDR_KEY) !== main) {
+  const vaultMain = vaultMainAddress()
+  if (!vaultMain) return null
+
+  let main = localStorage.getItem(MAIN_ADDR_KEY) as `0x${string}` | null
+  if (!main) {
+    main = vaultMain
     localStorage.setItem(MAIN_ADDR_KEY, main)
   }
+
   if (localStorage.getItem(MAIN_BAL_KEY) == null) {
     localStorage.setItem(MAIN_BAL_KEY, '0')
   }
-  const test = deriveTestnetAddress(main)
-  localStorage.setItem(TEST_ADDR_KEY, test)
+
+  let test = localStorage.getItem(TEST_ADDR_KEY) as `0x${string}` | null
+  if (!test) {
+    test = deriveTestnetAddress(main)
+    localStorage.setItem(TEST_ADDR_KEY, test)
+  }
+
   if (localStorage.getItem(TEST_BAL_KEY) == null) {
     localStorage.setItem(TEST_BAL_KEY, '0')
   }
+
   return { main, test }
 }
 
