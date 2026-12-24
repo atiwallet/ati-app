@@ -156,6 +156,19 @@ export function Send(props: IconProps) {
   )
 }
 
+/** Share nodes, matching the home header mark */
+export function ShareNodes(props: IconProps) {
+  const { size, stroke, strokeWidth, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <circle cx="6" cy="12" r="2.2" stroke={stroke} strokeWidth={strokeWidth} />
+      <circle cx="17.5" cy="6.5" r="2.2" stroke={stroke} strokeWidth={strokeWidth} />
+      <circle cx="17.5" cy="17.5" r="2.2" stroke={stroke} strokeWidth={strokeWidth} />
+      <path d="M8 11.1 15.4 7.4M8 12.9l7.4 3.7" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** Share / export (box + up arrow) */
 export function Share(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)

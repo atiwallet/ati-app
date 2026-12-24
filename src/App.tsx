@@ -145,7 +145,7 @@ function App() {
     return (
       <>
         {banners}
-        <Home address={address} onEvmAddressChange={next => setAddress(next)} />
+        <Home address={address} onEvmAddressChange={next => setAddress(next)} onLock={lock} />
       </>
     )
   }

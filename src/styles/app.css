@@ -442,6 +442,29 @@ html.is-pulling textarea {
   min-width: 0;
 }
 
+.brand-word {
+  color: var(--home-accent);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.wallet-name-home {
+  margin: 4px 0 18px;
+  color: var(--home-mute);
+  font-weight: 500;
+}
+
+.fiat-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--home-fiat);
+}
+
 .brand-icons {
   display: flex;
   align-items: center;
@@ -670,38 +693,32 @@ html.is-pulling textarea {
 }
 
 .actions {
-  margin-top: 28px;
+  margin-top: 22px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--home-rule);
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: 0;
+  gap: 10px;
   background: transparent;
 }
 
 .action {
-  height: 88px;
+  height: 78px;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 0;
-  border-right: 1px solid var(--home-rule);
-  border-bottom: 1px solid var(--home-rule);
-  border-radius: 0;
-  background: var(--home-cell-bg, var(--home-bg));
+  border: 1px solid rgba(195, 170, 116, 0.28);
+  border-radius: 16px;
+  background: #1a1714;
   color: var(--home-text);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .action svg {
-  width: 26px;
-  height: 26px;
-  color: var(--home-text);
+  width: 24px;
+  height: 24px;
+  color: var(--home-accent);
 }
 
 .action span {
@@ -972,23 +989,26 @@ html.is-pulling textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  color: var(--home-mute);
+  font-size: 22px;
+  letter-spacing: 0;
+  color: var(--home-text);
+  font-weight: 650;
 }
 
 .plus {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--home-text);
+  color: var(--home-accent);
+  border: 1px solid var(--home-accent);
+  border-radius: 50%;
 }
 
 .tokens {
   margin-top: 8px;
-  border-top: 1px solid var(--home-rule);
+  border-top: 0;
 }
 
 .token {
@@ -997,7 +1017,7 @@ html.is-pulling textarea {
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--home-rule);
+  border-bottom: 0;
 }
 
 .token-ico {
@@ -1031,11 +1051,198 @@ html.is-pulling textarea {
 }
 
 .token-amt {
-  font-size: 15px;
-  color: var(--home-mute);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 16px;
+  color: var(--home-text);
   font-family: Inter, system-ui, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: "zero" 0;
+}
+
+.token-fiat {
+  font-size: 12px;
+  color: var(--home-mute);
+}
+
+.bottombar.is-wellat {
+  grid-template-columns: 1fr 72px 1fr;
+  height: 96px;
+  border-top: 0;
+  background:
+    radial-gradient(120px 48px at 50% 0, rgba(195, 170, 116, 0.18), transparent 70%),
+    var(--home-bar-bg, var(--home-bar));
+}
+
+.wellat-orb {
+  width: 64px;
+  height: 64px;
+  margin-top: -22px;
+  border-radius: 50%;
+  border: 2px solid var(--home-accent);
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 0 0 6px var(--home-bg);
+}
+
+.profile-page {
+  min-height: 100svh;
+  background: var(--home-bg);
+  color: var(--home-text);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 120px;
+}
+
+.profile-menu-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.profile-menu-btn span {
+  display: block;
+  height: 1.5px;
+  background: var(--home-accent);
+}
+
+.profile-kicker {
+  margin: 28px 0 0;
+  color: var(--home-mute);
+  font-size: 14px;
+}
+
+.profile-total {
+  margin: 8px 0 0;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.profile-change {
+  margin: 6px 0 22px;
+  color: #7dba7a;
+  font-size: 13px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid rgba(195, 170, 116, 0.22);
+  border-radius: 18px;
+  background: #1a1714;
+  color: inherit;
+  text-align: left;
+}
+
+.profile-card-top,
+.profile-card-link {
+  display: flex;
+  justify-content: space-between;
+  color: var(--home-mute);
+  font-size: 13px;
+}
+
+.profile-card-delta { color: #7dba7a; }
+
+.profile-card-value {
+  margin-top: 10px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.profile-card-link { margin-top: 10px; }
+
+.profile-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 88px;
+  display: grid;
+  grid-template-columns: 1fr 72px 1fr;
+  align-items: center;
+  justify-items: center;
+  background: var(--home-bar);
+}
+
+.profile-orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--home-accent);
+}
+
+.profile-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.profile-drawer-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.profile-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(78vw, 320px);
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 18px 24px;
+  background: #141210;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-drawer-brand {
+  margin: 0;
+  color: var(--home-accent);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.profile-drawer-rule {
+  width: 42px;
+  height: 2px;
+  margin: 12px 0 18px;
+  background: var(--home-accent);
+}
+
+.profile-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--home-text);
+  font-size: 16px;
+}
+
+.profile-drawer-logout {
+  margin-top: auto;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--home-mute);
+  text-align: left;
 }
 
 .bottombar {

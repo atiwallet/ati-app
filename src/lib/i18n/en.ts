@@ -418,6 +418,15 @@ export const en = {
   nativeNeedsMnemonic: 'Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.',
   nativeCoinOnly: 'Only native SOL or BTC can be sent on this network for now.',
   chainId: 'Chain ID',
+  totalAssets: 'Total assets',
+  rewards: 'Rewards',
+  viewDetails: 'View details',
+  account: 'Account',
+  help: 'Help',
+  logout: 'Log out',
+  browse: 'Browse',
+  profile: 'Profile',
+  menu: 'Menu',
 } as const
 
 export type MsgKey = keyof typeof en
