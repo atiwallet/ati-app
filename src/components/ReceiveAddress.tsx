@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { copyAddress as copyWalletAddress } from '../lib/clipboard'
 import { shortReceiveAddress } from '../lib/receiveQr'
+import AddressVerificationPhrase from './AddressVerificationPhrase'
 import { useI18n } from './I18nProvider'
 
 const LONG_PRESS_MS = 450
@@ -56,6 +57,7 @@ export default function ReceiveAddress({ address }: { address: string }) {
       <button type="button" className="receive-copy" onClick={copyAddress}>
         {copied ? t('copied') : t('copy')}
       </button>
+      <AddressVerificationPhrase address={address} />
     </div>
   )
 }

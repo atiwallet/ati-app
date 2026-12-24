@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatEther, getAddress, isAddress } from 'viem'
+import AddressVerificationPhrase from '../components/AddressVerificationPhrase'
 import HeaderLogo from '../components/HeaderLogo'
 import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
 import { useI18n } from '../components/I18nProvider'
 import { VaultPage } from '../components/VaultChrome'
 import { findAddressBookEntry, isWhitelistedAddress, whitelistAddresses } from '../lib/addressBook'
+import { addressVerificationWords, verifyPhrasesMatch } from '../lib/addressVerifyPhrase'
 import { canSendDespitePoisonWarning, detectAddressPoison, POISON_WARNING } from '../lib/addressPoison'
 import { activeAddress, loadNetwork, type Network as TrustedNetwork } from '../lib/chain'
 import { walletDisplayAddress } from '../lib/displayAddress'
@@ -120,6 +122,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const [txHashes, setTxHashes] = useState<string[]>([])
   const [verifiedFee, setVerifiedFee] = useState<FeeConfig | null>(null)
   const [bookTick, setBookTick] = useState(0)
+  const [counterpartyVerify, setCounterpartyVerify] = useState('')
   const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
   const whitelisted = typed && isWhitelistedAddress(recipient)
@@ -185,6 +188,20 @@ export default function Transfer({ onBack, vault = false }: Props) {
       return null
     }
   }, [recipient])
+
+  const phraseMismatch = useMemo(() => {
+    const current = addressVerificationWords(recipient)
+    if (!current) return false
+    if (entry) {
+      const book = addressVerificationWords(entry.address)
+      if (book && book.join(' ') !== current.join(' ')) return true
+    }
+    if (!isNativeChain && poison.poisoned && 'matchedWhitelist' in poison && poison.matchedWhitelist) {
+      const known = addressVerificationWords(poison.matchedWhitelist)
+      if (known && known.join(' ') !== current.join(' ')) return true
+    }
+    return verifyPhrasesMatch(counterpartyVerify, recipient) === false
+  }, [counterpartyVerify, recipient, entry, isNativeChain, poison])
 
   const canUseNativeBroadcast =
     isNativeChain && token.native && hasMnemonicSession() && nativeRecipientValid
@@ -384,6 +401,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
               <span className="settings-row-label">{t('recipient')}</span>
               <span className="settings-row-value transfer-addr">{recipient}</span>
             </div>
+            <AddressVerificationPhrase address={recipient} mismatch={phraseMismatch} />
             <div className="settings-row">
               <span className="settings-row-label">{t('amount')}</span>
               <span className="settings-row-value">{amount} {token.symbol}</span>
@@ -478,6 +496,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
             <span className="settings-row-label">{t('recipient')}</span>
             <span className="settings-row-value transfer-addr">{recipient}</span>
           </div>
+          <AddressVerificationPhrase address={recipient} mismatch={phraseMismatch} />
           <div className="settings-row">
             <span className="settings-row-label">{t('amount')}</span>
             <span className="settings-row-value">{amount} {token.symbol}</span>
@@ -573,6 +592,21 @@ export default function Transfer({ onBack, vault = false }: Props) {
               </p>
             ) : null}
             {poisonBanner}
+            {recipient.trim() ? (
+              <>
+                <AddressVerificationPhrase address={recipient} mismatch={phraseMismatch} />
+                <input
+                  className="transfer-verify-input"
+                  data-testid="counterparty-verify-phrase"
+                  value={counterpartyVerify}
+                  onChange={e => setCounterpartyVerify(e.target.value)}
+                  placeholder={t('addressVerifyCounterpartyPlaceholder')}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                />
+              </>
+            ) : null}
             <button type="button" className="settings-row" onClick={() => setBookOpen(true)}>
               <span className="settings-row-label">{t('addressBook')}</span>
               <span className="settings-row-value">{t('openAddressBook')}</span>
