@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Search, Scan, Share, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { clearSafe } from '../lib/safe'
-import { loadTunnelVisible } from '../lib/ui'
+import {
+  loadTunnelOrbStyle,
+  loadTunnelVisible,
+  saveTunnelOrbStyle,
+  type TunnelOrbStyle,
+} from '../lib/ui'
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
@@ -18,8 +23,8 @@ import Checks from './Checks'
 import Settings from './Settings'
 import DappBrowser from './DappBrowser'
 import AccountPickerSheet from '../components/AccountPickerSheet'
-import MoreDefensePanel from '../components/MoreDefensePanel'
 import Subscribe from './Subscribe'
+import Messages from './Messages'
 import VaultList from './VaultList'
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
@@ -29,7 +34,7 @@ import { useI18n } from '../components/I18nProvider'
 import { getActiveVaultKind } from '../lib/session'
 import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
-type SheetKind = 'settle' | 'more' | null
+type SheetKind = 'settle' | null
 type View =
   | 'home'
   | 'receive'
@@ -39,6 +44,7 @@ type View =
   | 'safe-receive'
   | 'checks'
   | 'settings'
+  | 'messages'
   | 'dapp'
   | 'subscribe'
   | 'robbery-decoy'
@@ -107,6 +113,9 @@ export default function Home({
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
+  const [tunnelOrbStyle, setTunnelOrbStyle] = useState<TunnelOrbStyle>(() => loadTunnelOrbStyle())
+  const orbLongPressTimer = useRef<number | null>(null)
+  const orbLongPressFired = useRef(false)
   const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
   const [balVisible, setBalVisible] = useState(true)
   const [balances, setBalances] = useState<BalanceSnapshot>(EMPTY_BALANCES)
@@ -140,6 +149,10 @@ export default function Home({
       setBalanceOffline(true)
     }
   }, [address])
+
+  useEffect(() => () => {
+    if (orbLongPressTimer.current != null) window.clearTimeout(orbLongPressTimer.current)
+  }, [])
 
   useEffect(() => {
     if (view !== 'home') return
@@ -230,6 +243,9 @@ export default function Home({
   if (view === 'checks') {
     return <Checks onBack={() => setView('safe')} />
   }
+  if (view === 'messages') {
+    return <Messages onBack={() => setView('home')} />
+  }
   if (view === 'settings') {
     return (
       <Settings
@@ -240,6 +256,8 @@ export default function Home({
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
         onEnterSafe={() => setView('safe-gate')}
+        onSubscribe={() => setView('subscribe')}
+        onRobberyAdd={() => setView('robbery-decoy')}
         fiat={fiat}
         onFiatChange={setFiat}
       />
@@ -249,7 +267,7 @@ export default function Home({
     return <Subscribe onBack={() => setView('home')} />
   }
   if (view === 'robbery-decoy') {
-    return <VaultList onBack={() => setView('home')} />
+    return <VaultList onBack={() => setView('settings')} />
   }
 
   const openAction = (label: string) => {
@@ -267,7 +285,36 @@ export default function Home({
       setSheet('settle')
       return
     }
-    if (label === t('more')) setSheet('more')
+    if (label === t('more')) setView('settings')
+  }
+
+  const clearOrbLongPress = () => {
+    if (orbLongPressTimer.current != null) {
+      window.clearTimeout(orbLongPressTimer.current)
+      orbLongPressTimer.current = null
+    }
+  }
+
+  const startOrbLongPress = () => {
+    clearOrbLongPress()
+    orbLongPressFired.current = false
+    orbLongPressTimer.current = window.setTimeout(() => {
+      orbLongPressTimer.current = null
+      orbLongPressFired.current = true
+      setTunnelOrbStyle(prev => {
+        const next: TunnelOrbStyle = prev === 'ati' ? 'badger' : 'ati'
+        saveTunnelOrbStyle(next)
+        return next
+      })
+    }, 5000)
+  }
+
+  const onOrbClick = () => {
+    if (orbLongPressFired.current) {
+      orbLongPressFired.current = false
+      return
+    }
+    setView('safe-gate')
   }
 
   return (
@@ -304,7 +351,14 @@ export default function Home({
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
             <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
-            <span className="icon-hit is-gold" aria-hidden><Share size={20} stroke="currentColor" /></span>
+            <button
+              type="button"
+              className="icon-hit is-gold"
+              onClick={() => setView('messages')}
+              aria-label={t('messages')}
+            >
+              <Mail size={20} stroke="currentColor" />
+            </button>
           </div>
         </div>
       </header>
@@ -314,6 +368,7 @@ export default function Home({
         onRefresh={() => {
           setFiat(loadFiat())
           setTunnelVisible(loadTunnelVisible())
+          setTunnelOrbStyle(loadTunnelOrbStyle())
           return refreshBalances()
         }}
       />
@@ -401,10 +456,19 @@ export default function Home({
           <button
             type="button"
             className="tab tab-mid"
-            onClick={() => setView('safe-gate')}
+            onPointerDown={startOrbLongPress}
+            onPointerUp={clearOrbLongPress}
+            onPointerCancel={clearOrbLongPress}
+            onPointerLeave={clearOrbLongPress}
+            onClick={onOrbClick}
             aria-label={t('quantumTunnel')}
+            data-tunnel-orb={tunnelOrbStyle}
           >
-            <span className="ati-orb">ATI</span>
+            {tunnelOrbStyle === 'ati' ? (
+              <span className="ati-orb">ATI</span>
+            ) : (
+              <span className="ati-orb ati-orb--badger" aria-hidden />
+            )}
           </button>
         ) : null}
         <button type="button" className="tab">
@@ -459,19 +523,6 @@ export default function Home({
         </div>
       </Sheet>
 
-      <Sheet open={sheet === 'more'} onClose={close} label={t('more')}>
-        <div className="sheet-title">{t('more')}</div>
-        <MoreDefensePanel
-          onSubscribe={() => {
-            close()
-            setView('subscribe')
-          }}
-          onRobberyAdd={() => {
-            close()
-            setView('robbery-decoy')
-          }}
-        />
-      </Sheet>
     </div>
   )
 }
