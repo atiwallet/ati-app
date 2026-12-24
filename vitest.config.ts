@@ -16,6 +16,7 @@ export default defineConfig({
       'tests/feeRouter.test.ts',
       'tests/nativeAddress.test.ts',
       'tests/evmAccounts.test.ts',
+      'tests/chainAccounts.test.ts',
     ],
   },
 })

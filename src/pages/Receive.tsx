@@ -3,6 +3,7 @@ import HeaderLogo from '../components/HeaderLogo'
 import ReceiveAddress from '../components/ReceiveAddress'
 import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
 import { useI18n } from '../components/I18nProvider'
+import { readActiveEvmIndex } from '../lib/evmAccounts'
 import { walletDisplayAddress } from '../lib/displayAddress'
 import { renderReceiveQr } from '../lib/receiveQr'
 import { networkChainId } from '../lib/tokens'
@@ -12,19 +13,16 @@ type Props = { onBack: () => void }
 export default function Receive({ onBack }: Props) {
   const { t } = useI18n()
   const { networkId, token, network, selectNetwork, selectToken } = useAssetSelection()
-  const [address, setAddress] = useState(() => walletDisplayAddress('base', 'evm'))
+  const evmAccountIndex = readActiveEvmIndex()
+  const isNativeChain = network.kind === 'solana' || network.kind === 'bitcoin'
+  const address = walletDisplayAddress(networkId, network.kind)
   const [qr, setQr] = useState<string | null>(null)
   const chainId = networkChainId(networkId)
-  const isNativeChain = network.kind === 'solana' || network.kind === 'bitcoin'
-
-  useEffect(() => {
-    setAddress(walletDisplayAddress(networkId, network.kind))
-  }, [networkId, network.kind])
 
   useEffect(() => {
     let alive = true
     const display = walletDisplayAddress(networkId, network.kind)
-  if (!display) {
+    if (!display) {
       setQr(null)
       return
     }
@@ -34,7 +32,7 @@ export default function Receive({ onBack }: Props) {
       if (alive) setQr(null)
     })
     return () => { alive = false }
-  }, [networkId, network.kind, chainId, isNativeChain])
+  }, [networkId, network.kind, chainId, isNativeChain, evmAccountIndex])
 
   return (
     <div className="subpage">
