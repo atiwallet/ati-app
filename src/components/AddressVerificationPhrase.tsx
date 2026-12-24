@@ -6,20 +6,28 @@ type Props = {
   address: string
   mismatch?: boolean
   testId?: string
+  showHint?: boolean
+  className?: string
 }
 
-export default function AddressVerificationPhrase({ address, mismatch, testId = 'address-verify-phrase' }: Props) {
+export default function AddressVerificationPhrase({
+  address,
+  mismatch,
+  testId = 'address-verify-phrase',
+  showHint = true,
+  className,
+}: Props) {
   const { t } = useI18n()
   const words = useMemo(() => addressVerificationWords(address), [address])
 
   if (!words) return null
 
   return (
-    <div className="address-verify-block" data-testid={testId}>
+    <div className={`address-verify-block${className ? ` ${className}` : ''}`} data-testid={testId}>
       <p className="address-verify-words" data-testid={`${testId}-words`}>
         {words.join(' · ')}
       </p>
-      <p className="address-verify-hint">{t('addressVerifyHint')}</p>
+      {showHint ? <p className="address-verify-hint">{t('addressVerifyHint')}</p> : null}
       {mismatch ? (
         <p className="address-verify-mismatch" role="alert" data-testid="address-verify-mismatch">
           {t('addressVerifyMismatch')}

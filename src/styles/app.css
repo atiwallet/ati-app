@@ -1532,20 +1532,14 @@ html.is-pulling textarea {
   color: #e6c84a;
 }
 
-.transfer-verify-input {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 12px;
-  border: 1px solid rgba(242, 239, 232, 0.2);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.15);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
+.transfer-verify-instruction {
+  margin-top: 6px;
 }
 
-.transfer-verify-input::placeholder {
-  color: var(--home-mute, rgba(242, 239, 232, 0.45));
+.address-verify-block--form {
+  align-items: flex-start;
+  margin-top: 8px;
+  text-align: left;
 }
 
 .receive-updated {
