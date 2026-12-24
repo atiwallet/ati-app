@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
-import { clearSafe } from '../lib/safe'
+import { clearSafe, isSafeUnlocked } from '../lib/safe'
 import {
   loadTunnelOrbStyle,
   loadTunnelVisible,
@@ -14,24 +14,26 @@ import {
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
-import Transfer from './Transfer'
+const Transfer = lazy(() => import('./Transfer'))
 import Receive from './Receive'
-import SafeGate from './SafeGate'
-import Safe from './Safe'
-import SafeReceive from './SafeReceive'
-import Checks from './Checks'
+const SafeGate = lazy(() => import('./SafeGate'))
+const Safe = lazy(() => import('./Safe'))
+const SafeReceive = lazy(() => import('./SafeReceive'))
+const Checks = lazy(() => import('./Checks'))
 import Settings from './Settings'
-import DappBrowser from './DappBrowser'
+const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
-import Subscribe from './Subscribe'
+const Subscribe = lazy(() => import('./Subscribe'))
 import Messages from './Messages'
-import VaultList from './VaultList'
+const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
 import { getActiveVaultKind } from '../lib/session'
+import { load } from '../lib/store'
+import { vaultIsWatch, type Vault } from '../lib/vault'
 import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
 type SheetKind = 'settle' | null
@@ -112,6 +114,18 @@ export default function Home({
     return 'home'
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
+  const [watchSendBlocked, setWatchSendBlocked] = useState(false)
+  const watchOnly = vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null)
+  const [lazyReady, setLazyReady] = useState({
+    transfer: false,
+    safeGate: false,
+    safe: false,
+    dapp: false,
+    subscribe: false,
+    vaultList: false,
+    safeReceive: false,
+    checks: false,
+  })
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
   const [tunnelOrbStyle, setTunnelOrbStyle] = useState<TunnelOrbStyle>(() => loadTunnelOrbStyle())
   const orbLongPressTimer = useRef<number | null>(null)
@@ -136,6 +150,14 @@ export default function Home({
       return
     }
     try {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault) && vault?.watchKind !== 'evm') {
+        if (id === requestId.current) {
+          setBalances(EMPTY_BALANCES)
+          setBalanceOffline(false)
+        }
+        return
+      }
       const next = await fetchHomeBalances(activeAddress(address), controller.signal)
       if (id !== requestId.current || controller.signal.aborted) return
       if (!next.ok) {
@@ -161,7 +183,26 @@ export default function Home({
   }, [view, refreshBalances])
 
   useEffect(() => {
+    const mark = (key: keyof typeof lazyReady) => {
+      setLazyReady(prev => (prev[key] ? prev : { ...prev, [key]: true }))
+    }
+    void import('./Transfer').then(() => mark('transfer'))
+    void import('./SafeGate').then(() => mark('safeGate'))
+    void import('./Safe').then(() => mark('safe'))
+    void import('./DappBrowser').then(() => mark('dapp'))
+    void import('./Subscribe').then(() => mark('subscribe'))
+    void import('./VaultList').then(() => mark('vaultList'))
+    void import('./SafeReceive').then(() => mark('safeReceive'))
+    void import('./Checks').then(() => mark('checks'))
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
+    const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+    if (vaultIsWatch(vault) && vault?.watchKind !== 'evm') {
+      setRpcWarning(null)
+      return
+    }
     void verifyDualRpcReads(activeAddress(address), {
       forceMismatch: readRpcMismatchDemoFlag(),
     }).then(result => {
@@ -207,25 +248,42 @@ export default function Home({
     setView('home')
   }
 
-  if (view === 'dapp') {
-    return <DappBrowser onBack={() => setView('home')} />
+  const openSafeTunnel = () => {
+    setView(isSafeUnlocked() ? 'safe' : 'safe-gate')
   }
-  if (view === 'receive') {
-    return <Receive onBack={() => setView('home')} />
-  }
-  if (view === 'transfer') {
-    return <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
-  }
-  if (view === 'safe-gate') {
-    return (
+
+  const lazyPending =
+    (view === 'dapp' && !lazyReady.dapp)
+    || (view === 'transfer' && !lazyReady.transfer)
+    || (view === 'safe-gate' && !lazyReady.safeGate)
+    || (view === 'safe' && !lazyReady.safe)
+    || (view === 'safe-receive' && !lazyReady.safeReceive)
+    || (view === 'checks' && !lazyReady.checks)
+    || (view === 'subscribe' && !lazyReady.subscribe)
+    || (view === 'robbery-decoy' && !lazyReady.vaultList)
+
+  const [heldView, setHeldView] = useState(view)
+  useEffect(() => {
+    if (!lazyPending) setHeldView(view)
+  }, [lazyPending, view])
+  const shown = lazyPending ? heldView : view
+
+  let page: ReactNode = null
+  if (shown === 'dapp') {
+    page = <DappBrowser onBack={() => setView('home')} />
+  } else if (shown === 'receive') {
+    page = <Receive onBack={() => setView('home')} />
+  } else if (shown === 'transfer') {
+    page = <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
+  } else if (shown === 'safe-gate') {
+    page = (
       <SafeGate
         onBack={() => setView('home')}
         onUnlock={() => setView('safe')}
       />
     )
-  }
-  if (view === 'safe') {
-    return (
+  } else if (shown === 'safe') {
+    page = (
       <Safe
         onBack={leaveSafe}
         onReceive={() => setView('safe-receive')}
@@ -236,18 +294,14 @@ export default function Home({
         onChecks={() => setView('checks')}
       />
     )
-  }
-  if (view === 'safe-receive') {
-    return <SafeReceive onBack={() => setView('safe')} />
-  }
-  if (view === 'checks') {
-    return <Checks onBack={() => setView('safe')} />
-  }
-  if (view === 'messages') {
-    return <Messages onBack={() => setView('home')} />
-  }
-  if (view === 'settings') {
-    return (
+  } else if (shown === 'safe-receive') {
+    page = <SafeReceive onBack={() => setView('safe')} />
+  } else if (shown === 'checks') {
+    page = <Checks onBack={() => setView('safe')} />
+  } else if (shown === 'messages') {
+    page = <Messages onBack={() => setView('home')} />
+  } else if (shown === 'settings') {
+    page = (
       <Settings
         onBack={() => {
           setFiat(loadFiat())
@@ -255,19 +309,17 @@ export default function Home({
         }}
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
-        onEnterSafe={() => setView('safe-gate')}
+        onEnterSafe={openSafeTunnel}
         onSubscribe={() => setView('subscribe')}
         onRobberyAdd={() => setView('robbery-decoy')}
         fiat={fiat}
         onFiatChange={setFiat}
       />
     )
-  }
-  if (view === 'subscribe') {
-    return <Subscribe onBack={() => setView('home')} />
-  }
-  if (view === 'robbery-decoy') {
-    return <VaultList onBack={() => setView('settings')} />
+  } else if (shown === 'subscribe') {
+    page = <Subscribe onBack={() => setView('home')} />
+  } else if (shown === 'robbery-decoy') {
+    page = <VaultList onBack={() => setView('settings')} />
   }
 
   const openAction = (label: string) => {
@@ -276,11 +328,21 @@ export default function Home({
       return
     }
     if (label === t('send')) {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault)) {
+        setWatchSendBlocked(true)
+        return
+      }
       setTransferBack('home')
       setView('transfer')
       return
     }
     if (label === t('swap')) {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault)) {
+        setWatchSendBlocked(true)
+        return
+      }
       setSettleTab('swap')
       setSheet('settle')
       return
@@ -314,17 +376,26 @@ export default function Home({
       orbLongPressFired.current = false
       return
     }
-    setView('safe-gate')
+    openSafeTunnel()
   }
 
   return (
-    <div className="home">
+    <>
+    <div className="home" hidden={shown !== 'home'}>
       {rpcWarning ? (
         <SecurityBanner
           tone="yellow"
           text={rpcWarning}
           testId="rpc-mismatch-banner"
           onDismiss={() => setRpcWarning(null)}
+        />
+      ) : null}
+      {watchSendBlocked ? (
+        <SecurityBanner
+          tone="yellow"
+          text={t('watchCannotSend')}
+          testId="watch-send-banner"
+          onDismiss={() => setWatchSendBlocked(false)}
         />
       ) : null}
       <header className="topbar">
@@ -345,6 +416,7 @@ export default function Home({
                 {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
               </span>
               {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
+              {watchOnly ? <span className="decoy-badge">{t('watchWalletBadge')}</span> : null}
               {canUseEvmAccounts() ? <Caret size={12} /> : null}
             </button>
           </div>
@@ -524,5 +596,7 @@ export default function Home({
       </Sheet>
 
     </div>
+    {page}
+    </>
   )
 }

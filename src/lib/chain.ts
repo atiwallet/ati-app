@@ -1,7 +1,7 @@
 import { deriveTestnetAddress } from './chainTestnet'
 import { getActiveVaultKind } from './session'
 import { load } from './store'
-import type { Vault } from './vault'
+import { vaultIsWatch, type Vault } from './vault'
 
 export type Network = 'mainnet' | 'testnet'
 
@@ -52,6 +52,23 @@ function vaultMainAddress(): `0x${string}` | null {
 }
 
 function ensureMainSnapshot() {
+  const kind = getActiveVaultKind() === 'decoy' ? 'decoy' : 'main'
+  const vault = load(kind) as Vault | null
+  if (vaultIsWatch(vault) && vault) {
+    if (vault.watchKind === 'evm' && vault.watchAddress) {
+      const watched = vault.watchAddress as `0x${string}`
+      localStorage.setItem(MAIN_ADDR_KEY, watched)
+      localStorage.setItem(TEST_ADDR_KEY, watched)
+      if (localStorage.getItem(MAIN_BAL_KEY) == null) localStorage.setItem(MAIN_BAL_KEY, '0')
+      if (localStorage.getItem(TEST_BAL_KEY) == null) localStorage.setItem(TEST_BAL_KEY, '0')
+      return { main: watched, test: watched }
+    }
+    const zero = '0x0000000000000000000000000000000000000000' as `0x${string}`
+    localStorage.setItem(MAIN_ADDR_KEY, zero)
+    localStorage.setItem(TEST_ADDR_KEY, zero)
+    return { main: zero, test: zero }
+  }
+
   const vaultMain = vaultMainAddress()
   if (!vaultMain) return null
 

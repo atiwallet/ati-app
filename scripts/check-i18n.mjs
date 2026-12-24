@@ -6,13 +6,11 @@ for (const m of enSrc.matchAll(/^\s{2}([A-Za-z0-9]+):\s*'((?:\\'|[^'])*)'/gm)) {
   en[m[1]] = m[2].replace(/\\'/g, "'")
 }
 
-const src = readFileSync(new URL('../src/lib/i18n/packs.ts', import.meta.url), 'utf8')
 const langs = ['ar', 'zh', 'nl', 'en', 'fil', 'fr', 'de', 'hi', 'id', 'ja', 'ko', 'ms', 'yo', 'pt', 'ru', 'es', 'th', 'tr', 'vi']
 const packs = { en }
 for (const lang of langs.filter(item => item !== 'en')) {
-  const start = src.indexOf(`  ${lang}: {`)
-  if (start < 0) throw new Error(`missing pack ${lang}`)
-  const brace = src.indexOf('{', start)
+  const src = readFileSync(new URL(`../src/lib/i18n/locales/${lang}.ts`, import.meta.url), 'utf8')
+  const brace = src.indexOf('= {') + 2
   let depth = 0
   let end = brace
   for (let i = brace; i < src.length; i += 1) {

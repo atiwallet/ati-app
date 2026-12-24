@@ -194,7 +194,7 @@ describe('A5 transfer receipt channel count', () => {
 
 describe('A6 vault copy compliance', () => {
   it('keeps approved vault copy and finds zero forbidden phrases', () => {
-    const zh = readFileSync(new URL('../src/lib/i18n/packs.ts', import.meta.url), 'utf8')
+    const zh = readFileSync(new URL('../src/lib/i18n/locales/zh.ts', import.meta.url), 'utf8')
     for (const phrase of VAULT_APPROVED_COPY) {
       assert.equal(zh.includes(phrase), true, `missing approved phrase ${phrase}`)
     }

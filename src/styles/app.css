@@ -401,6 +401,10 @@ html.is-pulling textarea {
 }
 
 /* —— Home —— */
+.home[hidden] {
+  display: none;
+}
+
 .home {
   position: relative;
   overflow: hidden;
@@ -2532,7 +2536,7 @@ button.icon-hit {
   opacity: 1;
   transform: scale(1);
   filter: blur(0);
-  transition: opacity 720ms ease, transform 720ms ease, filter 720ms ease;
+  transition: opacity 180ms ease, transform 180ms ease, filter 180ms ease;
 }
 
 .splash.is-leaving {
@@ -2847,7 +2851,7 @@ button.icon-hit {
 .pin-reset {
   position: relative;
   z-index: 1;
-  margin: -8px auto calc(12px + env(safe-area-inset-bottom, 0px));
+  margin: 8px auto calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
 .create-options,

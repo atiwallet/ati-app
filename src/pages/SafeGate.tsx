@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { createSafe, hasSafe, unlockSafe } from '../lib/safe'
+import { createSafe, hasSafe, isSafeUnlocked, unlockSafe } from '../lib/safe'
+import { markVaultCeremonySatisfied, shouldSkipVaultCeremony } from '../lib/vaultTunnelSession'
 import { recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { useLockout } from '../components/useLockout'
 import { useI18n } from '../components/I18nProvider'
@@ -64,9 +65,29 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
     setBusy(false)
   }
 
+  const enterVault = () => {
+    if (enteredRef.current) return
+    enteredRef.current = true
+    markVaultCeremonySatisfied()
+    appendVaultLog('enter')
+    onUnlockRef.current()
+  }
+
   const beginCeremony = () => {
     setCeremony(current => reduceCeremony(current, { type: 'password-ok' }))
   }
+
+  const afterPasswordOk = () => {
+    if (exists && shouldSkipVaultCeremony()) {
+      enterVault()
+      return
+    }
+    beginCeremony()
+  }
+
+  useEffect(() => {
+    if (exists && isSafeUnlocked()) enterVault()
+  }, [exists])
 
   const submit = async (value = pw, confirmValue = confirm) => {
     if (busy || !value || (exists && lockout.locked) || ceremony.step !== 'password') return
@@ -87,11 +108,12 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
         await unlockSafe(value)
         recordUnlockSuccess('safe')
         lockout.refresh()
+        afterPasswordOk()
       } else {
         await createSafe(value)
         markSafePin8()
+        beginCeremony()
       }
-      beginCeremony()
     } catch {
       if (exists) {
         recordUnlockFailure('safe')
@@ -131,7 +153,7 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
       recordUnlockSuccess('safe')
       lockout.refresh()
       markVaultFaceDone()
-      beginCeremony()
+      afterPasswordOk()
     } catch {
       recordUnlockFailure('safe')
       lockout.refresh()
@@ -203,10 +225,8 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
   }, [ceremony.step, ceremony.entered])
 
   useEffect(() => {
-    if (!ceremony.entered || enteredRef.current) return
-    enteredRef.current = true
-    appendVaultLog('enter')
-    onUnlockRef.current()
+    if (!ceremony.entered) return
+    enterVault()
   }, [ceremony.entered])
 
   const continueFace = () => {

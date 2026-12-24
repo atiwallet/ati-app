@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
@@ -8,6 +8,8 @@ import {
   readMnemonic,
   readPassphrase,
   unlock as unlockVault,
+  unlockWatch,
+  vaultIsWatch,
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
@@ -21,18 +23,17 @@ import { useI18n } from './components/I18nProvider'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
-import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
 import DecoyOffer from './pages/DecoyOffer'
 import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner'
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
-type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'decoy' | 'unlocked'
+type Phase = 'locked' | 'create' | 'restore' | 'watch' | 'backup' | 'decoy' | 'unlocked'
 
 function App() {
   const { t } = useI18n()
-  const [phase, setPhase] = useState<Phase>('splash')
+  const [phase, setPhase] = useState<Phase>(() => (load('main') ? 'locked' : 'create'))
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
   const backupPinRef = useRef('')
@@ -67,11 +68,14 @@ function App() {
     setPhase('decoy')
   }
 
-  const afterSplash = useCallback(() => {
-    setPhase(load('main') ? 'locked' : 'create')
-  }, [])
-
   const openVault = async (vault: Vault, pw: string, kind: ActiveVaultKind = 'main') => {
+    if (vaultIsWatch(vault)) {
+      const watched = await unlockWatch(vault, pw)
+      clearAccount()
+      setMnemonicSession(null)
+      setAddress(watched)
+      return null
+    }
     ensureDefaultEvmSlot()
     const addressIndex = readActiveEvmIndex()
     const account = await unlockVault(vault, pw, addressIndex)
@@ -146,15 +150,20 @@ function App() {
     )
   }
 
-  if (phase === 'splash') {
-    return <>{banners}<Splash onDone={afterSplash} /></>
-  }
-
-  if (phase === 'create') {
+  if (phase === 'create' || phase === 'restore' || phase === 'watch') {
+    const restoreOnly = phase === 'restore'
+    const watchOnly = phase === 'watch'
     return (
       <>
         {banners}
         <CreateWallet
+          restoreOnly={restoreOnly}
+          watchOnly={watchOnly}
+          onCancelRestore={restoreOnly || watchOnly ? () => setPhase(load('main') ? 'locked' : 'create') : undefined}
+          onWatchReady={async ({ vault, pin }) => {
+            await openVault(vault, pin)
+            enterHome()
+          }}
           onMnemonicReady={async ({ vault, mnemonic, pin }) => {
             backupPinRef.current = pin
             await openVault(vault, pin)
@@ -199,35 +208,39 @@ function App() {
   return (
     <>
       {banners}
-      <Lock onUnlock={async (pw) => {
-        let vault = load('main') as Vault | null
-        if (!vault) {
-          const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
-          const created = await createVault(pw, 0, mode)
-          vault = created.vault
-          save('main', vault)
-          markAuthMode(mode)
-          markNeedsBackup('main')
-        }
-        try {
-          await openVault(vault, pw, 'main')
-        } catch (error) {
-          const decoy = loadDecoy()
-          if (!decoy) throw error
-          await openVault(decoy, pw, 'decoy')
+      <Lock
+        onRestoreMnemonic={() => setPhase('restore')}
+        onWatchLogin={() => setPhase('watch')}
+        onUnlock={async (pw) => {
+          let vault = load('main') as Vault | null
+          if (!vault) {
+            const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
+            const created = await createVault(pw, 0, mode)
+            vault = created.vault
+            save('main', vault)
+            markAuthMode(mode)
+            markNeedsBackup('main')
+          }
+          try {
+            await openVault(vault, pw, 'main')
+          } catch (error) {
+            const decoy = loadDecoy()
+            if (!decoy) throw error
+            await openVault(decoy, pw, 'decoy')
+            enterHome()
+            return
+          }
+          if (!vaultIsWatch(vault) && vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
+            markMnemonicShownOnce('main')
+            const phrase = await readMnemonic(vault, pw)
+            backupPinRef.current = pw
+            setWords(splitMnemonic(phrase))
+            setPhase('backup')
+            return
+          }
           enterHome()
-          return
-        }
-        if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
-          markMnemonicShownOnce('main')
-          const phrase = await readMnemonic(vault, pw)
-          backupPinRef.current = pw
-          setWords(splitMnemonic(phrase))
-          setPhase('backup')
-          return
-        }
-        enterHome()
-      }} />
+        }}
+      />
     </>
   )
 }

@@ -6,15 +6,12 @@ import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
-import '@fontsource/inter/900.css'
-import '@fontsource/cormorant-garamond/500.css'
 import '@fontsource/cormorant-garamond/600.css'
-import '@fontsource/cormorant-garamond/700.css'
 import './index.css'
 import App from './App.tsx'
 import CrashFallback, { CrashProbe } from './components/CrashFallback'
 import { I18nProvider } from './components/I18nProvider'
-import { applyLang, loadLang } from './lib/i18n'
+import { applyLang, ensureLangPack, loadLang } from './lib/i18n'
 import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
 import { persistStorage, registerWorker } from './lib/pwa'
@@ -28,7 +25,12 @@ registerWorker()
 initSentry()
 applyTheme(loadTheme())
 applyQuantum(loadQuantum())
-applyLang(loadLang())
+const bootLang = loadLang()
+applyLang(bootLang)
+void ensureLangPack(bootLang)
+void import('./pages/Transfer')
+void import('./pages/SafeGate')
+void import('./pages/Safe')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

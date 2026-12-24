@@ -1,5 +1,5 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { applyLang, loadLang, saveLang, translate, type Lang, type MsgKey } from '../lib/i18n'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { applyLang, ensureLangPack, loadLang, saveLang, translate, type Lang, type MsgKey } from '../lib/i18n'
 
 type I18nValue = {
   lang: Lang
@@ -15,16 +15,30 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     applyLang(initial)
     return initial
   })
+  const [packTick, setPackTick] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    void ensureLangPack(lang).then(() => {
+      if (!cancelled) setPackTick(tick => tick + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
 
   const value = useMemo<I18nValue>(() => ({
     lang,
     setLang: next => {
       saveLang(next)
       applyLang(next)
-      setLangState(next)
+      void ensureLangPack(next).then(() => setLangState(next))
     },
-    t: (key, vars) => translate(lang, key, vars),
-  }), [lang])
+    t: (key, vars) => {
+      void packTick
+      return translate(lang, key, vars)
+    },
+  }), [lang, packTick])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

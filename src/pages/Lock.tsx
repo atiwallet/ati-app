@@ -6,7 +6,15 @@ import { useLockout } from '../components/useLockout'
 import { lockoutMessage, recordUnlockFailure, recordUnlockSuccess } from '../lib/lockout'
 import { isPinMode } from '../lib/pin'
 
-export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<void> }) {
+export default function Lock({
+  onUnlock,
+  onRestoreMnemonic,
+  onWatchLogin,
+}: {
+  onUnlock: (pw: string) => Promise<void>
+  onRestoreMnemonic?: () => void
+  onWatchLogin?: () => void
+}) {
   const { t } = useI18n()
   const pinMode = isPinMode()
   const lockout = useLockout('main')
@@ -55,6 +63,16 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
           <button className="lock-btn" type="button" disabled={busy || lockout.locked || !pw} onClick={() => void submit()}>
             {t('unlock')}
           </button>
+          {onRestoreMnemonic ? (
+            <button className="create-mode-toggle lock-restore" type="button" onClick={onRestoreMnemonic}>
+              {t('loginWithMnemonic')}
+            </button>
+          ) : null}
+          {onWatchLogin ? (
+            <button className="create-mode-toggle lock-restore" type="button" onClick={onWatchLogin}>
+              {t('loginWatchWallet')}
+            </button>
+          ) : null}
           <button
             className="lock-reset"
             type="button"
@@ -96,6 +114,16 @@ export default function Lock({ onUnlock }: { onUnlock: (pw: string) => Promise<v
         {status && !lockout.locked ? <div className="lock-err pin-err">{status}</div> : null}
       </div>
       <p className="pin-foot">{t('keepPasswordSafe')}</p>
+      {onRestoreMnemonic ? (
+        <button className="create-mode-toggle pin-restore" type="button" onClick={onRestoreMnemonic}>
+          {t('loginWithMnemonic')}
+        </button>
+      ) : null}
+      {onWatchLogin ? (
+        <button className="create-mode-toggle pin-restore" type="button" onClick={onWatchLogin}>
+          {t('loginWatchWallet')}
+        </button>
+      ) : null}
       <button
         className="lock-reset pin-reset"
         type="button"
