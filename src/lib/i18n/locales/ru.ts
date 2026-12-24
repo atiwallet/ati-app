@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Разблокировать кошелёк",
     "importWallet": "Импортировать кошелёк",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Введите фразу из 12 или 24 слов этого или другого кошелька, затем задайте пароль разблокировки для этого устройства.",
     "setPin": "Задать 4-значный пароль",
     "confirmPin": "Подтвердить 4-значный пароль",
     "enterPin": "Введите 4-значный пароль",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Восстановите кошелёк мнемоникой или закрытым ключом, затем задайте пароль.",
     "mnemonicPhrase": "Мнемоника",
     "privateKey": "Закрытый ключ",
-    "mnemonicPlaceholder": "Введите мнемонику из 12 слов",
+    "mnemonicPlaceholder": "Введите фразу восстановления из 12 или 24 слов",
     "privateKeyPlaceholder": "Закрытый ключ из 64 символов, 0x необязателен",
     "invalidMnemonic": "Недействительная мнемоника",
     "invalidPrivateKey": "Недействительный закрытый ключ",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Переводы скоро появятся",
     "transfer": "Перевод",
     "quantumTunnel": "Квантовый туннель",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Войти в кошелёк только для просмотра",
+    "loginWatchLead": "Введите адрес, чтобы смотреть баланс и получать. Кошелёк просмотра не может отправлять.",
+    "watchAddressPlaceholder": "Адрес EVM, Bitcoin или Solana",
+    "invalidWatchAddress": "Введите корректный адрес EVM, Bitcoin или Solana",
+    "watchWalletBadge": "Только просмотр",
+    "watchCannotSend": "Это кошелёк только для просмотра. Баланс можно смотреть и получать, отправлять нельзя.",
+    "replaceWalletWarning": "Вход заменит кошелёк, который сейчас сохранён на этом устройстве."
+}
 
 export default pack

@@ -32,6 +32,8 @@ import HeaderLogo from '../components/HeaderLogo'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
 import { getActiveVaultKind } from '../lib/session'
+import { load } from '../lib/store'
+import { vaultIsWatch, type Vault } from '../lib/vault'
 import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
 type SheetKind = 'settle' | null
@@ -112,6 +114,8 @@ export default function Home({
     return 'home'
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
+  const [watchSendBlocked, setWatchSendBlocked] = useState(false)
+  const watchOnly = vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null)
   const [lazyReady, setLazyReady] = useState({
     transfer: false,
     safeGate: false,
@@ -146,6 +150,14 @@ export default function Home({
       return
     }
     try {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault) && vault?.watchKind !== 'evm') {
+        if (id === requestId.current) {
+          setBalances(EMPTY_BALANCES)
+          setBalanceOffline(false)
+        }
+        return
+      }
       const next = await fetchHomeBalances(activeAddress(address), controller.signal)
       if (id !== requestId.current || controller.signal.aborted) return
       if (!next.ok) {
@@ -186,6 +198,11 @@ export default function Home({
 
   useEffect(() => {
     let cancelled = false
+    const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+    if (vaultIsWatch(vault) && vault?.watchKind !== 'evm') {
+      setRpcWarning(null)
+      return
+    }
     void verifyDualRpcReads(activeAddress(address), {
       forceMismatch: readRpcMismatchDemoFlag(),
     }).then(result => {
@@ -311,11 +328,21 @@ export default function Home({
       return
     }
     if (label === t('send')) {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault)) {
+        setWatchSendBlocked(true)
+        return
+      }
       setTransferBack('home')
       setView('transfer')
       return
     }
     if (label === t('swap')) {
+      const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
+      if (vaultIsWatch(vault)) {
+        setWatchSendBlocked(true)
+        return
+      }
       setSettleTab('swap')
       setSheet('settle')
       return
@@ -363,6 +390,14 @@ export default function Home({
           onDismiss={() => setRpcWarning(null)}
         />
       ) : null}
+      {watchSendBlocked ? (
+        <SecurityBanner
+          tone="yellow"
+          text={t('watchCannotSend')}
+          testId="watch-send-banner"
+          onDismiss={() => setWatchSendBlocked(false)}
+        />
+      ) : null}
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">
@@ -381,6 +416,7 @@ export default function Home({
                 {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
               </span>
               {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
+              {watchOnly ? <span className="decoy-badge">{t('watchWalletBadge')}</span> : null}
               {canUseEvmAccounts() ? <Caret size={12} /> : null}
             </button>
           </div>

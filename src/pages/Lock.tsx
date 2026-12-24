@@ -9,9 +9,11 @@ import { isPinMode } from '../lib/pin'
 export default function Lock({
   onUnlock,
   onRestoreMnemonic,
+  onWatchLogin,
 }: {
   onUnlock: (pw: string) => Promise<void>
   onRestoreMnemonic?: () => void
+  onWatchLogin?: () => void
 }) {
   const { t } = useI18n()
   const pinMode = isPinMode()
@@ -66,6 +68,11 @@ export default function Lock({
               {t('loginWithMnemonic')}
             </button>
           ) : null}
+          {onWatchLogin ? (
+            <button className="create-mode-toggle lock-restore" type="button" onClick={onWatchLogin}>
+              {t('loginWatchWallet')}
+            </button>
+          ) : null}
           <button
             className="lock-reset"
             type="button"
@@ -110,6 +117,11 @@ export default function Lock({
       {onRestoreMnemonic ? (
         <button className="create-mode-toggle pin-restore" type="button" onClick={onRestoreMnemonic}>
           {t('loginWithMnemonic')}
+        </button>
+      ) : null}
+      {onWatchLogin ? (
+        <button className="create-mode-toggle pin-restore" type="button" onClick={onWatchLogin}>
+          {t('loginWatchWallet')}
         </button>
       ) : null}
       <button

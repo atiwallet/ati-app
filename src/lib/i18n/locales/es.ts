@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Desbloquear billetera",
     "importWallet": "Importar billetera",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Introduce una frase de 12 o 24 palabras de esta u otra billetera y luego establece una contraseña de desbloqueo para este dispositivo.",
     "setPin": "Establecer contraseña de 4 dígitos",
     "confirmPin": "Confirmar contraseña de 4 dígitos",
     "enterPin": "Introduce la contraseña de 4 dígitos",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Restaura una billetera con un mnemónico o una clave privada y luego establece tu contraseña.",
     "mnemonicPhrase": "Frase mnemónica",
     "privateKey": "Clave privada",
-    "mnemonicPlaceholder": "Introduce el mnemónico de 12 palabras",
+    "mnemonicPlaceholder": "Introduce una frase de recuperación de 12 o 24 palabras",
     "privateKeyPlaceholder": "Clave privada de 64 caracteres, 0x opcional",
     "invalidMnemonic": "Mnemónico no válido",
     "invalidPrivateKey": "Clave privada no válida",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Las transferencias llegarán pronto",
     "transfer": "Transferencia",
     "quantumTunnel": "Túnel cuántico",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Entrar con billetera de solo observación",
+    "loginWatchLead": "Introduce una dirección para ver el saldo y recibir. Una billetera de observación no puede enviar.",
+    "watchAddressPlaceholder": "Dirección EVM, Bitcoin o Solana",
+    "invalidWatchAddress": "Introduce una dirección EVM, Bitcoin o Solana válida",
+    "watchWalletBadge": "Solo observación",
+    "watchCannotSend": "Esta es una billetera de solo observación. Puede ver saldo y recibir, pero no enviar.",
+    "replaceWalletWarning": "Al iniciar sesión se reemplaza la billetera guardada en este dispositivo."
+}
 
 export default pack

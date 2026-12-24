@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Desbloquear carteira",
     "importWallet": "Importar carteira",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Digite uma frase de 12 ou 24 palavras desta ou de outra carteira e depois defina uma senha de desbloqueio para este dispositivo.",
     "setPin": "Definir senha de 4 dígitos",
     "confirmPin": "Confirmar senha de 4 dígitos",
     "enterPin": "Digite a senha de 4 dígitos",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Restaure uma carteira com um mnemônico ou uma chave privada e depois defina sua senha.",
     "mnemonicPhrase": "Frase mnemônica",
     "privateKey": "Chave privada",
-    "mnemonicPlaceholder": "Digite o mnemônico de 12 palavras",
+    "mnemonicPlaceholder": "Digite uma frase de recuperação de 12 ou 24 palavras",
     "privateKeyPlaceholder": "Chave privada de 64 caracteres, 0x opcional",
     "invalidMnemonic": "Mnemônico inválido",
     "invalidPrivateKey": "Chave privada inválida",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Transferências em breve",
     "transfer": "Transferência",
     "quantumTunnel": "Túnel quântico",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Entrar com carteira só de observação",
+    "loginWatchLead": "Digite um endereço para ver o saldo e receber. Uma carteira de observação não pode enviar.",
+    "watchAddressPlaceholder": "Endereço EVM, Bitcoin ou Solana",
+    "invalidWatchAddress": "Digite um endereço EVM, Bitcoin ou Solana válido",
+    "watchWalletBadge": "Só observação",
+    "watchCannotSend": "Esta é uma carteira só de observação. Pode ver saldo e receber, mas não enviar.",
+    "replaceWalletWarning": "Entrar substitui a carteira atualmente salva neste dispositivo."
+}
 
 export default pack

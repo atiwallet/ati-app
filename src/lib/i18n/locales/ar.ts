@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "فتح المحفظة",
     "importWallet": "استيراد محفظة",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "أدخل عبارة استرداد من 12 أو 24 كلمة من هذه المحفظة أو أي محفظة أخرى، ثم عيّن كلمة مرور لفتح هذا الجهاز.",
     "setPin": "تعيين كلمة مرور من 4 أرقام",
     "confirmPin": "تأكيد كلمة المرور المكونة من 4 أرقام",
     "enterPin": "أدخل كلمة المرور المكونة من 4 أرقام",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "استعد المحفظة بعبارة الاسترداد أو المفتاح الخاص ثم عيّن كلمة المرور.",
     "mnemonicPhrase": "عبارة الاسترداد",
     "privateKey": "المفتاح الخاص",
-    "mnemonicPlaceholder": "أدخل عبارة الاسترداد المكونة من 12 كلمة",
+    "mnemonicPlaceholder": "أدخل عبارة استرداد من 12 أو 24 كلمة",
     "privateKeyPlaceholder": "مفتاح خاص من 64 حرفًا، 0x اختياري",
     "invalidMnemonic": "عبارة الاسترداد غير صالحة",
     "invalidPrivateKey": "المفتاح الخاص غير صالح",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "التحويلات قريبًا",
     "transfer": "تحويل",
     "quantumTunnel": "نفق الكم",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "تسجيل الدخول بمحفظة للمراقبة فقط",
+    "loginWatchLead": "أدخل عنوانًا لعرض الرصيد والاستلام. محفظة المراقبة لا يمكنها الإرسال.",
+    "watchAddressPlaceholder": "عنوان EVM أو بيتكوين أو سولانا",
+    "invalidWatchAddress": "أدخل عنوان EVM أو بيتكوين أو سولانا صالحًا",
+    "watchWalletBadge": "مراقبة فقط",
+    "watchCannotSend": "هذه محفظة للمراقبة فقط. يمكن عرض الرصيد والاستلام، ولا يمكن الإرسال.",
+    "replaceWalletWarning": "تسجيل الدخول يستبدل المحفظة المحفوظة حاليًا على هذا الجهاز."
+}
 
 export default pack

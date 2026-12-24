@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "ปลดล็อกกระเป๋า",
     "importWallet": "นำเข้ากระเป๋า",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "ใส่ชุดคำกู้คืน 12 หรือ 24 คำจากกระเป๋านี้หรือกระเป๋าอื่น แล้วตั้งรหัสปลดล็อกสำหรับอุปกรณ์นี้",
     "setPin": "ตั้งรหัสผ่าน 4 หลัก",
     "confirmPin": "ยืนยันรหัสผ่าน 4 หลัก",
     "enterPin": "ใส่รหัสผ่าน 4 หลัก",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "กู้กระเป๋าด้วยวลีกู้คืนหรือคีย์ส่วนตัว แล้วตั้งรหัสผ่าน",
     "mnemonicPhrase": "วลีกู้คืน",
     "privateKey": "คีย์ส่วนตัว",
-    "mnemonicPlaceholder": "ใส่วลีกู้คืน 12 คำ",
+    "mnemonicPlaceholder": "ใส่ชุดคำกู้คืน 12 หรือ 24 คำ",
     "privateKeyPlaceholder": "คีย์ส่วนตัว 64 ตัวอักษร ใส่ 0x ได้",
     "invalidMnemonic": "วลีกู้คืนไม่ถูกต้อง",
     "invalidPrivateKey": "คีย์ส่วนตัวไม่ถูกต้อง",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "การโอนจะเปิดเร็ว ๆ นี้",
     "transfer": "โอน",
     "quantumTunnel": "อุโมงค์ควอนตัม",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "เข้าสู่ระบบด้วยกระเป๋าเฝ้าดู",
+    "loginWatchLead": "ใส่ที่อยู่เพื่อดูยอดและรับสินทรัพย์ กระเป๋าเฝ้าดูไม่สามารถส่งได้",
+    "watchAddressPlaceholder": "ที่อยู่ EVM, Bitcoin หรือ Solana",
+    "invalidWatchAddress": "กรอกที่อยู่ EVM, Bitcoin หรือ Solana ที่ถูกต้อง",
+    "watchWalletBadge": "เฝ้าดูอย่างเดียว",
+    "watchCannotSend": "นี่คือกระเป๋าเฝ้าดู ดูยอดและรับได้ แต่ส่งไม่ได้",
+    "replaceWalletWarning": "การเข้าสู่ระบบจะแทนที่กระเป๋าที่บันทึกไว้ในอุปกรณ์นี้"
+}
 
 export default pack

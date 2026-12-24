@@ -10,11 +10,12 @@ import {
 } from '../lib/mnemonic'
 import { isCustomPassword, markAuthMode, type AuthMode } from '../lib/pin'
 import { passphraseReady } from '../lib/passphrase'
-import { save } from '../lib/store'
+import { load, save } from '../lib/store'
 import {
   createVault,
   createVaultFromMnemonic,
   createVaultFromPrivateKey,
+  createWatchVault,
   readMnemonic,
   type Vault,
 } from '../lib/vault'
@@ -32,6 +33,9 @@ type Step =
   | 'import'
   | 'import-secret'
   | 'import-confirm'
+  | 'watch'
+  | 'watch-secret'
+  | 'watch-confirm'
 
 type Props = {
   onMnemonicReady: (payload: { vault: Vault; mnemonic: string; pin: string }) => void
@@ -39,7 +43,9 @@ type Props = {
   onImportReady: (payload: { vault: Vault; pin: string }) => void
   /** From lock screen: import mnemonic / private key into this device. */
   restoreOnly?: boolean
+  watchOnly?: boolean
   onCancelRestore?: () => void
+  onWatchReady?: (payload: { vault: Vault; pin: string }) => void
 }
 
 const HARDWARE = ['Ledger', 'OneKey', 'Keystone'] as const
@@ -65,10 +71,14 @@ export default function CreateWallet({
   onIcloudReady,
   onImportReady,
   restoreOnly = false,
+  watchOnly = false,
   onCancelRestore,
+  onWatchReady,
 }: Props) {
   const { t } = useI18n()
-  const [step, setStep] = useState<Step>(restoreOnly ? 'import' : 'secret')
+  const [step, setStep] = useState<Step>(watchOnly ? 'watch' : restoreOnly ? 'import' : 'secret')
+  const [watchAddress, setWatchAddress] = useState('')
+  const replacingWallet = Boolean(load('main'))
   const [authMode, setAuthMode] = useState<AuthMode>('pin4')
   const [secret, setSecret] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -181,6 +191,29 @@ export default function CreateWallet({
     resetSecret()
   }
 
+  const finishWatch = async () => {
+    if (busy) return
+    const { parseWatchAddress } = await import('../lib/watchAddress')
+    const parsed = parseWatchAddress(watchAddress)
+    if (!parsed) {
+      setErr(t('invalidWatchAddress'))
+      setBusy(false)
+      return
+    }
+    setBusy(true)
+    setErr('')
+    try {
+      const nextVault = await createWatchVault(parsed.kind, parsed.address, secret, authMode)
+      save('main', nextVault)
+      markAuthMode(authMode)
+      markBackupDone('main')
+      onWatchReady?.({ vault: nextVault, pin: secret })
+    } catch {
+      setErr(t('createFailed'))
+      setBusy(false)
+    }
+  }
+
   const finishImport = async () => {
     if (busy) return
     setBusy(true)
@@ -229,11 +262,12 @@ export default function CreateWallet({
           >
             <BackIcon />
           </button>
-          <h1>{restoreOnly ? t('loginWithMnemonic') : t('importWallet')}</h1>
+          <h1>{importKind === 'mnemonic' ? t('loginWithMnemonic') : t('importWallet')}</h1>
           <LanguagePicker compact />
         </header>
         <div className="gate-card create-follow">
-          <p className="create-lead">{restoreOnly ? t('loginWithMnemonicLead') : t('importLead')}</p>
+          <p className="create-lead">{importKind === 'mnemonic' ? t('loginWithMnemonicLead') : t('importLead')}</p>
+          {replacingWallet ? <p className="create-lead">{t('replaceWalletWarning')}</p> : null}
           <div className="import-tabs" role="tablist">
             <button
               type="button"
@@ -408,6 +442,173 @@ export default function CreateWallet({
               setConfirm('')
               setErr('')
               setStep('import-secret')
+            }}
+          >
+            {passwordMode ? t('usePin') : t('useCustomPassword')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'watch') {
+    return (
+      <div className="create-flow">
+        <header className="pin-top">
+          <button
+            type="button"
+            className="pin-back"
+            onClick={() => (watchOnly || restoreOnly ? onCancelRestore?.() : setStep('secret'))}
+            aria-label={t('back')}
+          >
+            <BackIcon />
+          </button>
+          <h1>{t('loginWatchWallet')}</h1>
+          <LanguagePicker compact />
+        </header>
+        <div className="gate-card create-follow">
+          <p className="create-lead">{t('loginWatchLead')}</p>
+          {replacingWallet ? <p className="create-lead">{t('replaceWalletWarning')}</p> : null}
+          <input
+            className={`lock-input${err ? ' is-err' : ''}`}
+            value={watchAddress}
+            onChange={e => { setWatchAddress(e.target.value); setErr('') }}
+            placeholder={t('watchAddressPlaceholder')}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {err ? <div className="lock-err">{err}</div> : null}
+          <button
+            className="lock-btn"
+            type="button"
+            disabled={!watchAddress.trim()}
+            onClick={() => {
+              void import('../lib/watchAddress').then(({ parseWatchAddress }) => {
+                if (!parseWatchAddress(watchAddress)) {
+                  setErr(t('invalidWatchAddress'))
+                  return
+                }
+                setSecret('')
+                setConfirm('')
+                setErr('')
+                setStep('watch-secret')
+              })
+            }}
+          >
+            {t('next')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'watch-secret' || step === 'watch-confirm') {
+    const confirming = step === 'watch-confirm'
+    const passwordMode = authMode === 'password'
+    return (
+      <div className="pin-screen">
+        <header className="pin-top">
+          <button
+            type="button"
+            className="pin-back"
+            onClick={() => {
+              setErr('')
+              if (confirming) {
+                setConfirm('')
+                setStep('watch-secret')
+                return
+              }
+              setStep('watch')
+            }}
+            aria-label={t('back')}
+          >
+            <BackIcon />
+          </button>
+          <h1>{t('loginWatchWallet')}</h1>
+          <LanguagePicker compact />
+        </header>
+        <div className="pin-body">
+          <h2 className="pin-heading">
+            {passwordMode
+              ? (confirming ? t('confirmCustomPassword') : t('setCustomPassword'))
+              : (confirming ? t('confirmPin') : t('setPin'))}
+          </h2>
+          {passwordMode ? (
+            <div className="create-pass-wrap">
+              <input
+                className={`lock-input create-pass${err ? ' is-err' : ''}`}
+                type="password"
+                value={confirming ? confirm : secret}
+                onChange={e => {
+                  setErr('')
+                  if (confirming) setConfirm(e.target.value)
+                  else setSecret(e.target.value)
+                }}
+                placeholder={confirming ? t('customPasswordAgain') : t('customPasswordPlaceholder')}
+                autoComplete="new-password"
+              />
+              <button
+                className="lock-btn"
+                type="button"
+                disabled={busy || (confirming ? !confirm : !secret)}
+                onClick={() => {
+                  if (!confirming) {
+                    if (!isCustomPassword(secret)) {
+                      setErr(t('customPasswordMin'))
+                      return
+                    }
+                    setConfirm('')
+                    setStep('watch-confirm')
+                    return
+                  }
+                  if (confirm !== secret) {
+                    setErr(t('passwordsMismatch'))
+                    setConfirm('')
+                    return
+                  }
+                  void finishWatch()
+                }}
+              >
+                {confirming ? t('confirm') : t('next')}
+              </button>
+            </div>
+          ) : (
+            <PinPad
+              value={confirming ? confirm : secret}
+              error={Boolean(err)}
+              disabled={busy}
+              onChange={value => {
+                setErr('')
+                if (confirming) {
+                  setConfirm(value)
+                  if (value.length === 4) {
+                    if (value !== secret) {
+                      setErr(t('passwordsMismatch'))
+                      setConfirm('')
+                      return
+                    }
+                    void finishWatch()
+                  }
+                  return
+                }
+                setSecret(value)
+                if (value.length === 4) {
+                  setConfirm('')
+                  setStep('watch-confirm')
+                }
+              }}
+            />
+          )}
+          {err ? <div className="lock-err pin-err">{err}</div> : null}
+          <button
+            className="create-mode-toggle"
+            type="button"
+            onClick={() => {
+              setAuthMode(passwordMode ? 'pin4' : 'password')
+              setSecret('')
+              setConfirm('')
+              setErr('')
+              setStep('watch-secret')
             }}
           >
             {passwordMode ? t('usePin') : t('useCustomPassword')}
@@ -797,17 +998,31 @@ export default function CreateWallet({
           {passwordMode ? t('usePin') : t('useCustomPassword')}
         </button>
         {!confirming ? (
-          <button
-            className="create-mode-toggle"
-            type="button"
-            onClick={() => {
-              setErr('')
-              setImportSecret('')
-              setStep('import')
-            }}
-          >
-            {t('importWallet')}
-          </button>
+          <>
+            <button
+              className="create-mode-toggle"
+              type="button"
+              onClick={() => {
+                setErr('')
+                setImportSecret('')
+                setImportKind('mnemonic')
+                setStep('import')
+              }}
+            >
+              {t('loginWithMnemonic')}
+            </button>
+            <button
+              className="create-mode-toggle"
+              type="button"
+              onClick={() => {
+                setErr('')
+                setWatchAddress('')
+                setStep('watch')
+              }}
+            >
+              {t('loginWatchWallet')}
+            </button>
+          </>
         ) : null}
       </div>
       <p className="pin-foot">{t('keepPasswordSafe')}</p>

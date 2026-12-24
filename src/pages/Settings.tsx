@@ -30,6 +30,9 @@ import VaultList from './VaultList'
 import AddressBook from './AddressBook'
 import TokenApprovals from './TokenApprovals'
 import MoreDefensePanel from '../components/MoreDefensePanel'
+import { getActiveVaultKind } from '../lib/session'
+import { load } from '../lib/store'
+import { vaultIsWatch, type Vault } from '../lib/vault'
 
 type Props = {
   onBack: () => void
@@ -188,14 +191,20 @@ export default function Settings({
             <span className="settings-row-label">{t('vaultList')}</span>
             <Caret size={14} />
           </button>
-          <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
-            <span className="settings-row-label">{t('backupMnemonic')}</span>
-            <Caret size={14} />
-          </button>
-          <button type="button" className="settings-row" onClick={() => setPage('private-key')}>
-            <span className="settings-row-label">{t('exportPrivateKey')}</span>
-            <Caret size={14} />
-          </button>
+          {vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null) ? (
+            <p className="settings-hint">{t('watchCannotSend')}</p>
+          ) : (
+            <>
+              <button type="button" className="settings-row" onClick={() => setPage('backup-main')}>
+                <span className="settings-row-label">{t('backupMnemonic')}</span>
+                <Caret size={14} />
+              </button>
+              <button type="button" className="settings-row" onClick={() => setPage('private-key')}>
+                <span className="settings-row-label">{t('exportPrivateKey')}</span>
+                <Caret size={14} />
+              </button>
+            </>
+          )}
           <button type="button" className="settings-row" onClick={() => setPage('hide-tunnel')}>
             <span className="settings-row-label">{t('hideTunnel')}</span>
             <Caret size={14} />

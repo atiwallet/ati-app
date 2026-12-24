@@ -8,6 +8,8 @@ import {
   readMnemonic,
   readPassphrase,
   unlock as unlockVault,
+  unlockWatch,
+  vaultIsWatch,
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
@@ -27,7 +29,7 @@ import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
-type Phase = 'locked' | 'create' | 'restore' | 'backup' | 'decoy' | 'unlocked'
+type Phase = 'locked' | 'create' | 'restore' | 'watch' | 'backup' | 'decoy' | 'unlocked'
 
 function App() {
   const { t } = useI18n()
@@ -67,6 +69,13 @@ function App() {
   }
 
   const openVault = async (vault: Vault, pw: string, kind: ActiveVaultKind = 'main') => {
+    if (vaultIsWatch(vault)) {
+      const watched = await unlockWatch(vault, pw)
+      clearAccount()
+      setMnemonicSession(null)
+      setAddress(watched)
+      return null
+    }
     ensureDefaultEvmSlot()
     const addressIndex = readActiveEvmIndex()
     const account = await unlockVault(vault, pw, addressIndex)
@@ -141,14 +150,20 @@ function App() {
     )
   }
 
-  if (phase === 'create' || phase === 'restore') {
+  if (phase === 'create' || phase === 'restore' || phase === 'watch') {
     const restoreOnly = phase === 'restore'
+    const watchOnly = phase === 'watch'
     return (
       <>
         {banners}
         <CreateWallet
           restoreOnly={restoreOnly}
-          onCancelRestore={restoreOnly ? () => setPhase('locked') : undefined}
+          watchOnly={watchOnly}
+          onCancelRestore={restoreOnly || watchOnly ? () => setPhase(load('main') ? 'locked' : 'create') : undefined}
+          onWatchReady={async ({ vault, pin }) => {
+            await openVault(vault, pin)
+            enterHome()
+          }}
           onMnemonicReady={async ({ vault, mnemonic, pin }) => {
             backupPinRef.current = pin
             await openVault(vault, pin)
@@ -195,6 +210,7 @@ function App() {
       {banners}
       <Lock
         onRestoreMnemonic={() => setPhase('restore')}
+        onWatchLogin={() => setPhase('watch')}
         onUnlock={async (pw) => {
           let vault = load('main') as Vault | null
           if (!vault) {
@@ -214,7 +230,7 @@ function App() {
             enterHome()
             return
           }
-          if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
+          if (!vaultIsWatch(vault) && vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
             markMnemonicShownOnce('main')
             const phrase = await readMnemonic(vault, pw)
             backupPinRef.current = pw

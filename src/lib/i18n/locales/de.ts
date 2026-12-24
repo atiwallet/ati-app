@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Wallet entsperren",
     "importWallet": "Wallet importieren",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Gib eine 12- oder 24-Wort-Wiederherstellungsphrase dieser oder einer anderen Wallet ein und lege dann ein Entsperrpasswort für dieses Gerät fest.",
     "setPin": "4-stelliges Passwort festlegen",
     "confirmPin": "4-stelliges Passwort bestätigen",
     "enterPin": "4-stelliges Passwort eingeben",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Stellen Sie eine Wallet mit Mnemonic oder privatem Schlüssel wieder her und legen Sie dann Ihr Passwort fest.",
     "mnemonicPhrase": "Mnemonic",
     "privateKey": "Privater Schlüssel",
-    "mnemonicPlaceholder": "12-Wort-Mnemonic eingeben",
+    "mnemonicPlaceholder": "12- oder 24-Wort-Wiederherstellungsphrase eingeben",
     "privateKeyPlaceholder": "64-stelliger privater Schlüssel, 0x optional",
     "invalidMnemonic": "Ungültige Mnemonic",
     "invalidPrivateKey": "Ungültiger privater Schlüssel",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Überweisungen folgen",
     "transfer": "Überweisung",
     "quantumTunnel": "Quantentunnel",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Mit Beobachtungs-Wallet anmelden",
+    "loginWatchLead": "Adresse eingeben, um Guthaben zu sehen und zu empfangen. Eine Beobachtungs-Wallet kann nicht senden.",
+    "watchAddressPlaceholder": "EVM-, Bitcoin- oder Solana-Adresse",
+    "invalidWatchAddress": "Gültige EVM-, Bitcoin- oder Solana-Adresse eingeben",
+    "watchWalletBadge": "Nur beobachten",
+    "watchCannotSend": "Dies ist eine Beobachtungs-Wallet. Guthaben und Empfang sind möglich, Senden nicht.",
+    "replaceWalletWarning": "Die Anmeldung ersetzt die derzeit auf diesem Gerät gespeicherte Wallet."
+}
 
 export default pack

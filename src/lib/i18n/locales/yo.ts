@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Ṣí apamọ́wọ́",
     "importWallet": "Kó apamọ́wọ́ wọlé",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Tẹ gbolohun ìmúpadà ọ̀rọ̀ 12 tàbí 24 ti àpamọ́wọ́ yìí tàbí òmíràn, lẹ́yìn náà ṣeto ọ̀rọ̀ aṣínà ṣíṣí fún ẹ̀rọ yìí.",
     "setPin": "Ṣeto ọ̀rọ̀ aṣínà oni-nọ́mbà mẹ́rin",
     "confirmPin": "Jẹ́rìí ọ̀rọ̀ aṣínà oni-nọ́mbà mẹ́rin",
     "enterPin": "Tẹ ọ̀rọ̀ aṣínà oni-nọ́mbà mẹ́rin",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Mu apamọ́wọ́ padà pẹ̀lú mnemonic tàbí bọtìnì ìkọ̀kọ̀, kí o sì ṣeto ọ̀rọ̀ aṣínà.",
     "mnemonicPhrase": "Gbólóhùn mnemonic",
     "privateKey": "Bọtìnì ìkọ̀kọ̀",
-    "mnemonicPlaceholder": "Tẹ mnemonic ọ̀rọ̀ 12",
+    "mnemonicPlaceholder": "Tẹ gbolohun ìmúpadà ọ̀rọ̀ 12 tàbí 24",
     "privateKeyPlaceholder": "Bọtìnì ìkọ̀kọ̀ àmì 64, 0x jẹ́ àṣàyàn",
     "invalidMnemonic": "Mnemonic kò tọ́",
     "invalidPrivateKey": "Bọtìnì ìkọ̀kọ̀ kò tọ́",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Ìfiránṣẹ́ yóò ṣí láìpẹ́",
     "transfer": "Ìfiránṣẹ́",
     "quantumTunnel": "Ọ̀nà Quantum",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Wọlé pẹ̀lú àpamọ́wọ́ ìṣọ́ nìkan",
+    "loginWatchLead": "Tẹ àdírẹ́sì láti wo ìwọ̀n kí o sì gba. Àpamọ́wọ́ ìṣọ́ kò lè fi ránṣẹ́.",
+    "watchAddressPlaceholder": "Àdírẹ́sì EVM, Bitcoin tàbí Solana",
+    "invalidWatchAddress": "Tẹ àdírẹ́sì EVM, Bitcoin tàbí Solana tó tọ́",
+    "watchWalletBadge": "Ìṣọ́ nìkan",
+    "watchCannotSend": "Èyí jẹ́ àpamọ́wọ́ ìṣọ́ nìkan. O lè wo ìwọ̀n kí o sì gba, ṣùgbọ́n o kò lè fi ránṣẹ́.",
+    "replaceWalletWarning": "Wíwọlé yóò rọ́pò àpamọ́wọ́ tó wà lórí ẹ̀rọ yìí."
+}
 
 export default pack

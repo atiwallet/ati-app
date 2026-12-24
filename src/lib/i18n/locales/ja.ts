@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "ウォレットのロック解除",
     "importWallet": "ウォレットをインポート",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "このウォレットまたは他のウォレットの12語または24語のリカバリーフレーズを入力し、この端末のロック解除パスワードを設定します。",
     "setPin": "4桁のパスワードを設定",
     "confirmPin": "4桁のパスワードを確認",
     "enterPin": "4桁のパスワードを入力",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "ニーモニックまたは秘密鍵でウォレットを復元し、パスワードを設定します。",
     "mnemonicPhrase": "ニーモニック",
     "privateKey": "秘密鍵",
-    "mnemonicPlaceholder": "12語のニーモニックを入力",
+    "mnemonicPlaceholder": "12語または24語のリカバリーフレーズを入力",
     "privateKeyPlaceholder": "64文字の秘密鍵。0xは任意",
     "invalidMnemonic": "無効なニーモニック",
     "invalidPrivateKey": "無効な秘密鍵",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "送金機能は近日公開",
     "transfer": "送金",
     "quantumTunnel": "量子トンネル",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "ウォッチ専用ウォレットでログイン",
+    "loginWatchLead": "アドレスを入力すると残高の確認と受取ができます。ウォッチ専用ウォレットは送金できません。",
+    "watchAddressPlaceholder": "EVM、ビットコイン、または Solana アドレス",
+    "invalidWatchAddress": "有効な EVM、ビットコイン、または Solana アドレスを入力してください",
+    "watchWalletBadge": "ウォッチ専用",
+    "watchCannotSend": "これはウォッチ専用ウォレットです。残高確認と受取はできますが、送金はできません。",
+    "replaceWalletWarning": "ログインすると、この端末に保存されている既存のウォレットが置き換わります。"
+}
 
 export default pack

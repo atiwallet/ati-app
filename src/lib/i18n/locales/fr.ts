@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Déverrouiller le portefeuille",
     "importWallet": "Importer un portefeuille",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Saisissez une phrase de 12 ou 24 mots de ce portefeuille ou d’un autre, puis définissez un mot de passe de déverrouillage pour cet appareil.",
     "setPin": "Définir un code à 4 chiffres",
     "confirmPin": "Confirmer le code à 4 chiffres",
     "enterPin": "Saisir le code à 4 chiffres",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Restaurez un portefeuille avec une phrase mnémonique ou une clé privée, puis définissez votre mot de passe.",
     "mnemonicPhrase": "Phrase mnémonique",
     "privateKey": "Clé privée",
-    "mnemonicPlaceholder": "Saisissez la phrase de 12 mots",
+    "mnemonicPlaceholder": "Saisissez une phrase de récupération de 12 ou 24 mots",
     "privateKeyPlaceholder": "Clé privée de 64 caractères, 0x facultatif",
     "invalidMnemonic": "Phrase mnémonique invalide",
     "invalidPrivateKey": "Clé privée invalide",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Les transferts arrivent bientôt",
     "transfer": "Transfert",
     "quantumTunnel": "Tunnel quantique",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Connexion portefeuille observation",
+    "loginWatchLead": "Saisissez une adresse pour voir le solde et recevoir. Un portefeuille d’observation ne peut pas envoyer.",
+    "watchAddressPlaceholder": "Adresse EVM, Bitcoin ou Solana",
+    "invalidWatchAddress": "Saisissez une adresse EVM, Bitcoin ou Solana valide",
+    "watchWalletBadge": "Observation",
+    "watchCannotSend": "Ceci est un portefeuille d’observation. Il peut voir le solde et recevoir, mais pas envoyer.",
+    "replaceWalletWarning": "La connexion remplace le portefeuille actuellement enregistré sur cet appareil."
+}
 
 export default pack

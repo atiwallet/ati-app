@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Cüzdan kilidini aç",
     "importWallet": "Cüzdan içe aktar",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Bu cüzdanın veya başka bir cüzdanın 12 ya da 24 kelimelik kurtarma ifadesini girin, ardından bu cihaz için bir kilit açma parolası belirleyin.",
     "setPin": "4 haneli parola belirle",
     "confirmPin": "4 haneli parolayı onayla",
     "enterPin": "4 haneli parolayı gir",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Cüzdanı anımsatıcı veya özel anahtarla geri yükleyin, sonra parolanızı belirleyin.",
     "mnemonicPhrase": "Anımsatıcı ifade",
     "privateKey": "Özel anahtar",
-    "mnemonicPlaceholder": "12 kelimelik anımsatıcıyı girin",
+    "mnemonicPlaceholder": "12 veya 24 kelimelik kurtarma ifadesi girin",
     "privateKeyPlaceholder": "64 karakterlik özel anahtar, 0x isteğe bağlı",
     "invalidMnemonic": "Geçersiz anımsatıcı",
     "invalidPrivateKey": "Geçersiz özel anahtar",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Transferler yakında",
     "transfer": "Transfer işlemi",
     "quantumTunnel": "Kuantum Tüneli",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "İzleme cüzdanıyla giriş yap",
+    "loginWatchLead": "Bakiyeyi görmek ve almak için bir adres girin. İzleme cüzdanı gönderemez.",
+    "watchAddressPlaceholder": "EVM, Bitcoin veya Solana adresi",
+    "invalidWatchAddress": "Geçerli bir EVM, Bitcoin veya Solana adresi girin",
+    "watchWalletBadge": "Yalnızca izleme",
+    "watchCannotSend": "Bu yalnızca izleme cüzdanıdır. Bakiye görülebilir ve alınabilir, gönderilemez.",
+    "replaceWalletWarning": "Giriş yapmak bu cihazda kayıtlı cüzdanın yerini alır."
+}
 
 export default pack

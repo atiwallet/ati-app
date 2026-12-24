@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Wallet ontgrendelen",
     "importWallet": "Wallet importeren",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Voer een herstelzin van 12 of 24 woorden van deze of een andere wallet in en stel daarna een ontgrendelwachtwoord voor dit apparaat in.",
     "setPin": "Stel een 4-cijferig wachtwoord in",
     "confirmPin": "Bevestig het 4-cijferige wachtwoord",
     "enterPin": "Voer het 4-cijferige wachtwoord in",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Herstel een wallet met een mnemonic of privésleutel en stel daarna je wachtwoord in.",
     "mnemonicPhrase": "Mnemonic",
     "privateKey": "Privésleutel",
-    "mnemonicPlaceholder": "Voer de 12-woordige mnemonic in",
+    "mnemonicPlaceholder": "Voer een herstelzin van 12 of 24 woorden in",
     "privateKeyPlaceholder": "Privésleutel van 64 tekens, 0x optioneel",
     "invalidMnemonic": "Ongeldige mnemonic",
     "invalidPrivateKey": "Ongeldige privésleutel",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Overboekingen volgen later",
     "transfer": "Overboeking",
     "quantumTunnel": "Kwantumtunnel",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Inloggen met alleen-kijken wallet",
+    "loginWatchLead": "Voer een adres in om saldo te bekijken en te ontvangen. Een kijk-wallet kan niet verzenden.",
+    "watchAddressPlaceholder": "EVM-, Bitcoin- of Solana-adres",
+    "invalidWatchAddress": "Voer een geldig EVM-, Bitcoin- of Solana-adres in",
+    "watchWalletBadge": "Alleen kijken",
+    "watchCannotSend": "Dit is een alleen-kijken wallet. Saldo bekijken en ontvangen kan, verzenden niet.",
+    "replaceWalletWarning": "Inloggen vervangt de wallet die nu op dit apparaat is opgeslagen."
+}
 
 export default pack

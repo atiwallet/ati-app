@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "지갑 잠금 해제",
     "importWallet": "지갑 가져오기",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "이 지갑 또는 다른 지갑의 12단어 또는 24단어 복구 구문을 입력한 다음 이 기기의 잠금 해제 비밀번호를 설정하세요.",
     "setPin": "4자리 비밀번호 설정",
     "confirmPin": "4자리 비밀번호 확인",
     "enterPin": "4자리 비밀번호 입력",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "니모닉 또는 개인 키로 지갑을 복원한 뒤 비밀번호를 설정하세요.",
     "mnemonicPhrase": "니모닉",
     "privateKey": "개인 키",
-    "mnemonicPlaceholder": "12단어 니모닉 입력",
+    "mnemonicPlaceholder": "12단어 또는 24단어 복구 구문을 입력하세요",
     "privateKeyPlaceholder": "64자 개인 키, 0x 선택",
     "invalidMnemonic": "유효하지 않은 니모닉",
     "invalidPrivateKey": "유효하지 않은 개인 키",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "송금 기능이 곧 제공됩니다",
     "transfer": "송금",
     "quantumTunnel": "양자 터널",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "관찰 지갑으로 로그인",
+    "loginWatchLead": "주소를 입력하면 잔액 확인과 받기가 가능합니다. 관찰 지갑은 보낼 수 없습니다.",
+    "watchAddressPlaceholder": "EVM, 비트코인 또는 Solana 주소",
+    "invalidWatchAddress": "유효한 EVM, 비트코인 또는 Solana 주소를 입력하세요",
+    "watchWalletBadge": "관찰 전용",
+    "watchCannotSend": "관찰 전용 지갑입니다. 잔액 확인과 받기는 가능하지만 보낼 수는 없습니다.",
+    "replaceWalletWarning": "로그인하면 이 기기에 저장된 기존 지갑이 교체됩니다."
+}
 
 export default pack

@@ -1,5 +1,5 @@
 import { argon2id } from 'hash-wasm'
-import { bytesToHex } from 'viem'
+import { bytesToHex, getAddress, isAddress } from 'viem'
 import { mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
 import {
   generateMnemonicPhrase,
@@ -13,7 +13,8 @@ export const KDF = { salt: 16, iter: 3, mem: 65536, out: 32, parallelism: 1 } as
 export const KDF_PARAMS = { mem: 65536, iter: 3, parallelism: 1, hashLen: 32 } as const
 
 export type AuthMode = 'pin4' | 'password'
-export type SecretKind = 'mnemonic' | 'privateKey'
+export type SecretKind = 'mnemonic' | 'privateKey' | 'watch'
+export type WatchKind = 'evm' | 'bitcoin' | 'solana'
 
 export async function deriveKey(password: string, salt: Uint8Array) {
   const raw = await argon2id({
@@ -38,6 +39,8 @@ export type Vault = {
   kdfParams?: typeof KDF_PARAMS
   authMode?: AuthMode
   secretKind?: SecretKind
+  watchKind?: WatchKind
+  watchAddress?: string
   mnemonicLang?: MnemonicLang
   hasPassphrase?: boolean
   ppSalt?: string
@@ -50,7 +53,13 @@ export const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 export const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 
 export function vaultSecretKind(v: Vault): SecretKind {
-  return v.secretKind === 'privateKey' ? 'privateKey' : 'mnemonic'
+  if (v.secretKind === 'privateKey') return 'privateKey'
+  if (v.secretKind === 'watch') return 'watch'
+  return 'mnemonic'
+}
+
+export function vaultIsWatch(v: Vault | null | undefined) {
+  return v?.secretKind === 'watch'
 }
 
 export function vaultHasPassphrase(v: Vault) {
@@ -107,7 +116,7 @@ async function sealVault(
   password: string,
   addr: `0x${string}`,
   authMode: AuthMode,
-  extra: Pick<Vault, 'secretKind' | 'mnemonicLang' | 'hasPassphrase' | 'ppSalt' | 'ppIv' | 'ppCt' | 'isDecoy'>,
+  extra: Pick<Vault, 'secretKind' | 'watchKind' | 'watchAddress' | 'mnemonicLang' | 'hasPassphrase' | 'ppSalt' | 'ppIv' | 'ppCt' | 'isDecoy'>,
 ): Promise<Vault> {
   const sealed = await encryptSecret(secret, password)
   return {
@@ -198,11 +207,12 @@ export async function readSecret(v: Vault, password: string) {
 }
 
 export async function readMnemonic(v: Vault, password: string) {
-  if (vaultSecretKind(v) === 'privateKey') throw new Error('no mnemonic')
+  if (vaultSecretKind(v) !== 'mnemonic') throw new Error('no mnemonic')
   return readSecret(v, password)
 }
 
 export async function readPrivateKey(v: Vault, password: string): Promise<`0x${string}`> {
+  if (vaultSecretKind(v) === 'watch') throw new Error('no private key')
   const secret = await readSecret(v, password)
   if (vaultSecretKind(v) === 'privateKey') {
     const normalized = normalizePrivateKey(secret)
@@ -215,8 +225,41 @@ export async function readPrivateKey(v: Vault, password: string): Promise<`0x${s
   return bytesToHex(hd.privateKey)
 }
 
+export async function unlockWatch(v: Vault, password: string) {
+  if (!vaultIsWatch(v)) throw new Error('not a watch vault')
+  const marker = await readSecret(v, password)
+  if (marker !== 'watch-only') throw new Error('invalid watch vault')
+  return v.watchAddress || v.addr
+}
+
+export async function createWatchVault(
+  watchKind: WatchKind,
+  watchAddress: string,
+  password: string,
+  authMode: AuthMode = 'pin4',
+): Promise<Vault> {
+  const normalized = watchAddress.trim()
+  if (watchKind === 'evm') {
+    if (!isAddress(normalized)) throw new Error('invalid watch address')
+    const addr = getAddress(normalized)
+    return sealVault('watch-only', password, addr, authMode, {
+      secretKind: 'watch',
+      watchKind,
+      watchAddress: addr,
+    })
+  }
+  if (!normalized) throw new Error('invalid watch address')
+  const addr = '0x0000000000000000000000000000000000000000' as `0x${string}`
+  return sealVault('watch-only', password, addr, authMode, {
+    secretKind: 'watch',
+    watchKind,
+    watchAddress: normalized,
+  })
+}
+
 export async function unlock(v: Vault, password: string, addressIndex: number = 0) {
   const secret = await readSecret(v, password)
+  if (vaultSecretKind(v) === 'watch') throw new Error('watch vault has no signing key')
   if (vaultSecretKind(v) === 'privateKey') {
     const normalized = normalizePrivateKey(secret)
     if (!normalized) throw new Error('invalid private key')

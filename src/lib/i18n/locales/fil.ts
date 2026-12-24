@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "I-unlock ang wallet",
     "importWallet": "Mag-import ng wallet",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Ilagay ang 12 o 24 na salitang recovery phrase ng wallet na ito o ng ibang wallet, pagkatapos ay magtakda ng unlock password para sa device na ito.",
     "setPin": "Magtakda ng 4-digit na password",
     "confirmPin": "Kumpirmahin ang 4-digit na password",
     "enterPin": "Ilagay ang 4-digit na password",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "I-restore ang wallet gamit ang mnemonic o private key, tapos itakda ang password.",
     "mnemonicPhrase": "Parirala ng mnemonic",
     "privateKey": "Pribadong susi",
-    "mnemonicPlaceholder": "Ilagay ang 12-word mnemonic",
+    "mnemonicPlaceholder": "Ilagay ang 12 o 24 na salitang recovery phrase",
     "privateKeyPlaceholder": "64-character private key, optional ang 0x",
     "invalidMnemonic": "Invalid na mnemonic",
     "invalidPrivateKey": "Invalid na private key",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Malapit na ang transfers",
     "transfer": "Paglipat",
     "quantumTunnel": "Lagusan ng quantum",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Mag-sign in gamit ang watch-only wallet",
+    "loginWatchLead": "Maglagay ng address para makita ang balanse at makatanggap. Hindi makakapagpadala ang watch wallet.",
+    "watchAddressPlaceholder": "EVM, Bitcoin, o Solana address",
+    "invalidWatchAddress": "Maglagay ng wastong EVM, Bitcoin, o Solana address",
+    "watchWalletBadge": "Watch-only mode",
+    "watchCannotSend": "Watch-only ang wallet na ito. Puwedeng tingnan ang balanse at tumanggap, pero hindi makakapagpadala.",
+    "replaceWalletWarning": "Papalitan ng pag-sign in ang wallet na kasalukuyang naka-save sa device na ito."
+}
 
 export default pack

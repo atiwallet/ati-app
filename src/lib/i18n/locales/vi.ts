@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Mở khóa ví",
     "importWallet": "Nhập ví",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Nhập cụm khôi phục 12 hoặc 24 từ của ví này hoặc ví khác, rồi đặt mật khẩu mở khóa cho thiết bị này.",
     "setPin": "Đặt mật khẩu 4 số",
     "confirmPin": "Xác nhận mật khẩu 4 số",
     "enterPin": "Nhập mật khẩu 4 số",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Khôi phục ví bằng cụm từ ghi nhớ hoặc khóa riêng, rồi đặt mật khẩu.",
     "mnemonicPhrase": "Cụm từ ghi nhớ",
     "privateKey": "Khóa riêng",
-    "mnemonicPlaceholder": "Nhập cụm từ ghi nhớ 12 từ",
+    "mnemonicPlaceholder": "Nhập cụm khôi phục 12 hoặc 24 từ",
     "privateKeyPlaceholder": "Khóa riêng 64 ký tự, 0x tùy chọn",
     "invalidMnemonic": "Cụm từ ghi nhớ không hợp lệ",
     "invalidPrivateKey": "Khóa riêng không hợp lệ",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Chuyển khoản sẽ mở sớm",
     "transfer": "Chuyển khoản",
     "quantumTunnel": "Đường hầm lượng tử",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Đăng nhập ví chỉ xem",
+    "loginWatchLead": "Nhập địa chỉ để xem số dư và nhận. Ví chỉ xem không thể gửi.",
+    "watchAddressPlaceholder": "Địa chỉ EVM, Bitcoin hoặc Solana",
+    "invalidWatchAddress": "Nhập địa chỉ EVM, Bitcoin hoặc Solana hợp lệ",
+    "watchWalletBadge": "Chỉ xem",
+    "watchCannotSend": "Đây là ví chỉ xem. Có thể xem số dư và nhận, không thể gửi.",
+    "replaceWalletWarning": "Đăng nhập sẽ thay thế ví đang lưu trên thiết bị này."
+}
 
 export default pack

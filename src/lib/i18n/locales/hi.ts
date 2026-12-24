@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "वॉलेट अनलॉक करें",
     "importWallet": "वॉलेट आयात करें",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "इस या किसी अन्य वॉलेट के 12 या 24 शब्दों वाला रिकवरी वाक्य दर्ज करें, फिर इस डिवाइस के लिए अनलॉक पासवर्ड सेट करें।",
     "setPin": "4 अंकों का पासवर्ड सेट करें",
     "confirmPin": "4 अंकों के पासवर्ड की पुष्टि करें",
     "enterPin": "4 अंकों का पासवर्ड दर्ज करें",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "म्नेमोनिक या प्राइवेट कुंजी से वॉलेट बहाल करें, फिर पासवर्ड सेट करें।",
     "mnemonicPhrase": "म्नेमोनिक वाक्य",
     "privateKey": "प्राइवेट कुंजी",
-    "mnemonicPlaceholder": "12 शब्दों का म्नेमोनिक दर्ज करें",
+    "mnemonicPlaceholder": "12 या 24 शब्दों वाला रिकवरी वाक्य दर्ज करें",
     "privateKeyPlaceholder": "64 अक्षर की प्राइवेट कुंजी, 0x वैकल्पिक",
     "invalidMnemonic": "अमान्य म्नेमोनिक",
     "invalidPrivateKey": "अमान्य प्राइवेट कुंजी",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "ट्रांसफर जल्द उपलब्ध होंगे",
     "transfer": "ट्रांसफर",
     "quantumTunnel": "क्वांटम टनल",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "वॉच-ओनली वॉलेट से लॉगिन करें",
+    "loginWatchLead": "बैलेंस देखने और प्राप्त करने के लिए पता दर्ज करें। वॉच वॉलेट भेज नहीं सकता।",
+    "watchAddressPlaceholder": "EVM, बिटकॉइन या Solana पता",
+    "invalidWatchAddress": "मान्य EVM, बिटकॉइन या Solana पता दर्ज करें",
+    "watchWalletBadge": "केवल निगरानी",
+    "watchCannotSend": "यह वॉच-ओनली वॉलेट है। बैलेंस देख और प्राप्त कर सकते हैं, भेज नहीं सकते।",
+    "replaceWalletWarning": "लॉगिन करने पर इस डिवाइस पर सहेजा गया मौजूदा वॉलेट बदल जाएगा।"
+}
 
 export default pack

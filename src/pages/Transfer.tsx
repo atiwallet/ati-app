@@ -17,6 +17,9 @@ import {
   sendNativeSol,
 } from '../lib/nativeSend'
 import { hasMnemonicSession } from '../lib/walletSession'
+import { getActiveVaultKind } from '../lib/session'
+import { load } from '../lib/store'
+import { vaultIsWatch, type Vault as StoredVault } from '../lib/vault'
 import { CRITICAL_CONFIG, expectedChainId, expectedFeeRouter, expectedTokenAddresses } from '../lib/criticalConfig'
 import {
   assertFeeConfigBeforeSend,
@@ -131,8 +134,10 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const poison = isNativeChain
     ? { poisoned: false as const }
     : detectAddressPoison(recipient, poisonAddresses)
+  const watchOnly = vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as StoredVault | null)
   const sendEnabled =
-    (isNativeChain ? hasMnemonicSession() : feeReady)
+    !watchOnly
+    && (isNativeChain ? hasMnemonicSession() : feeReady)
     && (isNativeChain || canSendDespitePoisonWarning(recipient, poisonAddresses))
   const chainTrusted: TrustedNetwork = loadNetwork()
   const nativeRecipientValid = useMemo(() => {
@@ -545,6 +550,9 @@ export default function Transfer({ onBack, vault = false }: Props) {
       backLabel={t('back')}
     >
       <main className="sub-body">
+        {vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as StoredVault | null) ? (
+          <p className="settings-hint" role="alert">{t('watchCannotSend')}</p>
+        ) : null}
         <TokenNetworkPicker
           networkId={networkId}
           token={token}

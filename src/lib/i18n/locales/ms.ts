@@ -17,7 +17,7 @@ const pack: Record<MsgKey, string> = {
     "unlockWallet": "Buka kunci dompet",
     "importWallet": "Import dompet",
     "loginWithMnemonic": "Sign in with recovery phrase",
-    "loginWithMnemonicLead": "Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.",
+    "loginWithMnemonicLead": "Masukkan frasa pemulihan 12 atau 24 patah perkataan daripada dompet ini atau dompet lain, kemudian tetapkan kata laluan buka untuk peranti ini.",
     "setPin": "Tetapkan kata laluan 4 digit",
     "confirmPin": "Sahkan kata laluan 4 digit",
     "enterPin": "Masukkan kata laluan 4 digit",
@@ -81,7 +81,7 @@ const pack: Record<MsgKey, string> = {
     "importLead": "Pulihkan dompet dengan mnemonik atau kunci peribadi, kemudian tetapkan kata laluan.",
     "mnemonicPhrase": "Frasa mnemonik",
     "privateKey": "Kunci peribadi",
-    "mnemonicPlaceholder": "Masukkan mnemonik 12 perkataan",
+    "mnemonicPlaceholder": "Masukkan frasa pemulihan 12 atau 24 patah perkataan",
     "privateKeyPlaceholder": "Kunci peribadi 64 aksara, 0x pilihan",
     "invalidMnemonic": "Mnemonik tidak sah",
     "invalidPrivateKey": "Kunci peribadi tidak sah",
@@ -153,7 +153,6 @@ const pack: Record<MsgKey, string> = {
     "robberyProtectionTitle": "Robbery protection",
     "robberyProtectionDesc": "Protect your funds when you are forced to unlock the app",
     "robberyProtectionConfigured": "Configured",
-
     "transferSoon": "Pemindahan akan dibuka tidak lama lagi",
     "transfer": "Pemindahan",
     "quantumTunnel": "Terowong Kuantum",
@@ -409,7 +408,14 @@ const pack: Record<MsgKey, string> = {
     "bitcoinNetworkLabel": "Bitcoin · native address",
     "nativeNeedsMnemonic": "Bitcoin and Solana need a mnemonic wallet. Private-key import cannot derive these chains.",
     "nativeCoinOnly": "Only native SOL or BTC can be sent on this network for now.",
-    "chainId": "Chain ID"
-  }
+    "chainId": "Chain ID",
+    "loginWatchWallet": "Log masuk dompet pantau",
+    "loginWatchLead": "Masukkan alamat untuk melihat baki dan menerima. Dompet pantau tidak boleh menghantar.",
+    "watchAddressPlaceholder": "Alamat EVM, Bitcoin atau Solana",
+    "invalidWatchAddress": "Masukkan alamat EVM, Bitcoin atau Solana yang sah",
+    "watchWalletBadge": "Pantau sahaja",
+    "watchCannotSend": "Ini dompet pantau sahaja. Baki boleh dilihat dan diterima, tetapi tidak boleh dihantar.",
+    "replaceWalletWarning": "Log masuk akan menggantikan dompet yang kini disimpan pada peranti ini."
+}
 
 export default pack
