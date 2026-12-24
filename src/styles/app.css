@@ -793,6 +793,121 @@ html.is-pulling textarea {
   color: var(--mute);
 }
 
+.more-defense-panel {
+  padding: 4px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.more-defense-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--home-text, var(--ink));
+}
+
+.more-defense-group-icon {
+  display: inline-flex;
+  color: var(--gold);
+}
+
+.more-defense-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--home-text, var(--ink));
+}
+
+.more-defense-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-bg, rgba(255, 255, 255, 0.04));
+}
+
+.more-defense-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--home-rule, rgba(255, 255, 255, 0.06));
+  cursor: pointer;
+}
+
+.more-defense-list li:last-child .more-defense-row {
+  border-bottom: none;
+}
+
+.more-defense-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+}
+
+.more-defense-row-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--home-text, var(--ink));
+}
+
+.more-defense-row-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--home-mute, var(--mute));
+}
+
+.more-defense-row.is-pro-locked {
+  opacity: 0.55;
+}
+
+.more-defense-row.is-pro-locked .settings-switch {
+  pointer-events: none;
+}
+
+.more-defense-robbery-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--card-bg, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--home-rule, rgba(255, 255, 255, 0.06));
+}
+
+.more-defense-robbery-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--home-text, var(--ink));
+}
+
+.more-defense-robbery-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--home-mute, var(--mute));
+}
+
+.more-defense-add-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-on-gold, #1a1208);
+  background: var(--gold);
+  cursor: pointer;
+}
+
 .token-head {
   margin-top: 28px;
   display: flex;

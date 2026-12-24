@@ -18,6 +18,9 @@ import Checks from './Checks'
 import Settings from './Settings'
 import DappBrowser from './DappBrowser'
 import AccountPickerSheet from '../components/AccountPickerSheet'
+import MoreDefensePanel from '../components/MoreDefensePanel'
+import Subscribe from './Subscribe'
+import VaultList from './VaultList'
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
@@ -27,7 +30,18 @@ import { getActiveVaultKind } from '../lib/session'
 import { readRpcMismatchDemoFlag, verifyDualRpcReads } from '../lib/dualRpc'
 
 type SheetKind = 'settle' | 'more' | null
-type View = 'home' | 'receive' | 'transfer' | 'safe-gate' | 'safe' | 'safe-receive' | 'checks' | 'settings' | 'dapp'
+type View =
+  | 'home'
+  | 'receive'
+  | 'transfer'
+  | 'safe-gate'
+  | 'safe'
+  | 'safe-receive'
+  | 'checks'
+  | 'settings'
+  | 'dapp'
+  | 'subscribe'
+  | 'robbery-decoy'
 
 const ACTIONS = [
   { key: 'receive', Icon: Deposit },
@@ -230,6 +244,12 @@ export default function Home({
         onFiatChange={setFiat}
       />
     )
+  }
+  if (view === 'subscribe') {
+    return <Subscribe onBack={() => setView('home')} />
+  }
+  if (view === 'robbery-decoy') {
+    return <VaultList onBack={() => setView('home')} />
   }
 
   const openAction = (label: string) => {
@@ -441,7 +461,16 @@ export default function Home({
 
       <Sheet open={sheet === 'more'} onClose={close} label={t('more')}>
         <div className="sheet-title">{t('more')}</div>
-        <p className="sheet-panel-copy">{t('moreSoon')}</p>
+        <MoreDefensePanel
+          onSubscribe={() => {
+            close()
+            setView('subscribe')
+          }}
+          onRobberyAdd={() => {
+            close()
+            setView('robbery-decoy')
+          }}
+        />
       </Sheet>
     </div>
   )
