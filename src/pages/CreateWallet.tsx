@@ -20,6 +20,7 @@ import {
   type Vault,
 } from '../lib/vault'
 import { markBackupDone, markNeedsBackup } from '../lib/backup'
+import { resetEvmWalletState } from '../lib/evmAccounts'
 
 type Step =
   | 'secret'
@@ -99,6 +100,7 @@ export default function CreateWallet({
   const activePassphrase = passphraseOn ? passphrase : ''
 
   const createEncrypted = async () => {
+    resetEvmWalletState()
     const created = await createVault(secret, 0, authMode, activePassphrase)
     save('main', created.vault)
     markAuthMode(authMode)
@@ -112,9 +114,10 @@ export default function CreateWallet({
     try {
       const created = await createEncrypted()
       markNeedsBackup('main')
-      onMnemonicReady({ vault: created.vault, mnemonic: created.mnemonic, pin: secret })
+      await onMnemonicReady({ vault: created.vault, mnemonic: created.mnemonic, pin: secret })
     } catch {
       setErr(t('createFailed'))
+    } finally {
       setBusy(false)
     }
   }
@@ -219,6 +222,7 @@ export default function CreateWallet({
     setBusy(true)
     setErr('')
     try {
+      resetEvmWalletState()
       let nextVault: Vault
       if (importKind === 'mnemonic') {
         const phrase = normalizeMnemonic(importSecret)
@@ -243,9 +247,10 @@ export default function CreateWallet({
       }
       save('main', nextVault)
       markAuthMode(authMode)
-      onImportReady({ vault: nextVault, pin: secret })
+      await onImportReady({ vault: nextVault, pin: secret })
     } catch {
       setErr(t('createFailed'))
+    } finally {
       setBusy(false)
     }
   }

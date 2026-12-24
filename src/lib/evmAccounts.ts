@@ -76,6 +76,12 @@ export function ensureDefaultEvmSlot() {
   if (localStorage.getItem(ACTIVE_KEY) == null) localStorage.setItem(ACTIVE_KEY, '0')
 }
 
+/** New mnemonic wallet is always sealed at address index 0; clear stale account-switch state. */
+export function resetEvmWalletState() {
+  writeSlots([0])
+  localStorage.setItem(ACTIVE_KEY, '0')
+}
+
 /** Apply derived account for index; updates lock session, chain cache, mnemonic session. */
 export function switchEvmAccount(index: number): Account | null {
   const session = getMnemonicSession()

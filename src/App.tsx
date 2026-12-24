@@ -13,7 +13,7 @@ import {
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
-import { ensureDefaultEvmSlot, readActiveEvmIndex, syncChainAddresses } from './lib/evmAccounts'
+import { ensureDefaultEvmSlot, readActiveEvmIndex, resetEvmWalletState, syncChainAddresses } from './lib/evmAccounts'
 import { setMnemonicSession } from './lib/walletSession'
 import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
@@ -214,6 +214,7 @@ function App() {
         onUnlock={async (pw) => {
           let vault = load('main') as Vault | null
           if (!vault) {
+            resetEvmWalletState()
             const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
             const created = await createVault(pw, 0, mode)
             vault = created.vault
