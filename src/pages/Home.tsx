@@ -1,7 +1,7 @@
 import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Search, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
-  Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
+  Search, Scan, ShareNodes, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Home as HomeIcon, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { clearSafe, isSafeUnlocked } from '../lib/safe'
@@ -21,13 +21,14 @@ const Safe = lazy(() => import('./Safe'))
 const SafeReceive = lazy(() => import('./SafeReceive'))
 const Checks = lazy(() => import('./Checks'))
 import Settings from './Settings'
+import Profile from './Profile'
+import Messages from './Messages'
 const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
 const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
-import HeaderLogo from '../components/HeaderLogo'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
 import { getActiveVaultKind } from '../lib/session'
@@ -45,14 +46,16 @@ type View =
   | 'safe-receive'
   | 'checks'
   | 'settings'
+  | 'profile'
+  | 'messages'
   | 'dapp'
   | 'subscribe'
   | 'robbery-decoy'
 
 const ACTIONS = [
+  { key: 'gasStation', Icon: Pump },
   { key: 'topup', Icon: Topup },
   { key: 'swap', Icon: Swap },
-  { key: 'gasStation', Icon: Pump },
   { key: 'more', Icon: More },
 ] as const
 
@@ -71,6 +74,16 @@ const EMPTY_BALANCES: BalanceSnapshot = {
   usdtAmount: 0,
   btcAmount: 0,
   ethUsd: null,
+}
+
+function tokenFiat(field: 'usdt' | 'btc' | 'eth', balances: BalanceSnapshot, fiat: Fiat) {
+  if (field === 'usdt') return formatFiatApprox(balances.usdtAmount, fiat)
+  if (field === 'eth') {
+    if (balances.ethAmount === 0) return formatFiatApprox(0, fiat)
+    if (balances.ethUsd != null) return formatFiatApprox(balances.ethAmount * balances.ethUsd, fiat)
+  }
+  if (field === 'btc' && balances.btcAmount === 0) return formatFiatApprox(0, fiat)
+  return ''
 }
 
 function Eye({ open }: { open: boolean }) {
@@ -94,9 +107,11 @@ function Eye({ open }: { open: boolean }) {
 export default function Home({
   address,
   onEvmAddressChange,
+  onLock,
 }: {
   address: string
   onEvmAddressChange: (next: string) => void
+  onLock: () => void
 }) {
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
@@ -110,6 +125,7 @@ export default function Home({
     return 'home'
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
+  const [settingsBack, setSettingsBack] = useState<'home' | 'profile'>('home')
   const [watchSendBlocked, setWatchSendBlocked] = useState(false)
   const watchOnly = vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null)
   const [lazyReady, setLazyReady] = useState({
@@ -299,17 +315,50 @@ export default function Home({
       <Settings
         onBack={() => {
           setFiat(loadFiat())
-          setView('home')
+          setView(settingsBack)
         }}
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
         onEnterSafe={openSafeTunnel}
         onSubscribe={() => setView('subscribe')}
         onRobberyAdd={() => setView('robbery-decoy')}
+        onOpenMessages={() => setView('messages')}
         fiat={fiat}
         onFiatChange={setFiat}
       />
     )
+  } else if (shown === 'profile') {
+    page = (
+      <Profile
+        balances={balances}
+        fiat={fiat}
+        balVisible={balVisible}
+        onHome={() => setView('home')}
+        onBrowse={() => setView('dapp')}
+        onAccount={() => {
+          if (canUseEvmAccounts()) setAccountPickerOpen(true)
+          else {
+            setSettingsBack('profile')
+            setView('settings')
+          }
+        }}
+        onTunnel={openSafeTunnel}
+        onCard={() => setView('profile')}
+        onExplore={() => setView('dapp')}
+        onSettings={() => {
+          setSettingsBack('profile')
+          setView('settings')
+        }}
+        onHelp={() => {
+          setSettingsBack('profile')
+          setView('messages')
+        }}
+        onLogout={onLock}
+        onOrb={openSafeTunnel}
+      />
+    )
+  } else if (shown === 'messages') {
+    page = <Messages onBack={() => setView(settingsBack === 'profile' ? 'profile' : 'settings')} />
   } else if (shown === 'subscribe') {
     page = <Subscribe onBack={() => setView('home')} />
   } else if (shown === 'robbery-decoy') {
@@ -341,7 +390,10 @@ export default function Home({
       setSheet('settle')
       return
     }
-    if (label === t('more')) setView('settings')
+    if (label === t('more')) {
+      setSettingsBack('home')
+      setView('settings')
+    }
   }
 
   const clearOrbLongPress = () => {
@@ -395,42 +447,21 @@ export default function Home({
       <header className="topbar">
         <div className="brand-row">
           <div className="brand">
-            <HeaderLogo />
-            <button
-              type="button"
-              className="wallet-name"
-              onClick={() => {
-                if (canUseEvmAccounts()) setAccountPickerOpen(true)
-              }}
-              aria-expanded={accountPickerOpen}
-              aria-haspopup={canUseEvmAccounts() ? 'listbox' : undefined}
-            >
-              <span className="wallet-kind">{t('wallet')}</span>
-              <span key={accountLabelTick}>
-                {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
-              </span>
-              {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
-              {watchOnly ? <span className="decoy-badge">{t('watchWalletBadge')}</span> : null}
-              {canUseEvmAccounts() ? <Caret size={12} /> : null}
-            </button>
+            <span className="brand-word">ATI | WELLAT</span>
           </div>
           <div className="brand-icons">
-            <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
+            <span className="icon-hit is-gold" aria-hidden><Search size={20} stroke="currentColor" /></span>
+            <span className="icon-hit is-gold" aria-hidden><Scan size={20} stroke="currentColor" /></span>
             <button
               type="button"
-              className="icon-hit"
-              onClick={() => setView('receive')}
-              aria-label={t('receive')}
+              className="icon-hit is-gold"
+              aria-label={t('share')}
+              onClick={() => {
+                const payload = { title: 'ATI Wallet', url: window.location.origin }
+                if (navigator.share) void navigator.share(payload).catch(() => {})
+              }}
             >
-              <Deposit size={20} stroke="currentColor" />
-            </button>
-            <button
-              type="button"
-              className="icon-hit"
-              onClick={() => openAction(t('send'))}
-              aria-label={t('send')}
-            >
-              <Send size={20} stroke="currentColor" />
+              <ShareNodes size={20} stroke="currentColor" />
             </button>
           </div>
         </div>
@@ -448,34 +479,83 @@ export default function Home({
       <main className="scroll">
         <button
           type="button"
-          className="bal-label"
-          onClick={() => setBalVisible(v => !v)}
-          aria-label={balVisible ? t('hideBalance') : t('showBalance')}
+          className="wallet-name wallet-name-home"
+          onClick={() => {
+            if (canUseEvmAccounts()) setAccountPickerOpen(true)
+          }}
+          aria-expanded={accountPickerOpen}
+          aria-haspopup={canUseEvmAccounts() ? 'listbox' : undefined}
         >
-          <span>{t('availableBalance')}</span>
-          <Eye open={balVisible} />
-        </button>
-
-        <div className="balance-value">
-          <span className="amount" lang="en" data-balance-usdt={balances.usdt}>
-            {balVisible ? (
-              balances.usdt.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
-            ) : (
-              '••••'
-            )}
+          <span className="wallet-kind">{t('wallet')}</span>
+          <span key={accountLabelTick}>
+            {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
           </span>
-          {balVisible ? <span className="unit">USDT</span> : null}
-        </div>
-        {balVisible ? (
-          <div className="fiat-line">
-            {formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
+          {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
+          {watchOnly ? <span className="decoy-badge">{t('watchWalletBadge')}</span> : null}
+          {canUseEvmAccounts() ? <Caret size={12} /> : null}
+        </button>
+        <div className="balance-block">
+          <div className="balance-main">
+            <div className="balance-value">
+              <span className="amount" lang="en" data-balance-usdt={balances.usdt}>
+                {balVisible ? (
+                  balances.usdt.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
+                ) : (
+                  '••••'
+                )}
+              </span>
+            </div>
+            {balVisible ? (
+              <button
+                type="button"
+                className="fiat-line fiat-eye"
+                onClick={() => setBalVisible(v => !v)}
+                aria-label={t('hideBalance')}
+              >
+                <span>{formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}</span>
+                <Eye open={balVisible} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="fiat-line fiat-eye"
+                onClick={() => setBalVisible(true)}
+                aria-label={t('showBalance')}
+              >
+                <Eye open={false} />
+              </button>
+            )}
+            {balanceOffline ? (
+              <button type="button" className="balance-refresh" onClick={() => { void refreshBalances() }}>
+                {t('refresh')}
+              </button>
+            ) : null}
           </div>
-        ) : null}
-        {balanceOffline ? (
-          <button type="button" className="balance-refresh" onClick={() => { void refreshBalances() }}>
-            {t('refresh')}
-          </button>
-        ) : null}
+          <div className="balance-actions">
+            <button
+              type="button"
+              className="balance-round"
+              onClick={() => openAction(t('receive'))}
+              aria-label={t('receive')}
+            >
+              <span className="balance-round-icon">
+                <Deposit size={24} stroke="currentColor" />
+              </span>
+              <span>{t('receive')}</span>
+            </button>
+            <button
+              type="button"
+              className="balance-round"
+              onClick={() => openAction(t('send'))}
+              aria-label={t('send')}
+            >
+              <span className="balance-round-icon">
+                <Send size={24} stroke="currentColor" />
+              </span>
+              <span>{t('send')}</span>
+            </button>
+          </div>
+        </div>
 
         <div className="actions">
           {ACTIONS.map(({ key, Icon, ...rest }) => {
@@ -510,62 +590,38 @@ export default function Home({
                 <span className="token-name">{name}</span>
                 <span className="token-sub">{t(subKey)}</span>
               </span>
-              <span className="token-amt">{balVisible ? balances[field] : '••••'}</span>
+              <span className="token-amt">
+                <span>{balVisible ? balances[field] : '••••'}</span>
+                {balVisible ? <span className="token-fiat">{tokenFiat(field, balances, fiat)}</span> : null}
+              </span>
             </div>
           ))}
         </div>
       </main>
 
-      <nav className={`bottombar${tunnelVisible ? '' : ' no-orb'}`}>
+      <nav className="bottombar is-wellat">
         <button type="button" className="tab active">
           <HomeIcon size={22} filled stroke="currentColor" />
           <span>{t('home')}</span>
         </button>
-        <button type="button" className="tab" onClick={() => setView('dapp')}>
-          <Explore size={22} />
-          <span>{t('explore')}</span>
+        <button
+          type="button"
+          className="tab tab-mid"
+          onPointerDown={startOrbLongPress}
+          onPointerUp={clearOrbLongPress}
+          onPointerCancel={clearOrbLongPress}
+          onPointerLeave={clearOrbLongPress}
+          onClick={onOrbClick}
+          aria-label={t('quantumTunnel')}
+          data-tunnel-orb={tunnelOrbStyle}
+        >
+          <img className="wellat-orb" src="/logo_smirk_color.png" alt="" />
         </button>
-        {tunnelVisible ? (
-          <button
-            type="button"
-            className="tab tab-mid"
-            onPointerDown={startOrbLongPress}
-            onPointerUp={clearOrbLongPress}
-            onPointerCancel={clearOrbLongPress}
-            onPointerLeave={clearOrbLongPress}
-            onClick={onOrbClick}
-            aria-label={t('quantumTunnel')}
-            data-tunnel-orb={tunnelOrbStyle}
-          >
-            {tunnelOrbStyle === 'ati' ? (
-              <span className="ati-orb">ATI</span>
-            ) : (
-              <span className="ati-orb ati-orb--badger" aria-hidden />
-            )}
-          </button>
-        ) : null}
-        <button type="button" className="tab">
-          <Card size={22} />
-          <span>Omni</span>
-        </button>
-        <button type="button" className="tab" onClick={() => setView('settings')}>
+        <button type="button" className="tab" onClick={() => setView('profile')}>
           <User size={22} />
-          <span>{t('me')}</span>
+          <span>{t('profile')}</span>
         </button>
       </nav>
-
-      <AccountPickerSheet
-        open={accountPickerOpen}
-        onClose={() => {
-          setAccountPickerOpen(false)
-          setAccountLabelTick(t => t + 1)
-        }}
-        onSwitched={next => {
-          setBalances(EMPTY_BALANCES)
-          onEvmAddressChange(next)
-          void refreshBalances()
-        }}
-      />
 
       <Sheet open={sheet === 'settle'} onClose={close} label={t('swap')}>
         <div className="sheet-title">{t('swap')}</div>
@@ -598,6 +654,18 @@ export default function Home({
 
     </div>
     {page}
+    <AccountPickerSheet
+      open={accountPickerOpen}
+      onClose={() => {
+        setAccountPickerOpen(false)
+        setAccountLabelTick(t => t + 1)
+      }}
+      onSwitched={next => {
+        setBalances(EMPTY_BALANCES)
+        onEvmAddressChange(next)
+        void refreshBalances()
+      }}
+    />
     </>
   )
 }

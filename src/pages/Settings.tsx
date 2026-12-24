@@ -41,6 +41,7 @@ type Props = {
   onEnterSafe: () => void
   onSubscribe: () => void
   onRobberyAdd: () => void
+  onOpenMessages: () => void
   fiat: Fiat
   onFiatChange: (fiat: Fiat) => void
 }
@@ -64,6 +65,7 @@ export default function Settings({
   onEnterSafe,
   onSubscribe,
   onRobberyAdd,
+  onOpenMessages,
   fiat,
   onFiatChange,
 }: Props) {
@@ -238,6 +240,10 @@ export default function Settings({
         }}
       />
       <main className="sub-body settings-body">
+        <button type="button" className="settings-row" onClick={onOpenMessages}>
+          <span className="settings-row-label">{t('messages')}</span>
+          <Caret size={14} />
+        </button>
         <MoreDefensePanel variant="settings" onSubscribe={onSubscribe} onRobberyAdd={onRobberyAdd} />
 
         <div className="settings-group">

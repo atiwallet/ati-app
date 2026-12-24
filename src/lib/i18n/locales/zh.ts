@@ -419,7 +419,16 @@ const pack: Partial<Record<MsgKey, string>> = {
     "bitcoinNetworkLabel": "Bitcoin · 本链地址",
     "nativeNeedsMnemonic": "比特币与 Solana 需要助记词钱包，私钥导入无法派生这两条链的地址。",
     "nativeCoinOnly": "当前仅支持发送本链原生 SOL 或 BTC。",
-    "chainId": "链 ID"
+    "chainId": "链 ID",
+    "totalAssets": "总资产价值",
+    "rewards": "奖励",
+    "viewDetails": "查看详情",
+    "account": "账户",
+    "help": "帮助",
+    "logout": "退出登录",
+    "browse": "浏览",
+    "profile": "Profile",
+    "menu": "菜单"
   }
 
 export default pack
