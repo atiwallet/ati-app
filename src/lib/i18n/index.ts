@@ -1,4 +1,5 @@
 import { en, type MsgKey } from './en'
+import { type LocalePack } from './packs'
 import { isLang, type Lang } from './langs'
 
 export type { Lang, MsgKey }
@@ -6,9 +7,9 @@ export { LANGS, langLabel, isLang } from './langs'
 
 const LANG_KEY = 'ui:lang'
 
-const loaded: Partial<Record<Lang, Record<MsgKey, string>>> = { en }
+const loaded: Partial<Record<Lang, LocalePack>> = { en }
 
-const loaders: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Record<MsgKey, string> }>> = {
+const loaders: Record<Exclude<Lang, 'en'>, () => Promise<{ default: LocalePack }>> = {
   ar: () => import('./locales/ar'),
   zh: () => import('./locales/zh'),
   nl: () => import('./locales/nl'),
@@ -51,7 +52,7 @@ export async function ensureLangPack(lang: Lang) {
 
 export function translate(lang: Lang, key: MsgKey, vars?: Record<string, string | number>) {
   const table = loaded[lang] ?? en
-  let text = table[key] || en[key] || key
+  let text = table[key] ?? en[key] ?? key
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {
       text = text.replaceAll(`{${name}}`, String(value))

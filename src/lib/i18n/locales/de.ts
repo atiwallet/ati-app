@@ -1,6 +1,6 @@
 import type { MsgKey } from '../en'
 
-const pack: Record<MsgKey, string> = {
+const pack: Partial<Record<MsgKey, string>> = {
     "back": "Zurück",
     "next": "Weiter",
     "confirm": "Bestätigen",

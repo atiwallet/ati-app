@@ -20,7 +20,10 @@ import th from './locales/th'
 import tr from './locales/tr'
 import vi from './locales/vi'
 
-export const packs: Record<Lang, Record<MsgKey, string>> = {
+/** Locale strings; missing keys fall back to {@link en} at resolve time. */
+export type LocalePack = Partial<Record<keyof typeof en, string>>
+
+export const packs: Record<Lang, LocalePack> = {
   en,
   zh,
   ar,
@@ -40,4 +43,9 @@ export const packs: Record<Lang, Record<MsgKey, string>> = {
   th,
   tr,
   vi,
+}
+
+export function resolvePackString(lang: Lang, key: MsgKey): string {
+  const localized = packs[lang][key]
+  return localized ?? en[key]
 }
