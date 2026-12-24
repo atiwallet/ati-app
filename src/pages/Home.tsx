@@ -15,16 +15,16 @@ import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
 const Transfer = lazy(() => import('./Transfer'))
-const Receive = lazy(() => import('./Receive'))
+import Receive from './Receive'
 const SafeGate = lazy(() => import('./SafeGate'))
 const Safe = lazy(() => import('./Safe'))
 const SafeReceive = lazy(() => import('./SafeReceive'))
 const Checks = lazy(() => import('./Checks'))
-const Settings = lazy(() => import('./Settings'))
+import Settings from './Settings'
 const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
-const Messages = lazy(() => import('./Messages'))
+import Messages from './Messages'
 const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
@@ -161,6 +161,17 @@ export default function Home({
   }, [view, refreshBalances])
 
   useEffect(() => {
+    void import('./Transfer')
+    void import('./SafeGate')
+    void import('./Safe')
+    void import('./DappBrowser')
+    void import('./Subscribe')
+    void import('./VaultList')
+    void import('./SafeReceive')
+    void import('./Checks')
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     void verifyDualRpcReads(activeAddress(address), {
       forceMismatch: readRpcMismatchDemoFlag(),
@@ -215,7 +226,7 @@ export default function Home({
     return <Suspense fallback={null}><DappBrowser onBack={() => setView('home')} /></Suspense>
   }
   if (view === 'receive') {
-    return <Suspense fallback={null}><Receive onBack={() => setView('home')} /></Suspense>
+    return <Receive onBack={() => setView('home')} />
   }
   if (view === 'transfer') {
     return <Suspense fallback={null}><Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} /></Suspense>
@@ -252,25 +263,23 @@ export default function Home({
     return <Suspense fallback={null}><Checks onBack={() => setView('safe')} /></Suspense>
   }
   if (view === 'messages') {
-    return <Suspense fallback={null}><Messages onBack={() => setView('home')} /></Suspense>
+    return <Messages onBack={() => setView('home')} />
   }
   if (view === 'settings') {
     return (
-      <Suspense fallback={null}>
-        <Settings
-          onBack={() => {
-            setFiat(loadFiat())
-            setView('home')
-          }}
-          tunnelVisible={tunnelVisible}
-          onTunnelVisible={setTunnelVisible}
-          onEnterSafe={openSafeTunnel}
-          onSubscribe={() => setView('subscribe')}
-          onRobberyAdd={() => setView('robbery-decoy')}
-          fiat={fiat}
-          onFiatChange={setFiat}
-        />
-      </Suspense>
+      <Settings
+        onBack={() => {
+          setFiat(loadFiat())
+          setView('home')
+        }}
+        tunnelVisible={tunnelVisible}
+        onTunnelVisible={setTunnelVisible}
+        onEnterSafe={openSafeTunnel}
+        onSubscribe={() => setView('subscribe')}
+        onRobberyAdd={() => setView('robbery-decoy')}
+        fiat={fiat}
+        onFiatChange={setFiat}
+      />
     )
   }
   if (view === 'subscribe') {
