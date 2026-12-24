@@ -235,6 +235,32 @@ export function Swap(props: IconProps) {
   )
 }
 
+/** Shield outline for defense grouping */
+export function Shield(props: IconProps) {
+  const { size, stroke, strokeWidth, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path
+        d="M12 3.5 5 6.5v6.2c0 4.2 2.9 8.1 7 9.3 4.1-1.2 7-5.1 7-9.3V6.5L12 3.5z"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** Plus in circle for advanced group */
+export function PlusBadge(props: IconProps) {
+  const { size, stroke, strokeWidth, className } = base(props)
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <circle cx="12" cy="12" r="8.5" stroke={stroke} strokeWidth={strokeWidth} />
+      <path d="M12 8.5v7M8.5 12h7" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** 2×2 outlined squares */
 export function More(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)
