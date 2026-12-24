@@ -14,6 +14,9 @@ export const en = {
   createWallet: 'Create wallet',
   unlockWallet: 'Unlock wallet',
   importWallet: 'Import wallet',
+  loginWithMnemonic: 'Sign in with recovery phrase',
+  loginWithMnemonicLead:
+    'Restore this wallet with a 12-word mnemonic or private key, then set a new unlock password for this device.',
   setPin: 'Set 4-digit password',
   confirmPin: 'Confirm 4-digit password',
   enterPin: 'Enter 4-digit password',

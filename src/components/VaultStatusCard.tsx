@@ -31,20 +31,13 @@ export default function VaultStatusCard({ onJump }: { onJump: (id: VaultStatusId
             {row.complete ? null : <span className="vault-status-todo">{t('incomplete')}</span>}
           </>
         )
-        if (row.complete) {
-          return (
-            <div className="vault-status-row" key={row.id} data-status={row.id} data-complete="1">
-              {body}
-            </div>
-          )
-        }
         return (
           <button
             type="button"
-            className="vault-status-row is-todo"
+            className={`vault-status-row${row.complete ? '' : ' is-todo'}`}
             key={row.id}
             data-status={row.id}
-            data-complete="0"
+            data-complete={row.complete ? '1' : '0'}
             onClick={() => onJump(row.id)}
           >
             {body}

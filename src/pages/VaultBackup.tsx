@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import HeaderLogo from '../components/HeaderLogo'
 import { VaultPage } from '../components/VaultChrome'
 import MnemonicBackup from '../components/MnemonicBackup'
@@ -6,7 +6,7 @@ import PinPad from '../components/PinPad'
 import ShamirPanel from '../components/ShamirPanel'
 import { useI18n } from '../components/I18nProvider'
 import { splitMnemonic } from '../lib/mnemonic'
-import { hasSafe, readSafeMnemonic } from '../lib/safe'
+import { hasSafe, isSafeUnlocked, peekSafeMnemonic, readSafeMnemonic } from '../lib/safe'
 import { getActiveVaultKind } from '../lib/session'
 import { load } from '../lib/store'
 import { readMnemonic, vaultSecretKind, type Vault } from '../lib/vault'
@@ -46,6 +46,12 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const missing = kind === 'safe' && !hasSafe()
   const pinMode = kind !== 'safe' && (readAuthMode() === 'pin4' || isPinMode())
   const safePin8 = kind === 'safe' && isSafePin8()
+
+  useEffect(() => {
+    if (kind !== 'safe' || !isSafeUnlocked()) return
+    const phrase = peekSafeMnemonic()
+    if (phrase) setWords(splitMnemonic(phrase))
+  }, [kind])
 
   const unlockPhrase = async (value: string) => {
     return kind === 'safe'

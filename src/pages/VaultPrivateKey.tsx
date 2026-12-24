@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PinPad from '../components/PinPad'
 import { VaultPage } from '../components/VaultChrome'
 import { useI18n } from '../components/I18nProvider'
 import { copyText } from '../lib/clipboard'
-import { readSafePrivateKey } from '../lib/safe'
+import { isSafeUnlocked, readSafePrivateKey } from '../lib/safe'
 import { isSafePin8, SAFE_PIN_LENGTH } from '../lib/safePin'
 
 type Props = {
@@ -37,6 +37,15 @@ export default function VaultPrivateKey({ onBack }: Props) {
   const [visible, setVisible] = useState(false)
   const [copied, setCopied] = useState(false)
   const pin8 = isSafePin8()
+
+  useEffect(() => {
+    if (!isSafeUnlocked()) return
+    void readSafePrivateKey('').then(key => {
+      setSecret(key)
+      setPw('')
+      setVisible(false)
+    }).catch(() => {})
+  }, [])
 
   const submit = async (value = pw) => {
     if (busy || !value) return

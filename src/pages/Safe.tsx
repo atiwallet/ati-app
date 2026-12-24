@@ -141,7 +141,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
   const locale = lang === 'zh' ? 'zh-CN' : lang
 
   const jump = (id: VaultStatusId) => {
-    if (id === 'password') setPanel('settings')
+    if (id === 'password') setPanel('backup')
     if (id === 'face') setPanel('face')
     if (id === 'shards') setPanel('shards')
     if (id === 'whitelist') setPanel('whitelist')

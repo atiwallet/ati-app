@@ -4,7 +4,7 @@ import {
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
-import { clearSafe } from '../lib/safe'
+import { clearSafe, isSafeUnlocked } from '../lib/safe'
 import {
   loadTunnelOrbStyle,
   loadTunnelVisible,
@@ -207,6 +207,10 @@ export default function Home({
     setView('home')
   }
 
+  const openSafeTunnel = () => {
+    setView(isSafeUnlocked() ? 'safe' : 'safe-gate')
+  }
+
   if (view === 'dapp') {
     return <DappBrowser onBack={() => setView('home')} />
   }
@@ -255,7 +259,7 @@ export default function Home({
         }}
         tunnelVisible={tunnelVisible}
         onTunnelVisible={setTunnelVisible}
-        onEnterSafe={() => setView('safe-gate')}
+        onEnterSafe={openSafeTunnel}
         onSubscribe={() => setView('subscribe')}
         onRobberyAdd={() => setView('robbery-decoy')}
         fiat={fiat}
@@ -314,7 +318,7 @@ export default function Home({
       orbLongPressFired.current = false
       return
     }
-    setView('safe-gate')
+    openSafeTunnel()
   }
 
   return (

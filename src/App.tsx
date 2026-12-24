@@ -28,7 +28,7 @@ import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
-type Phase = 'locked' | 'splash' | 'create' | 'backup' | 'decoy' | 'unlocked'
+type Phase = 'locked' | 'splash' | 'create' | 'restore' | 'backup' | 'decoy' | 'unlocked'
 
 function App() {
   const { t } = useI18n()
@@ -150,11 +150,14 @@ function App() {
     return <>{banners}<Splash onDone={afterSplash} /></>
   }
 
-  if (phase === 'create') {
+  if (phase === 'create' || phase === 'restore') {
+    const restoreOnly = phase === 'restore'
     return (
       <>
         {banners}
         <CreateWallet
+          restoreOnly={restoreOnly}
+          onCancelRestore={restoreOnly ? () => setPhase('locked') : undefined}
           onMnemonicReady={async ({ vault, mnemonic, pin }) => {
             backupPinRef.current = pin
             await openVault(vault, pin)
@@ -199,35 +202,38 @@ function App() {
   return (
     <>
       {banners}
-      <Lock onUnlock={async (pw) => {
-        let vault = load('main') as Vault | null
-        if (!vault) {
-          const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
-          const created = await createVault(pw, 0, mode)
-          vault = created.vault
-          save('main', vault)
-          markAuthMode(mode)
-          markNeedsBackup('main')
-        }
-        try {
-          await openVault(vault, pw, 'main')
-        } catch (error) {
-          const decoy = loadDecoy()
-          if (!decoy) throw error
-          await openVault(decoy, pw, 'decoy')
+      <Lock
+        onRestoreMnemonic={() => setPhase('restore')}
+        onUnlock={async (pw) => {
+          let vault = load('main') as Vault | null
+          if (!vault) {
+            const mode = isFourDigitPin(pw) ? 'pin4' : 'password'
+            const created = await createVault(pw, 0, mode)
+            vault = created.vault
+            save('main', vault)
+            markAuthMode(mode)
+            markNeedsBackup('main')
+          }
+          try {
+            await openVault(vault, pw, 'main')
+          } catch (error) {
+            const decoy = loadDecoy()
+            if (!decoy) throw error
+            await openVault(decoy, pw, 'decoy')
+            enterHome()
+            return
+          }
+          if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
+            markMnemonicShownOnce('main')
+            const phrase = await readMnemonic(vault, pw)
+            backupPinRef.current = pw
+            setWords(splitMnemonic(phrase))
+            setPhase('backup')
+            return
+          }
           enterHome()
-          return
-        }
-        if (vaultSecretKind(vault) !== 'privateKey' && canAutoRevealMnemonic('main')) {
-          markMnemonicShownOnce('main')
-          const phrase = await readMnemonic(vault, pw)
-          backupPinRef.current = pw
-          setWords(splitMnemonic(phrase))
-          setPhase('backup')
-          return
-        }
-        enterHome()
-      }} />
+        }}
+      />
     </>
   )
 }

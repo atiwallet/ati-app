@@ -37,6 +37,9 @@ type Props = {
   onMnemonicReady: (payload: { vault: Vault; mnemonic: string; pin: string }) => void
   onIcloudReady: (payload: { vault: Vault; pin: string }) => void
   onImportReady: (payload: { vault: Vault; pin: string }) => void
+  /** From lock screen: import mnemonic / private key into this device. */
+  restoreOnly?: boolean
+  onCancelRestore?: () => void
 }
 
 const HARDWARE = ['Ledger', 'OneKey', 'Keystone'] as const
@@ -57,9 +60,15 @@ function Chevron() {
   )
 }
 
-export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportReady }: Props) {
+export default function CreateWallet({
+  onMnemonicReady,
+  onIcloudReady,
+  onImportReady,
+  restoreOnly = false,
+  onCancelRestore,
+}: Props) {
   const { t } = useI18n()
-  const [step, setStep] = useState<Step>('secret')
+  const [step, setStep] = useState<Step>(restoreOnly ? 'import' : 'secret')
   const [authMode, setAuthMode] = useState<AuthMode>('pin4')
   const [secret, setSecret] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -212,14 +221,19 @@ export default function CreateWallet({ onMnemonicReady, onIcloudReady, onImportR
     return (
       <div className="create-flow">
         <header className="pin-top">
-          <button type="button" className="pin-back" onClick={() => setStep('secret')} aria-label={t('back')}>
+          <button
+            type="button"
+            className="pin-back"
+            onClick={() => (restoreOnly ? onCancelRestore?.() : setStep('secret'))}
+            aria-label={t('back')}
+          >
             <BackIcon />
           </button>
-          <h1>{t('importWallet')}</h1>
+          <h1>{restoreOnly ? t('loginWithMnemonic') : t('importWallet')}</h1>
           <LanguagePicker compact />
         </header>
         <div className="gate-card create-follow">
-          <p className="create-lead">{t('importLead')}</p>
+          <p className="create-lead">{restoreOnly ? t('loginWithMnemonicLead') : t('importLead')}</p>
           <div className="import-tabs" role="tablist">
             <button
               type="button"

@@ -2,6 +2,7 @@ import { argon2id } from 'hash-wasm'
 import { bytesToHex } from 'viem'
 import { mnemonicToAccount } from 'viem/accounts'
 import { generateMnemonicPhrase, type MnemonicLang } from './mnemonic'
+import { clearVaultTunnelSession } from './vaultTunnelSession'
 import { load, save } from './store'
 
 const KDF = { salt: 32, iter: 3, mem: 65536, out: 32, parallelism: 1 } as const
@@ -71,6 +72,11 @@ export function isSafeUnlocked() {
 export function clearSafe() {
   mnemonic = null
   addressIndex = 0
+  clearVaultTunnelSession()
+}
+
+export function peekSafeMnemonic(): string | null {
+  return mnemonic
 }
 
 async function sealSafe(pw: string, phrase: string, mnemonicLang: MnemonicLang) {
@@ -132,6 +138,7 @@ export async function unlockSafe(pw: string) {
 }
 
 export async function readSafeMnemonic(pw: string) {
+  if (mnemonic) return mnemonic
   const raw = load('safe')
   if (!raw || typeof raw !== 'object') throw new Error('no safe')
   const v = raw as SafeBlob
@@ -145,14 +152,19 @@ export async function readSafeMnemonic(pw: string) {
   return new TextDecoder().decode(pt)
 }
 
-export async function readSafePrivateKey(pw: string): Promise<`0x${string}`> {
-  const phrase = await readSafeMnemonic(pw)
+async function privateKeyFromPhrase(phrase: string): Promise<`0x${string}`> {
   const hd = mnemonicToAccount(phrase, {
     accountIndex: 1,
     addressIndex: 0,
   }).getHdKey()
   if (!hd.privateKey) throw new Error('no private key')
   return bytesToHex(hd.privateKey)
+}
+
+export async function readSafePrivateKey(pw: string): Promise<`0x${string}`> {
+  if (mnemonic) return privateKeyFromPhrase(mnemonic)
+  const phrase = await readSafeMnemonic(pw)
+  return privateKeyFromPhrase(phrase)
 }
 
 export function currentSafeAddress(): `0x${string}` | null {
