@@ -28,6 +28,9 @@ applyQuantum(loadQuantum())
 const bootLang = loadLang()
 applyLang(bootLang)
 void ensureLangPack(bootLang)
+void import('./pages/Transfer')
+void import('./pages/SafeGate')
+void import('./pages/Safe')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

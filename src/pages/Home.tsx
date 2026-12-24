@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
@@ -26,10 +26,6 @@ import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
 import Messages from './Messages'
 const VaultList = lazy(() => import('./VaultList'))
-
-void import('./Transfer')
-void import('./SafeGate')
-void import('./Safe')
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
@@ -116,6 +112,16 @@ export default function Home({
     return 'home'
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
+  const [lazyReady, setLazyReady] = useState({
+    transfer: false,
+    safeGate: false,
+    safe: false,
+    dapp: false,
+    subscribe: false,
+    vaultList: false,
+    safeReceive: false,
+    checks: false,
+  })
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
   const [tunnelOrbStyle, setTunnelOrbStyle] = useState<TunnelOrbStyle>(() => loadTunnelOrbStyle())
   const orbLongPressTimer = useRef<number | null>(null)
@@ -165,14 +171,17 @@ export default function Home({
   }, [view, refreshBalances])
 
   useEffect(() => {
-    void import('./Transfer')
-    void import('./SafeGate')
-    void import('./Safe')
-    void import('./DappBrowser')
-    void import('./Subscribe')
-    void import('./VaultList')
-    void import('./SafeReceive')
-    void import('./Checks')
+    const mark = (key: keyof typeof lazyReady) => {
+      setLazyReady(prev => (prev[key] ? prev : { ...prev, [key]: true }))
+    }
+    void import('./Transfer').then(() => mark('transfer'))
+    void import('./SafeGate').then(() => mark('safeGate'))
+    void import('./Safe').then(() => mark('safe'))
+    void import('./DappBrowser').then(() => mark('dapp'))
+    void import('./Subscribe').then(() => mark('subscribe'))
+    void import('./VaultList').then(() => mark('vaultList'))
+    void import('./SafeReceive').then(() => mark('safeReceive'))
+    void import('./Checks').then(() => mark('checks'))
   }, [])
 
   useEffect(() => {
@@ -226,43 +235,55 @@ export default function Home({
     setView(isSafeUnlocked() ? 'safe' : 'safe-gate')
   }
 
+  const lazyPending =
+    (view === 'dapp' && !lazyReady.dapp)
+    || (view === 'transfer' && !lazyReady.transfer)
+    || (view === 'safe-gate' && !lazyReady.safeGate)
+    || (view === 'safe' && !lazyReady.safe)
+    || (view === 'safe-receive' && !lazyReady.safeReceive)
+    || (view === 'checks' && !lazyReady.checks)
+    || (view === 'subscribe' && !lazyReady.subscribe)
+    || (view === 'robbery-decoy' && !lazyReady.vaultList)
+
+  const [heldView, setHeldView] = useState(view)
+  useEffect(() => {
+    if (!lazyPending) setHeldView(view)
+  }, [lazyPending, view])
+  const shown = lazyPending ? heldView : view
+
   let page: ReactNode = null
-  if (view === 'dapp') {
-    page = <Suspense fallback={null}><DappBrowser onBack={() => setView('home')} /></Suspense>
-  } else if (view === 'receive') {
+  if (shown === 'dapp') {
+    page = <DappBrowser onBack={() => setView('home')} />
+  } else if (shown === 'receive') {
     page = <Receive onBack={() => setView('home')} />
-  } else if (view === 'transfer') {
-    page = <Suspense fallback={null}><Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} /></Suspense>
-  } else if (view === 'safe-gate') {
+  } else if (shown === 'transfer') {
+    page = <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
+  } else if (shown === 'safe-gate') {
     page = (
-      <Suspense fallback={null}>
-        <SafeGate
-          onBack={() => setView('home')}
-          onUnlock={() => setView('safe')}
-        />
-      </Suspense>
+      <SafeGate
+        onBack={() => setView('home')}
+        onUnlock={() => setView('safe')}
+      />
     )
-  } else if (view === 'safe') {
+  } else if (shown === 'safe') {
     page = (
-      <Suspense fallback={null}>
-        <Safe
-          onBack={leaveSafe}
-          onReceive={() => setView('safe-receive')}
-          onTransfer={() => {
-            setTransferBack('safe')
-            setView('transfer')
-          }}
-          onChecks={() => setView('checks')}
-        />
-      </Suspense>
+      <Safe
+        onBack={leaveSafe}
+        onReceive={() => setView('safe-receive')}
+        onTransfer={() => {
+          setTransferBack('safe')
+          setView('transfer')
+        }}
+        onChecks={() => setView('checks')}
+      />
     )
-  } else if (view === 'safe-receive') {
-    page = <Suspense fallback={null}><SafeReceive onBack={() => setView('safe')} /></Suspense>
-  } else if (view === 'checks') {
-    page = <Suspense fallback={null}><Checks onBack={() => setView('safe')} /></Suspense>
-  } else if (view === 'messages') {
+  } else if (shown === 'safe-receive') {
+    page = <SafeReceive onBack={() => setView('safe')} />
+  } else if (shown === 'checks') {
+    page = <Checks onBack={() => setView('safe')} />
+  } else if (shown === 'messages') {
     page = <Messages onBack={() => setView('home')} />
-  } else if (view === 'settings') {
+  } else if (shown === 'settings') {
     page = (
       <Settings
         onBack={() => {
@@ -278,10 +299,10 @@ export default function Home({
         onFiatChange={setFiat}
       />
     )
-  } else if (view === 'subscribe') {
-    page = <Suspense fallback={null}><Subscribe onBack={() => setView('home')} /></Suspense>
-  } else if (view === 'robbery-decoy') {
-    page = <Suspense fallback={null}><VaultList onBack={() => setView('settings')} /></Suspense>
+  } else if (shown === 'subscribe') {
+    page = <Subscribe onBack={() => setView('home')} />
+  } else if (shown === 'robbery-decoy') {
+    page = <VaultList onBack={() => setView('settings')} />
   }
 
   const openAction = (label: string) => {
@@ -333,7 +354,7 @@ export default function Home({
 
   return (
     <>
-    <div className="home" hidden={view !== 'home'}>
+    <div className="home" hidden={shown !== 'home'}>
       {rpcWarning ? (
         <SecurityBanner
           tone="yellow"
