@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
@@ -14,18 +14,18 @@ import {
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
-import Transfer from './Transfer'
-import Receive from './Receive'
-import SafeGate from './SafeGate'
-import Safe from './Safe'
-import SafeReceive from './SafeReceive'
-import Checks from './Checks'
-import Settings from './Settings'
-import DappBrowser from './DappBrowser'
+const Transfer = lazy(() => import('./Transfer'))
+const Receive = lazy(() => import('./Receive'))
+const SafeGate = lazy(() => import('./SafeGate'))
+const Safe = lazy(() => import('./Safe'))
+const SafeReceive = lazy(() => import('./SafeReceive'))
+const Checks = lazy(() => import('./Checks'))
+const Settings = lazy(() => import('./Settings'))
+const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
-import Subscribe from './Subscribe'
-import Messages from './Messages'
-import VaultList from './VaultList'
+const Subscribe = lazy(() => import('./Subscribe'))
+const Messages = lazy(() => import('./Messages'))
+const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
@@ -212,66 +212,72 @@ export default function Home({
   }
 
   if (view === 'dapp') {
-    return <DappBrowser onBack={() => setView('home')} />
+    return <Suspense fallback={null}><DappBrowser onBack={() => setView('home')} /></Suspense>
   }
   if (view === 'receive') {
-    return <Receive onBack={() => setView('home')} />
+    return <Suspense fallback={null}><Receive onBack={() => setView('home')} /></Suspense>
   }
   if (view === 'transfer') {
-    return <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
+    return <Suspense fallback={null}><Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} /></Suspense>
   }
   if (view === 'safe-gate') {
     return (
-      <SafeGate
-        onBack={() => setView('home')}
-        onUnlock={() => setView('safe')}
-      />
+      <Suspense fallback={null}>
+        <SafeGate
+          onBack={() => setView('home')}
+          onUnlock={() => setView('safe')}
+        />
+      </Suspense>
     )
   }
   if (view === 'safe') {
     return (
-      <Safe
-        onBack={leaveSafe}
-        onReceive={() => setView('safe-receive')}
-        onTransfer={() => {
-          setTransferBack('safe')
-          setView('transfer')
-        }}
-        onChecks={() => setView('checks')}
-      />
+      <Suspense fallback={null}>
+        <Safe
+          onBack={leaveSafe}
+          onReceive={() => setView('safe-receive')}
+          onTransfer={() => {
+            setTransferBack('safe')
+            setView('transfer')
+          }}
+          onChecks={() => setView('checks')}
+        />
+      </Suspense>
     )
   }
   if (view === 'safe-receive') {
-    return <SafeReceive onBack={() => setView('safe')} />
+    return <Suspense fallback={null}><SafeReceive onBack={() => setView('safe')} /></Suspense>
   }
   if (view === 'checks') {
-    return <Checks onBack={() => setView('safe')} />
+    return <Suspense fallback={null}><Checks onBack={() => setView('safe')} /></Suspense>
   }
   if (view === 'messages') {
-    return <Messages onBack={() => setView('home')} />
+    return <Suspense fallback={null}><Messages onBack={() => setView('home')} /></Suspense>
   }
   if (view === 'settings') {
     return (
-      <Settings
-        onBack={() => {
-          setFiat(loadFiat())
-          setView('home')
-        }}
-        tunnelVisible={tunnelVisible}
-        onTunnelVisible={setTunnelVisible}
-        onEnterSafe={openSafeTunnel}
-        onSubscribe={() => setView('subscribe')}
-        onRobberyAdd={() => setView('robbery-decoy')}
-        fiat={fiat}
-        onFiatChange={setFiat}
-      />
+      <Suspense fallback={null}>
+        <Settings
+          onBack={() => {
+            setFiat(loadFiat())
+            setView('home')
+          }}
+          tunnelVisible={tunnelVisible}
+          onTunnelVisible={setTunnelVisible}
+          onEnterSafe={openSafeTunnel}
+          onSubscribe={() => setView('subscribe')}
+          onRobberyAdd={() => setView('robbery-decoy')}
+          fiat={fiat}
+          onFiatChange={setFiat}
+        />
+      </Suspense>
     )
   }
   if (view === 'subscribe') {
-    return <Subscribe onBack={() => setView('home')} />
+    return <Suspense fallback={null}><Subscribe onBack={() => setView('home')} /></Suspense>
   }
   if (view === 'robbery-decoy') {
-    return <VaultList onBack={() => setView('settings')} />
+    return <Suspense fallback={null}><VaultList onBack={() => setView('settings')} /></Suspense>
   }
 
   const openAction = (label: string) => {

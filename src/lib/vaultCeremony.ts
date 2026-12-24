@@ -16,7 +16,7 @@ export const INITIAL_CEREMONY: CeremonyState = {
   entered: false,
 }
 
-export const CEREMONY_PROGRESS_MS = 2000
+export const CEREMONY_PROGRESS_MS = 400
 
 export function reduceCeremony(state: CeremonyState, event: CeremonyEvent): CeremonyState {
   if (event.type === 'cancel') {
