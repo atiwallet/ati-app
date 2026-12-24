@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
@@ -26,6 +26,10 @@ import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
 import Messages from './Messages'
 const VaultList = lazy(() => import('./VaultList'))
+
+void import('./Transfer')
+void import('./SafeGate')
+void import('./Safe')
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
@@ -222,17 +226,15 @@ export default function Home({
     setView(isSafeUnlocked() ? 'safe' : 'safe-gate')
   }
 
+  let page: ReactNode = null
   if (view === 'dapp') {
-    return <Suspense fallback={null}><DappBrowser onBack={() => setView('home')} /></Suspense>
-  }
-  if (view === 'receive') {
-    return <Receive onBack={() => setView('home')} />
-  }
-  if (view === 'transfer') {
-    return <Suspense fallback={null}><Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} /></Suspense>
-  }
-  if (view === 'safe-gate') {
-    return (
+    page = <Suspense fallback={null}><DappBrowser onBack={() => setView('home')} /></Suspense>
+  } else if (view === 'receive') {
+    page = <Receive onBack={() => setView('home')} />
+  } else if (view === 'transfer') {
+    page = <Suspense fallback={null}><Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} /></Suspense>
+  } else if (view === 'safe-gate') {
+    page = (
       <Suspense fallback={null}>
         <SafeGate
           onBack={() => setView('home')}
@@ -240,9 +242,8 @@ export default function Home({
         />
       </Suspense>
     )
-  }
-  if (view === 'safe') {
-    return (
+  } else if (view === 'safe') {
+    page = (
       <Suspense fallback={null}>
         <Safe
           onBack={leaveSafe}
@@ -255,18 +256,14 @@ export default function Home({
         />
       </Suspense>
     )
-  }
-  if (view === 'safe-receive') {
-    return <Suspense fallback={null}><SafeReceive onBack={() => setView('safe')} /></Suspense>
-  }
-  if (view === 'checks') {
-    return <Suspense fallback={null}><Checks onBack={() => setView('safe')} /></Suspense>
-  }
-  if (view === 'messages') {
-    return <Messages onBack={() => setView('home')} />
-  }
-  if (view === 'settings') {
-    return (
+  } else if (view === 'safe-receive') {
+    page = <Suspense fallback={null}><SafeReceive onBack={() => setView('safe')} /></Suspense>
+  } else if (view === 'checks') {
+    page = <Suspense fallback={null}><Checks onBack={() => setView('safe')} /></Suspense>
+  } else if (view === 'messages') {
+    page = <Messages onBack={() => setView('home')} />
+  } else if (view === 'settings') {
+    page = (
       <Settings
         onBack={() => {
           setFiat(loadFiat())
@@ -281,12 +278,10 @@ export default function Home({
         onFiatChange={setFiat}
       />
     )
-  }
-  if (view === 'subscribe') {
-    return <Suspense fallback={null}><Subscribe onBack={() => setView('home')} /></Suspense>
-  }
-  if (view === 'robbery-decoy') {
-    return <Suspense fallback={null}><VaultList onBack={() => setView('settings')} /></Suspense>
+  } else if (view === 'subscribe') {
+    page = <Suspense fallback={null}><Subscribe onBack={() => setView('home')} /></Suspense>
+  } else if (view === 'robbery-decoy') {
+    page = <Suspense fallback={null}><VaultList onBack={() => setView('settings')} /></Suspense>
   }
 
   const openAction = (label: string) => {
@@ -337,7 +332,8 @@ export default function Home({
   }
 
   return (
-    <div className="home">
+    <>
+    <div className="home" hidden={view !== 'home'}>
       {rpcWarning ? (
         <SecurityBanner
           tone="yellow"
@@ -543,5 +539,7 @@ export default function Home({
       </Sheet>
 
     </div>
+    {page}
+    </>
   )
 }

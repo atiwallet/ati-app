@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { load, save } from './lib/store'
 import { clearAccount, setAccount } from './lib/lock'
 import { clearSafe } from './lib/safe'
@@ -21,18 +21,17 @@ import { useI18n } from './components/I18nProvider'
 import Lock from './pages/Lock'
 import Home from './pages/Home'
 import MnemonicBackup from './components/MnemonicBackup'
-import Splash from './components/Splash'
 import CreateWallet from './pages/CreateWallet'
 import DecoyOffer from './pages/DecoyOffer'
 import SecurityBanner, { SecurityBannerStack } from './components/SecurityBanner'
 import { runStartupEnvCheck } from './lib/envCheck'
 import { subscribePinResult } from './lib/nativeNetwork'
 
-type Phase = 'locked' | 'splash' | 'create' | 'restore' | 'backup' | 'decoy' | 'unlocked'
+type Phase = 'locked' | 'create' | 'restore' | 'backup' | 'decoy' | 'unlocked'
 
 function App() {
   const { t } = useI18n()
-  const [phase, setPhase] = useState<Phase>('splash')
+  const [phase, setPhase] = useState<Phase>(() => (load('main') ? 'locked' : 'create'))
   const [address, setAddress] = useState('')
   const [words, setWords] = useState<string[] | null>(null)
   const backupPinRef = useRef('')
@@ -66,10 +65,6 @@ function App() {
     backupPinRef.current = ''
     setPhase('decoy')
   }
-
-  const afterSplash = useCallback(() => {
-    setPhase(load('main') ? 'locked' : 'create')
-  }, [])
 
   const openVault = async (vault: Vault, pw: string, kind: ActiveVaultKind = 'main') => {
     ensureDefaultEvmSlot()
@@ -144,10 +139,6 @@ function App() {
         <Home address={address} onEvmAddressChange={next => setAddress(next)} />
       </>
     )
-  }
-
-  if (phase === 'splash') {
-    return <>{banners}<Splash onDone={afterSplash} /></>
   }
 
   if (phase === 'create' || phase === 'restore') {

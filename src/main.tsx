@@ -27,16 +27,15 @@ applyTheme(loadTheme())
 applyQuantum(loadQuantum())
 const bootLang = loadLang()
 applyLang(bootLang)
+void ensureLangPack(bootLang)
 
-void ensureLangPack(bootLang).finally(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <I18nProvider>
-        <Sentry.ErrorBoundary fallback={<CrashFallback />}>
-          <CrashProbe />
-          <App />
-        </Sentry.ErrorBoundary>
-      </I18nProvider>
-    </StrictMode>,
-  )
-})
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <I18nProvider>
+      <Sentry.ErrorBoundary fallback={<CrashFallback />}>
+        <CrashProbe />
+        <App />
+      </Sentry.ErrorBoundary>
+    </I18nProvider>
+  </StrictMode>,
+)

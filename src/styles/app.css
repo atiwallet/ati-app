@@ -401,6 +401,10 @@ html.is-pulling textarea {
 }
 
 /* —— Home —— */
+.home[hidden] {
+  display: none;
+}
+
 .home {
   position: relative;
   overflow: hidden;
