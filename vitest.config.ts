@@ -15,6 +15,7 @@ export default defineConfig({
       'tests/security-batch-3.test.ts',
       'tests/feeRouter.test.ts',
       'tests/nativeAddress.test.ts',
+      'tests/evmAccounts.test.ts',
     ],
   },
 })

@@ -11,6 +11,7 @@ import {
   vaultSecretKind,
   type Vault,
 } from './lib/vault'
+import { ensureDefaultEvmSlot, readActiveEvmIndex, syncChainAddresses } from './lib/evmAccounts'
 import { setMnemonicSession } from './lib/walletSession'
 import { canAutoRevealMnemonic, markBackupDone, markMnemonicShownOnce, markNeedsBackup } from './lib/backup'
 import { isFourDigitPin, markAuthMode } from './lib/pin'
@@ -71,13 +72,16 @@ function App() {
   }, [])
 
   const openVault = async (vault: Vault, pw: string, kind: ActiveVaultKind = 'main') => {
-    const account = await unlockVault(vault, pw)
+    ensureDefaultEvmSlot()
+    const addressIndex = readActiveEvmIndex()
+    const account = await unlockVault(vault, pw, addressIndex)
     setAccount(account, kind)
     setAddress(account.address)
     if (vaultSecretKind(vault) === 'mnemonic') {
       const mnemonic = await readMnemonic(vault, pw)
       const passphrase = await readPassphrase(vault, pw)
-      setMnemonicSession({ mnemonic, passphrase, accountIndex: 0 })
+      setMnemonicSession({ mnemonic, passphrase, accountIndex: addressIndex })
+      syncChainAddresses(account.address)
     } else {
       setMnemonicSession(null)
     }
@@ -134,7 +138,12 @@ function App() {
   )
 
   if (phase === 'unlocked') {
-    return <>{banners}<Home address={address} /></>
+    return (
+      <>
+        {banners}
+        <Home address={address} onEvmAddressChange={next => setAddress(next)} />
+      </>
+    )
   }
 
   if (phase === 'splash') {

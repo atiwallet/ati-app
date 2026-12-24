@@ -87,18 +87,19 @@ export async function decryptSecret(password: string, salt: string, iv: string, 
   return new TextDecoder().decode(pt)
 }
 
-function accountFromMnemonic(mnemonic: string, accountIndex: number, passphrase: string) {
+function accountFromMnemonic(mnemonic: string, addressIndex: number, passphrase: string) {
+  const opts = { accountIndex: 0, addressIndex }
   return passphrase
-    ? mnemonicToAccount(mnemonic, { accountIndex, passphrase })
-    : mnemonicToAccount(mnemonic, { accountIndex })
+    ? mnemonicToAccount(mnemonic, { ...opts, passphrase })
+    : mnemonicToAccount(mnemonic, opts)
 }
 
 export function deriveMnemonicAddress(
   mnemonic: string,
   passphrase = '',
-  accountIndex = 0,
+  addressIndex = 0,
 ): `0x${string}` {
-  return accountFromMnemonic(mnemonic, accountIndex, normalizePassphrase(passphrase)).address
+  return accountFromMnemonic(mnemonic, addressIndex, normalizePassphrase(passphrase)).address
 }
 
 async function sealVault(
@@ -214,7 +215,7 @@ export async function readPrivateKey(v: Vault, password: string): Promise<`0x${s
   return bytesToHex(hd.privateKey)
 }
 
-export async function unlock(v: Vault, password: string, accountIndex: number = 0) {
+export async function unlock(v: Vault, password: string, addressIndex: number = 0) {
   const secret = await readSecret(v, password)
   if (vaultSecretKind(v) === 'privateKey') {
     const normalized = normalizePrivateKey(secret)
@@ -222,7 +223,7 @@ export async function unlock(v: Vault, password: string, accountIndex: number = 
     return privateKeyToAccount(normalized)
   }
   const passphrase = await readPassphrase(v, password)
-  const account = accountFromMnemonic(secret, accountIndex, passphrase)
+  const account = accountFromMnemonic(secret, addressIndex, passphrase)
   if (account.address.toLowerCase() !== v.addr.toLowerCase()) {
     throw new Error('address mismatch')
   }

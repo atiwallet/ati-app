@@ -17,7 +17,9 @@ import SafeReceive from './SafeReceive'
 import Checks from './Checks'
 import Settings from './Settings'
 import DappBrowser from './DappBrowser'
+import AccountPickerSheet from '../components/AccountPickerSheet'
 import PullRefresh from '../components/PullRefresh'
+import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
@@ -71,9 +73,17 @@ function Eye({ open }: { open: boolean }) {
   )
 }
 
-export default function Home({ address }: { address: string }) {
+export default function Home({
+  address,
+  onEvmAddressChange,
+}: {
+  address: string
+  onEvmAddressChange: (next: string) => void
+}) {
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
+  const [accountPickerOpen, setAccountPickerOpen] = useState(false)
+  const [accountLabelTick, setAccountLabelTick] = useState(0)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>(() => {
     const params = new URLSearchParams(window.location.search)
@@ -144,7 +154,7 @@ export default function Home({ address }: { address: string }) {
         setBalances(EMPTY_BALANCES)
       }
       void refreshBalances()
-    }, 10000)
+    }, 15000)
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refreshBalances()
     }
@@ -254,11 +264,21 @@ export default function Home({ address }: { address: string }) {
         <div className="brand-row">
           <div className="brand">
             <HeaderLogo />
-            <button type="button" className="wallet-name">
+            <button
+              type="button"
+              className="wallet-name"
+              onClick={() => {
+                if (canUseEvmAccounts()) setAccountPickerOpen(true)
+              }}
+              aria-expanded={accountPickerOpen}
+              aria-haspopup={canUseEvmAccounts() ? 'listbox' : undefined}
+            >
               <span className="wallet-kind">{t('wallet')}</span>
-              Ati 1
+              <span key={accountLabelTick}>
+                {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
+              </span>
               {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
-              <Caret size={12} />
+              {canUseEvmAccounts() ? <Caret size={12} /> : null}
             </button>
           </div>
           <div className="brand-icons">
@@ -376,6 +396,19 @@ export default function Home({ address }: { address: string }) {
           <span>{t('me')}</span>
         </button>
       </nav>
+
+      <AccountPickerSheet
+        open={accountPickerOpen}
+        onClose={() => {
+          setAccountPickerOpen(false)
+          setAccountLabelTick(t => t + 1)
+        }}
+        onSwitched={next => {
+          setBalances(EMPTY_BALANCES)
+          onEvmAddressChange(next)
+          void refreshBalances()
+        }}
+      />
 
       <Sheet open={sheet === 'settle'} onClose={close} label={t('swap')}>
         <div className="sheet-title">{t('swap')}</div>

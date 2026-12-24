@@ -1,4 +1,4 @@
-import { getAddress, keccak256, toBytes } from 'viem'
+import { deriveTestnetAddress } from './chainTestnet'
 import { getActiveVaultKind } from './session'
 import { load } from './store'
 import type { Vault } from './vault'
@@ -49,11 +49,6 @@ function vaultMainAddress(): `0x${string}` | null {
   const kind = getActiveVaultKind() === 'decoy' ? 'decoy' : 'main'
   const vault = load(kind) as Vault | null
   return vault?.addr ?? null
-}
-
-function deriveTestnetAddress(main: `0x${string}`): `0x${string}` {
-  const hash = keccak256(toBytes(`tr-testnet:${main.toLowerCase()}`))
-  return getAddress(`0x${hash.slice(26)}`)
 }
 
 function ensureMainSnapshot() {
