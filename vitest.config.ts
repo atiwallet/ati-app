@@ -17,6 +17,7 @@ export default defineConfig({
       'tests/nativeAddress.test.ts',
       'tests/evmAccounts.test.ts',
       'tests/chainAccounts.test.ts',
+      'tests/addressVerifyPhrase.test.ts',
     ],
   },
 })
