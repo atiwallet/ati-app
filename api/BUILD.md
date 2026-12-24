@@ -8,5 +8,3 @@ Cloudflare Dashboard → **ati-app-git** → **Settings** → **Build**:
 - **Build watch paths → Include:** `api/*`
 
 Frontend-only changes then skip this worker’s GitHub check instead of failing the PR.
-
-Frontend Worker **`ati-app`** (atiwallet.app) settings are documented in the repo root [BUILD.md](../BUILD.md).
