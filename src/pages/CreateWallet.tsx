@@ -100,7 +100,6 @@ export default function CreateWallet({
   const activePassphrase = passphraseOn ? passphrase : ''
 
   const createEncrypted = async () => {
-    const { resetEvmWalletState } = await import('../lib/evmAccounts')
     resetEvmWalletState()
     const created = await createVault(secret, 0, authMode, activePassphrase)
     save('main', created.vault)
@@ -223,7 +222,6 @@ export default function CreateWallet({
     setBusy(true)
     setErr('')
     try {
-      const { resetEvmWalletState } = await import('../lib/evmAccounts')
       resetEvmWalletState()
       let nextVault: Vault
       if (importKind === 'mnemonic') {
