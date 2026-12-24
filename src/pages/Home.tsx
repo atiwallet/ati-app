@@ -1,16 +1,12 @@
 import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Search, Scan, ShareNodes, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Scan, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
+import AtiDrawer from '../components/AtiDrawer'
 import { clearSafe, isSafeUnlocked } from '../lib/safe'
-import {
-  loadTunnelOrbStyle,
-  loadTunnelVisible,
-  saveTunnelOrbStyle,
-  type TunnelOrbStyle,
-} from '../lib/ui'
+import { loadTunnelVisible } from '../lib/ui'
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
@@ -28,7 +24,7 @@ import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
 const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
-import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
+import { canUseEvmAccounts } from '../lib/evmAccounts'
 import SecurityBanner from '../components/SecurityBanner'
 import { useI18n } from '../components/I18nProvider'
 import { getActiveVaultKind } from '../lib/session'
@@ -53,10 +49,10 @@ type View =
   | 'robbery-decoy'
 
 const ACTIONS = [
-  { key: 'gasStation', Icon: Pump },
-  { key: 'topup', Icon: Topup },
-  { key: 'swap', Icon: Swap },
-  { key: 'more', Icon: More },
+  { key: 'homeAcquire', action: 'acquire', Icon: Topup },
+  { key: 'homeFlow', action: 'flow', Icon: Swap },
+  { key: 'homePower', action: 'power', Icon: Pump },
+  { key: 'more', action: 'more', Icon: More },
 ] as const
 
 const TOKENS = [
@@ -116,7 +112,7 @@ export default function Home({
   const { t } = useI18n()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [accountPickerOpen, setAccountPickerOpen] = useState(false)
-  const [accountLabelTick, setAccountLabelTick] = useState(0)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const [settleTab, setSettleTab] = useState<'swap' | 'bridge'>('swap')
   const [view, setView] = useState<View>(() => {
     const params = new URLSearchParams(window.location.search)
@@ -127,7 +123,6 @@ export default function Home({
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
   const [settingsBack, setSettingsBack] = useState<'home' | 'profile'>('home')
   const [watchSendBlocked, setWatchSendBlocked] = useState(false)
-  const watchOnly = vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null)
   const [lazyReady, setLazyReady] = useState({
     transfer: false,
     safeGate: false,
@@ -139,9 +134,6 @@ export default function Home({
     checks: false,
   })
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
-  const [tunnelOrbStyle, setTunnelOrbStyle] = useState<TunnelOrbStyle>(() => loadTunnelOrbStyle())
-  const orbLongPressTimer = useRef<number | null>(null)
-  const orbLongPressFired = useRef(false)
   const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
   const [balVisible, setBalVisible] = useState(true)
   const [balances, setBalances] = useState<BalanceSnapshot>(EMPTY_BALANCES)
@@ -183,10 +175,6 @@ export default function Home({
       setBalanceOffline(true)
     }
   }, [address])
-
-  useEffect(() => () => {
-    if (orbLongPressTimer.current != null) window.clearTimeout(orbLongPressTimer.current)
-  }, [])
 
   useEffect(() => {
     if (view !== 'home') return
@@ -342,19 +330,7 @@ export default function Home({
             setView('settings')
           }
         }}
-        onTunnel={openSafeTunnel}
-        onCard={() => setView('profile')}
-        onExplore={() => setView('dapp')}
-        onSettings={() => {
-          setSettingsBack('profile')
-          setView('settings')
-        }}
-        onHelp={() => {
-          setSettingsBack('profile')
-          setView('messages')
-        }}
-        onLogout={onLock}
-        onOrb={openSafeTunnel}
+        onMenu={() => setDrawerOpen(true)}
       />
     )
   } else if (shown === 'messages') {
@@ -365,12 +341,12 @@ export default function Home({
     page = <VaultList onBack={() => setView('settings')} />
   }
 
-  const openAction = (label: string) => {
-    if (label === t('receive')) {
+  const openAction = (action: 'receive' | 'send' | 'acquire' | 'flow' | 'power' | 'more') => {
+    if (action === 'receive') {
       setView('receive')
       return
     }
-    if (label === t('send')) {
+    if (action === 'send') {
       const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
       if (vaultIsWatch(vault)) {
         setWatchSendBlocked(true)
@@ -380,7 +356,7 @@ export default function Home({
       setView('transfer')
       return
     }
-    if (label === t('swap')) {
+    if (action === 'flow') {
       const vault = load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as Vault | null
       if (vaultIsWatch(vault)) {
         setWatchSendBlocked(true)
@@ -390,39 +366,10 @@ export default function Home({
       setSheet('settle')
       return
     }
-    if (label === t('more')) {
+    if (action === 'more') {
       setSettingsBack('home')
       setView('settings')
     }
-  }
-
-  const clearOrbLongPress = () => {
-    if (orbLongPressTimer.current != null) {
-      window.clearTimeout(orbLongPressTimer.current)
-      orbLongPressTimer.current = null
-    }
-  }
-
-  const startOrbLongPress = () => {
-    clearOrbLongPress()
-    orbLongPressFired.current = false
-    orbLongPressTimer.current = window.setTimeout(() => {
-      orbLongPressTimer.current = null
-      orbLongPressFired.current = true
-      setTunnelOrbStyle(prev => {
-        const next: TunnelOrbStyle = prev === 'ati' ? 'badger' : 'ati'
-        saveTunnelOrbStyle(next)
-        return next
-      })
-    }, 5000)
-  }
-
-  const onOrbClick = () => {
-    if (orbLongPressFired.current) {
-      orbLongPressFired.current = false
-      return
-    }
-    openSafeTunnel()
   }
 
   return (
@@ -461,7 +408,7 @@ export default function Home({
                 if (navigator.share) void navigator.share(payload).catch(() => {})
               }}
             >
-              <ShareNodes size={20} stroke="currentColor" />
+              <img className="mail-mark" src="/mail-pair-gold.png" alt="" />
             </button>
           </div>
         </div>
@@ -472,28 +419,10 @@ export default function Home({
         onRefresh={() => {
           setFiat(loadFiat())
           setTunnelVisible(loadTunnelVisible())
-          setTunnelOrbStyle(loadTunnelOrbStyle())
           return refreshBalances()
         }}
       />
       <main className="scroll">
-        <button
-          type="button"
-          className="wallet-name wallet-name-home"
-          onClick={() => {
-            if (canUseEvmAccounts()) setAccountPickerOpen(true)
-          }}
-          aria-expanded={accountPickerOpen}
-          aria-haspopup={canUseEvmAccounts() ? 'listbox' : undefined}
-        >
-          <span className="wallet-kind">{t('wallet')}</span>
-          <span key={accountLabelTick}>
-            {canUseEvmAccounts() ? accountDisplayName(readActiveEvmIndex()) : 'Ati 1'}
-          </span>
-          {getActiveVaultKind() === 'decoy' ? <span className="decoy-badge">{t('decoyBadge')}</span> : null}
-          {watchOnly ? <span className="decoy-badge">{t('watchWalletBadge')}</span> : null}
-          {canUseEvmAccounts() ? <Caret size={12} /> : null}
-        </button>
         <div className="balance-block">
           <div className="balance-main">
             <div className="balance-value">
@@ -535,7 +464,7 @@ export default function Home({
             <button
               type="button"
               className="balance-round"
-              onClick={() => openAction(t('receive'))}
+              onClick={() => openAction('receive')}
               aria-label={t('receive')}
             >
               <span className="balance-round-icon">
@@ -546,7 +475,7 @@ export default function Home({
             <button
               type="button"
               className="balance-round"
-              onClick={() => openAction(t('send'))}
+              onClick={() => openAction('send')}
               aria-label={t('send')}
             >
               <span className="balance-round-icon">
@@ -558,15 +487,14 @@ export default function Home({
         </div>
 
         <div className="actions">
-          {ACTIONS.map(({ key, Icon, ...rest }) => {
+          {ACTIONS.map(({ key, action, Icon }) => {
             const label = t(key)
-            const accent = 'accent' in rest && rest.accent
             return (
               <button
                 type="button"
-                className={`action${accent ? ' is-accent' : ''}`}
+                className="action"
                 key={key}
-                onClick={() => openAction(label)}
+                onClick={() => openAction(action)}
               >
                 <Icon size={26} strokeWidth={1.7} stroke="currentColor" />
                 <span>{label}</span>
@@ -607,15 +535,11 @@ export default function Home({
         <button
           type="button"
           className="tab tab-mid"
-          onPointerDown={startOrbLongPress}
-          onPointerUp={clearOrbLongPress}
-          onPointerCancel={clearOrbLongPress}
-          onPointerLeave={clearOrbLongPress}
-          onClick={onOrbClick}
-          aria-label={t('quantumTunnel')}
-          data-tunnel-orb={tunnelOrbStyle}
+          onClick={() => setDrawerOpen(true)}
+          aria-label={t('openMenu')}
+          aria-expanded={drawerOpen}
         >
-          <img className="wellat-orb" src="/logo_smirk_color.png" alt="" />
+          <img className="wellat-mark" src="/badger-line-gold.png" alt="" />
         </button>
         <button type="button" className="tab" onClick={() => setView('profile')}>
           <User size={22} />
@@ -654,12 +578,32 @@ export default function Home({
 
     </div>
     {page}
+    <AtiDrawer
+      open={drawerOpen}
+      onClose={() => setDrawerOpen(false)}
+      onAccount={() => {
+        if (canUseEvmAccounts()) setAccountPickerOpen(true)
+        else {
+          setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+          setView('settings')
+        }
+      }}
+      onTunnel={openSafeTunnel}
+      onCard={() => setView('profile')}
+      onExplore={() => setView('dapp')}
+      onSettings={() => {
+        setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+        setView('settings')
+      }}
+      onHelp={() => {
+        setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+        setView('messages')
+      }}
+      onLogout={onLock}
+    />
     <AccountPickerSheet
       open={accountPickerOpen}
-      onClose={() => {
-        setAccountPickerOpen(false)
-        setAccountLabelTick(t => t + 1)
-      }}
+      onClose={() => setAccountPickerOpen(false)}
       onSwitched={next => {
         setBalances(EMPTY_BALANCES)
         onEvmAddressChange(next)

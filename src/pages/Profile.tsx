@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Explore, Home as HomeIcon } from '../components/Icons'
 import { useI18n } from '../components/I18nProvider'
 import { formatFiatApprox, type Fiat } from '../lib/fiat'
@@ -11,13 +10,7 @@ type Props = {
   onHome: () => void
   onBrowse: () => void
   onAccount: () => void
-  onTunnel: () => void
-  onCard: () => void
-  onExplore: () => void
-  onSettings: () => void
-  onHelp: () => void
-  onLogout: () => void
-  onOrb: () => void
+  onMenu: () => void
 }
 
 export default function Profile({
@@ -27,33 +20,17 @@ export default function Profile({
   onHome,
   onBrowse,
   onAccount,
-  onTunnel,
-  onCard,
-  onExplore,
-  onSettings,
-  onHelp,
-  onLogout,
-  onOrb,
+  onMenu,
 }: Props) {
   const { t } = useI18n()
-  const [menuOpen, setMenuOpen] = useState(false)
   const total = portfolioUsd(balances) ?? 0
   const walletValue = balVisible ? formatFiatApprox(total, fiat).replace(/^≈\s*/, '') : '••••'
   const zero = balVisible ? formatFiatApprox(0, fiat).replace(/^≈\s*/, '') : '••••'
 
-  const rows = [
-    { key: 'account', label: t('account'), onClick: onAccount },
-    { key: 'tunnel', label: t('quantumTunnel'), onClick: onTunnel },
-    { key: 'card', label: t('card'), onClick: onCard },
-    { key: 'explore', label: t('explore'), onClick: onExplore },
-    { key: 'settings', label: t('settings'), onClick: onSettings },
-    { key: 'help', label: t('help'), onClick: onHelp },
-  ] as const
-
   return (
     <div className="profile-page">
       <header className="profile-top">
-        <button type="button" className="profile-menu-btn" aria-label={t('menu')} onClick={() => setMenuOpen(true)}>
+        <button type="button" className="profile-menu-btn" aria-label={t('menu')} onClick={onMenu}>
           <span />
           <span />
           <span />
@@ -86,47 +63,14 @@ export default function Profile({
           <HomeIcon size={22} stroke="currentColor" />
           <span>{t('home')}</span>
         </button>
-        <button type="button" className="tab tab-mid" onClick={onOrb} aria-label="ATI">
-          <img className="profile-orb" src="/logo_smirk_color.png" alt="" />
+        <button type="button" className="tab tab-mid" onClick={onMenu} aria-label={t('openMenu')}>
+          <img className="wellat-mark" src="/badger-line-gold.png" alt="" />
         </button>
         <button type="button" className="tab active" onClick={onBrowse}>
           <Explore size={22} />
           <span>{t('browse')}</span>
         </button>
       </nav>
-
-      {menuOpen ? (
-        <div className="profile-drawer-layer">
-          <button type="button" className="profile-drawer-scrim" aria-label={t('back')} onClick={() => setMenuOpen(false)} />
-          <aside className="profile-drawer">
-            <p className="profile-drawer-brand">#ATI</p>
-            <div className="profile-drawer-rule" />
-            {rows.map(row => (
-              <button
-                key={row.key}
-                type="button"
-                className="profile-drawer-row"
-                onClick={() => {
-                  setMenuOpen(false)
-                  row.onClick()
-                }}
-              >
-                <span>{row.label}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              className="profile-drawer-logout"
-              onClick={() => {
-                setMenuOpen(false)
-                onLogout()
-              }}
-            >
-              {t('logout')}
-            </button>
-          </aside>
-        </div>
-      ) : null}
     </div>
   )
 }

@@ -134,6 +134,9 @@ export const en = {
   gasStation: 'Gas station',
   topup: 'Top up',
   swap: 'Swap',
+  homeAcquire: 'Acquire',
+  homeFlow: 'Flow',
+  homePower: 'Power',
   more: 'More',
   tokens: 'Tokens',
   add: 'Add',
@@ -427,6 +430,7 @@ export const en = {
   browse: 'Browse',
   profile: 'Profile',
   menu: 'Menu',
+  openMenu: 'Open menu',
 } as const
 
 export type MsgKey = keyof typeof en

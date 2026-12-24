@@ -1076,15 +1076,17 @@ html.is-pulling textarea {
     var(--home-bar-bg, var(--home-bar));
 }
 
-.wellat-orb {
-  width: 64px;
-  height: 64px;
-  margin-top: -22px;
-  border-radius: 50%;
-  border: 2px solid var(--home-accent);
-  object-fit: cover;
-  background: #000;
-  box-shadow: 0 0 0 6px var(--home-bg);
+.wellat-mark {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.mail-mark {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
 }
 
 .profile-page {
@@ -1176,18 +1178,17 @@ html.is-pulling textarea {
   background: var(--home-bar);
 }
 
-.profile-orb {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--home-accent);
-}
-
 .profile-drawer-layer {
   position: fixed;
   inset: 0;
   z-index: 60;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.profile-drawer-layer.is-open {
+  pointer-events: auto;
+  visibility: visible;
 }
 
 .profile-drawer-scrim {
@@ -1195,6 +1196,12 @@ html.is-pulling textarea {
   inset: 0;
   border: 0;
   background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.profile-drawer-layer.is-open .profile-drawer-scrim {
+  opacity: 1;
 }
 
 .profile-drawer {
@@ -1202,11 +1209,18 @@ html.is-pulling textarea {
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(78vw, 320px);
+  width: 78%;
   padding: calc(28px + env(safe-area-inset-top, 0px)) 18px 24px;
-  background: #141210;
+  background: #1A1A1A;
+  border-right: 1px solid var(--home-accent);
   display: flex;
   flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.24s ease;
+}
+
+.profile-drawer-layer.is-open .profile-drawer {
+  transform: translateX(0);
 }
 
 .profile-drawer-brand {
@@ -1295,6 +1309,8 @@ html.is-pulling textarea {
 
 .tab-mid {
   padding-top: 0;
+  justify-content: center;
+  min-height: 48px;
 }
 
 .ati-orb {

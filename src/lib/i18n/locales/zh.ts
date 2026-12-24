@@ -135,6 +135,9 @@ const pack: Partial<Record<MsgKey, string>> = {
     "gasStation": "加油站",
     "topup": "充值",
     "swap": "兑换",
+    "homeAcquire": "获取",
+    "homeFlow": "流转",
+    "homePower": "动力",
     "more": "更多",
     "tokens": "代币",
     "add": "添加",
@@ -428,6 +431,7 @@ const pack: Partial<Record<MsgKey, string>> = {
     "logout": "退出登录",
     "browse": "浏览",
     "profile": "Profile",
+    "openMenu": "打开菜单",
     "menu": "菜单"
   }
 
