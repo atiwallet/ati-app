@@ -1,6 +1,6 @@
 import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Search, Scan, Mail, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -24,7 +24,6 @@ import Settings from './Settings'
 const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
-import Messages from './Messages'
 const VaultList = lazy(() => import('./VaultList'))
 import PullRefresh from '../components/PullRefresh'
 import { canUseEvmAccounts, accountDisplayName, readActiveEvmIndex } from '../lib/evmAccounts'
@@ -46,17 +45,14 @@ type View =
   | 'safe-receive'
   | 'checks'
   | 'settings'
-  | 'messages'
   | 'dapp'
   | 'subscribe'
   | 'robbery-decoy'
 
 const ACTIONS = [
-  { key: 'receive', Icon: Deposit },
-  { key: 'gasStation', Icon: Pump },
-  { key: 'send', Icon: Send, accent: true },
   { key: 'topup', Icon: Topup },
   { key: 'swap', Icon: Swap },
+  { key: 'gasStation', Icon: Pump },
   { key: 'more', Icon: More },
 ] as const
 
@@ -298,8 +294,6 @@ export default function Home({
     page = <SafeReceive onBack={() => setView('safe')} />
   } else if (shown === 'checks') {
     page = <Checks onBack={() => setView('safe')} />
-  } else if (shown === 'messages') {
-    page = <Messages onBack={() => setView('home')} />
   } else if (shown === 'settings') {
     page = (
       <Settings
@@ -422,14 +416,21 @@ export default function Home({
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
-            <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
             <button
               type="button"
-              className="icon-hit is-gold"
-              onClick={() => setView('messages')}
-              aria-label={t('messages')}
+              className="icon-hit"
+              onClick={() => setView('receive')}
+              aria-label={t('receive')}
             >
-              <Mail size={20} stroke="currentColor" />
+              <Deposit size={20} stroke="currentColor" />
+            </button>
+            <button
+              type="button"
+              className="icon-hit"
+              onClick={() => openAction(t('send'))}
+              aria-label={t('send')}
+            >
+              <Send size={20} stroke="currentColor" />
             </button>
           </div>
         </div>

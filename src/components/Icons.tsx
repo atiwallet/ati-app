@@ -139,8 +139,19 @@ export function Send(props: IconProps) {
           <GoldGradient id={gradientId} />
         </defs>
       ) : null}
-      <path d="M7 17L17 7" stroke={paint} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <path d="M9 7h8v8" stroke={paint} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M21 3 10.5 13.5"
+        stroke={paint}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M21 3 14.2 21l-3.7-7.5L3 9.8 21 3Z"
+        stroke={paint}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -261,20 +272,15 @@ export function PlusBadge(props: IconProps) {
   )
 }
 
-/** 2×2 outlined squares */
+/** Two opposing diagonal arrows */
 export function More(props: IconProps) {
   const { size, stroke, strokeWidth, className } = base(props)
-  const cells = [
-    [5, 5],
-    [13, 5],
-    [5, 13],
-    [13, 13],
-  ] as const
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      {cells.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" stroke={stroke} strokeWidth={strokeWidth} />
-      ))}
+      <path d="M5 11.5 12 4.5" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <path d="M7.6 4.5H12V8.9" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19 12.5 12 19.5" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <path d="M16.4 19.5H12V15.1" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

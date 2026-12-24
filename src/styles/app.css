@@ -622,7 +622,7 @@ html.is-pulling textarea {
 .actions {
   margin-top: 28px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   overflow: hidden;
   border: 1px solid var(--home-rule);
   border-right: 0;
