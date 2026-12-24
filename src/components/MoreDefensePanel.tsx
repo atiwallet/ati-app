@@ -34,9 +34,10 @@ const ADVANCED_ROWS: ToggleRow[] = [
 type Props = {
   onSubscribe: () => void
   onRobberyAdd: () => void
+  variant?: 'sheet' | 'settings'
 }
 
-export default function MoreDefensePanel({ onSubscribe, onRobberyAdd }: Props) {
+export default function MoreDefensePanel({ onSubscribe, onRobberyAdd, variant = 'sheet' }: Props) {
   const { t } = useI18n()
   const [pro, setPro] = useState(() => loadPro())
   const [tick, setTick] = useState(0)
@@ -95,7 +96,7 @@ export default function MoreDefensePanel({ onSubscribe, onRobberyAdd }: Props) {
     })
 
   return (
-    <div className="more-defense-panel">
+    <div className={`more-defense-panel${variant === 'settings' ? ' more-defense-panel--settings' : ''}`}>
       <div className="more-defense-group">
         <div className="more-defense-group-head">
           <span className="more-defense-group-icon" aria-hidden>

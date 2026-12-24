@@ -800,6 +800,11 @@ html.is-pulling textarea {
   gap: 20px;
 }
 
+.more-defense-panel--settings {
+  padding: 0 0 20px;
+  margin-bottom: 4px;
+}
+
 .more-defense-group-head {
   display: flex;
   align-items: center;
@@ -1064,15 +1069,60 @@ html.is-pulling textarea {
   letter-spacing: 0.04em;
 }
 
-[data-theme="light"] .ati-orb,
-[data-theme="blush"] .ati-orb {
+.ati-orb--badger {
+  background: linear-gradient(180deg, #F0D7A0 0%, #DFB972 46%, #C89D54 100%);
+  -webkit-mask: url("/entry_arms.svg") center / 78% no-repeat;
+  mask: url("/entry_arms.svg") center / 78% no-repeat;
+  border-color: var(--home-accent);
+}
+
+[data-theme="light"] .ati-orb:not(.ati-orb--badger),
+[data-theme="blush"] .ati-orb:not(.ati-orb--badger) {
   background: #1A1A1A;
 }
 
 @media (prefers-color-scheme: light) {
-  [data-theme="system"] .ati-orb {
+  [data-theme="system"] .ati-orb:not(.ati-orb--badger) {
     background: #1A1A1A;
   }
+}
+
+.messages-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+.messages-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  max-width: 280px;
+}
+
+.messages-empty-icon {
+  color: var(--home-mute, var(--mute));
+  opacity: 0.85;
+}
+
+.messages-empty-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--home-mute, var(--mute));
+}
+
+button.icon-hit {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* —— Subpages —— */

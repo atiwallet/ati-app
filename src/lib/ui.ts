@@ -2,8 +2,10 @@ const TUNNEL_KEY = 'ui:tunnel'
 const THEME_KEY = 'ui:theme'
 const QUANTUM_KEY = 'ui:quantum'
 const PRO_KEY = 'ui:pro'
+const TUNNEL_ORB_KEY = 'ui:tunnel-orb'
 
 export type ThemeMode = 'dark' | 'light' | 'system' | 'gray' | 'blush'
+export type TunnelOrbStyle = 'ati' | 'badger'
 export type QuantumTheme = 'silver' | 'green'
 
 export function loadPro(): boolean {
@@ -18,6 +20,14 @@ export function loadTunnelVisible(): boolean {
 
 export function saveTunnelVisible(on: boolean) {
   localStorage.setItem(TUNNEL_KEY, on ? '1' : '0')
+}
+
+export function loadTunnelOrbStyle(): TunnelOrbStyle {
+  return localStorage.getItem(TUNNEL_ORB_KEY) === 'badger' ? 'badger' : 'ati'
+}
+
+export function saveTunnelOrbStyle(style: TunnelOrbStyle) {
+  localStorage.setItem(TUNNEL_ORB_KEY, style)
 }
 
 export function loadTheme(): ThemeMode {

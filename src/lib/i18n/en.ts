@@ -222,6 +222,8 @@ export const en = {
   signing: 'Signing…',
   checkIssued: 'Check issued',
   share: 'Share',
+  messages: 'Messages',
+  messagesEmpty: 'No messages yet. Notifications and updates will appear here.',
   done: 'Done',
   startsAtIssue: 'Starts when issued',
   networkFee: 'Network fee',

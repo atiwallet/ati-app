@@ -29,12 +29,15 @@ import PrivateKey from './PrivateKey'
 import VaultList from './VaultList'
 import AddressBook from './AddressBook'
 import TokenApprovals from './TokenApprovals'
+import MoreDefensePanel from '../components/MoreDefensePanel'
 
 type Props = {
   onBack: () => void
   tunnelVisible: boolean
   onTunnelVisible: (on: boolean) => void
   onEnterSafe: () => void
+  onSubscribe: () => void
+  onRobberyAdd: () => void
   fiat: Fiat
   onFiatChange: (fiat: Fiat) => void
 }
@@ -56,6 +59,8 @@ export default function Settings({
   tunnelVisible,
   onTunnelVisible,
   onEnterSafe,
+  onSubscribe,
+  onRobberyAdd,
   fiat,
   onFiatChange,
 }: Props) {
@@ -224,6 +229,8 @@ export default function Settings({
         }}
       />
       <main className="sub-body settings-body">
+        <MoreDefensePanel variant="settings" onSubscribe={onSubscribe} onRobberyAdd={onRobberyAdd} />
+
         <div className="settings-group">
           <div className="settings-group-title">{t('currency')}</div>
           <button type="button" className="settings-row" onClick={() => setPage('fiat')}>
