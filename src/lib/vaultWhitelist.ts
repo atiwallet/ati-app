@@ -1,3 +1,5 @@
+import { loadPro } from './ui'
+
 export const VAULT_WHITELIST_KEY = 'vault:whitelist'
 
 function canUseStorage() {
@@ -26,7 +28,10 @@ export function saveWhitelist(rows: string[]) {
 export function addWhitelistAddress(address: string) {
   const next = address.trim()
   if (!next) return loadWhitelist()
-  return saveWhitelist([...loadWhitelist(), next])
+  const current = loadWhitelist()
+  if (current.some(item => item.toLowerCase() === next.toLowerCase())) return current
+  if (!loadPro() && current.length >= 3) return current
+  return saveWhitelist([...current, next])
 }
 
 export function whitelistComplete() {

@@ -266,11 +266,11 @@ export async function unlock(v: Vault, password: string, addressIndex: number = 
     return privateKeyToAccount(normalized)
   }
   const passphrase = await readPassphrase(v, password)
-  const account = accountFromMnemonic(secret, addressIndex, passphrase)
-  if (account.address.toLowerCase() !== v.addr.toLowerCase()) {
+  const sealed = accountFromMnemonic(secret, 0, passphrase)
+  if (sealed.address.toLowerCase() !== v.addr.toLowerCase()) {
     throw new Error('address mismatch')
   }
-  return account
+  return addressIndex === 0 ? sealed : accountFromMnemonic(secret, addressIndex, passphrase)
 }
 
 export async function resealVaultMnemonic(

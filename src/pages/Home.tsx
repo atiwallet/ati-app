@@ -331,7 +331,7 @@ export default function Home({
       />
     )
   } else if (shown === 'transfer') {
-    page = <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
+    page = <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} onSubscribe={() => setView('subscribe')} />
   } else if (shown === 'safe-gate') {
     page = (
       <SafeGate
@@ -353,6 +353,7 @@ export default function Home({
           setView('transfer')
         }}
         onChecks={() => setView('checks')}
+        onSubscribe={() => setView('subscribe')}
         startPanel={vaultStart}
       />
     )
@@ -716,6 +717,10 @@ export default function Home({
         setBalances(EMPTY_BALANCES)
         onEvmAddressChange(next)
         void refreshBalances()
+      }}
+      onSubscribe={() => {
+        setAccountPickerOpen(false)
+        setView('subscribe')
       }}
     />
     </>

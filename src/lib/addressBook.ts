@@ -1,3 +1,5 @@
+import { loadPro } from './ui'
+
 export type AddressBookEntry = {
   id: string
   name: string
@@ -55,6 +57,7 @@ export function addAddressBookEntry(name: string, address: string): AddressBookE
   if (entries.some(item => normalizeBookAddress(item.address) === normalizeBookAddress(trimmedAddress))) {
     throw new Error('duplicate address')
   }
+  if (!loadPro() && entries.length >= 3) throw new Error('whitelist limit')
   const entry: AddressBookEntry = {
     id: crypto.randomUUID(),
     name: trimmedName,

@@ -18,13 +18,16 @@ Object.defineProperty(globalThis, 'localStorage', {
 beforeEach(() => localStorage.clear())
 
 describe('wallet create with stale EVM index', () => {
-  it('unlock fails when local active index does not match sealed vault address', async () => {
+  it('unlock returns the active derived account after the sealed address matches', async () => {
     localStorage.setItem('wallet:evm-active-index', '3')
     localStorage.setItem('wallet:evm-slot-indices', '[0,3]')
     const { vault } = await createVault('1234', 0, 'pin4')
     ensureDefaultEvmSlot()
     expect(readActiveEvmIndex()).toBe(3)
-    await expect(unlock(vault, '1234', readActiveEvmIndex())).rejects.toThrow(/address mismatch/)
+    const account = await unlock(vault, '1234', readActiveEvmIndex())
+    expect(account.address).not.toBe(vault.addr)
+    const sealed = await unlock(vault, '1234', 0)
+    expect(sealed.address).toBe(vault.addr)
   })
 
   it('resetEvmWalletState allows unlock after create with stale index', async () => {

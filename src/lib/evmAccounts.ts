@@ -5,6 +5,7 @@ import { deriveTestnetAddress } from './chainTestnet'
 import { setAccount } from './lock'
 import { getActiveVaultKind } from './session'
 import { getMnemonicSession, setMnemonicSession } from './walletSession'
+import { cloneLimitReached } from './subscription'
 
 export const MAX_EVM_ACCOUNTS = 99
 
@@ -105,7 +106,7 @@ export function addEvmAccount(): { index: number; account: Account } | null {
   const session = getMnemonicSession()
   if (!session) return null
   const slots = readEvmSlotIndices()
-  if (slots.length >= MAX_EVM_ACCOUNTS) return null
+  if (slots.length >= MAX_EVM_ACCOUNTS || cloneLimitReached(slots.length)) return null
   let next = 0
   while (slots.includes(next) && next < MAX_EVM_ACCOUNTS) next += 1
   if (next >= MAX_EVM_ACCOUNTS) return null
@@ -119,7 +120,7 @@ export function reserveEvmReceiveAddress(): `0x${string}` | null {
   const session = getMnemonicSession()
   if (!session) return null
   const slots = readEvmSlotIndices()
-  if (slots.length >= MAX_EVM_ACCOUNTS) return null
+  if (slots.length >= MAX_EVM_ACCOUNTS || cloneLimitReached(slots.length)) return null
   let next = 0
   while (slots.includes(next) && next < MAX_EVM_ACCOUNTS) next += 1
   if (next >= MAX_EVM_ACCOUNTS) return null

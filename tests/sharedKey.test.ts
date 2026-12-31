@@ -63,7 +63,14 @@ describe('shared key policy', () => {
   })
 
   it('round-trips a saved policy', () => {
+    localStorage.setItem('ui:pro', '1')
     const saved = saveSharedKey(policy(5, 4, ['device', 'guardian', 'ati', 'device', 'guardian']))
     expect(loadSharedKey()).toEqual(saved)
+  })
+
+  it('keeps free shared-key sets on 2/2, 3/2, and 5/3 until subscribed', () => {
+    expect(() => saveSharedKey(policy(2, 2, ['device', 'ati']))).not.toThrow()
+    expect(() => saveSharedKey(policy(5, 3, ['device', 'guardian', 'ati', 'device', 'guardian']))).not.toThrow()
+    expect(() => saveSharedKey(policy(4, 3, ['device', 'guardian', 'ati', 'device']))).toThrow(/subscription/)
   })
 })

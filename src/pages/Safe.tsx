@@ -22,6 +22,7 @@ import { loadShardFlags, markShardBacked, shardBackupCount } from '../lib/vaultS
 import ShardPriceCard from '../components/ShardPriceCard'
 import { shardFlowUnlocked } from '../lib/ui'
 import { addWhitelistAddress, loadWhitelist } from '../lib/vaultWhitelist'
+import { whitelistLimitReached } from '../lib/subscription'
 import {
   bindChannel,
   loadBoundChannels,
@@ -37,6 +38,7 @@ type Props = {
   onReceive: () => void
   onTransfer: () => void
   onChecks: () => void
+  onSubscribe: () => void
   startPanel?: Panel
 }
 
@@ -126,7 +128,7 @@ function noteSettings() {
   appendVaultLog('settings')
 }
 
-export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPanel }: Props) {
+export default function Safe({ onBack, onReceive, onTransfer, onChecks, onSubscribe, startPanel }: Props) {
   const { t, lang } = useI18n()
   const [showBal, setShowBal] = useState(true)
   const [sendOpen, setSendOpen] = useState(false)
@@ -258,15 +260,20 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPan
           <button
             type="button"
             className="lock-btn"
-            disabled={!whitelistDraft.trim()}
+            data-testid="vault-whitelist-add"
+            disabled={!whitelistLimitReached(whitelist.length) && !whitelistDraft.trim()}
             onClick={() => {
+              if (whitelistLimitReached(whitelist.length)) {
+                onSubscribe()
+                return
+              }
               setWhitelist(addWhitelistAddress(whitelistDraft))
               setWhitelistDraft('')
               noteSettings()
               setLogRows(readVaultLog())
             }}
           >
-            {t('whitelistAdd')}
+            {whitelistLimitReached(whitelist.length) ? t('subscribeUnlock') : t('whitelistAdd')}
           </button>
           {whitelist.length === 0 ? <p className="safe-sub">{t('whitelistEmpty')}</p> : null}
           {whitelist.map(addr => (

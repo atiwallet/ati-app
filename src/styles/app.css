@@ -4370,6 +4370,26 @@ button.icon-hit {
   color: #c3aa74;
 }
 
+.shared-key-combo.is-locked {
+  opacity: 0.42;
+  color: var(--mute);
+}
+
+.shared-key-lock {
+  margin-right: 4px;
+  font-size: 12px;
+}
+
+.quota-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #f5c518;
+  color: #1a1404;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
 .shared-key-warn {
   margin: 8px 0 4px;
   color: #f5c518;
