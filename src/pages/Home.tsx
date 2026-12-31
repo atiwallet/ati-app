@@ -7,6 +7,10 @@ import { Sheet } from '../components/Sheet'
 import AtiDrawer from '../components/AtiDrawer'
 import { clearSafe, isSafeUnlocked } from '../lib/safe'
 import { loadTunnelVisible } from '../lib/ui'
+import { loadHideNumbers, saveHideNumbers } from '../lib/armorSettings'
+import type { ArmorItemId } from '../lib/armorScore'
+import type { ArmorSettingId } from './ArmorItemSettings'
+import ArmorScore from './ArmorScore'
 import { formatFiatApprox, loadFiat, type Fiat } from '../lib/fiat'
 import { activeAddress, loadNetwork } from '../lib/chain'
 import { fetchHomeBalances, portfolioUsd, type BalanceSnapshot } from '../lib/balance'
@@ -47,6 +51,7 @@ type View =
   | 'dapp'
   | 'subscribe'
   | 'robbery-decoy'
+  | 'armor'
 
 const ACTIONS = [
   { key: 'homeAcquire', action: 'acquire', Icon: Topup },
@@ -135,7 +140,14 @@ export default function Home({
   })
   const [tunnelVisible, setTunnelVisible] = useState(() => loadTunnelVisible())
   const [fiat, setFiat] = useState<Fiat>(() => loadFiat())
-  const [balVisible, setBalVisible] = useState(true)
+  const [balVisible, setBalVisible] = useState(() => !loadHideNumbers())
+  const [armorReturn, setArmorReturn] = useState(false)
+  const [vaultStart, setVaultStart] = useState<'face' | 'shards' | 'whitelist' | 'settings' | undefined>()
+  const [settingsArmorItem, setSettingsArmorItem] = useState<ArmorSettingId | null>(null)
+  const [settingsStartPage, setSettingsStartPage] = useState<'shared-key' | null>(null)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [view])
   const [balances, setBalances] = useState<BalanceSnapshot>(EMPTY_BALANCES)
   const [balanceOffline, setBalanceOffline] = useState(false)
   const [rpcWarning, setRpcWarning] = useState<string | null>(null)
@@ -245,11 +257,49 @@ export default function Home({
 
   const leaveSafe = () => {
     clearSafe()
-    setView('home')
+    setVaultStart(undefined)
+    setView(armorReturn ? 'armor' : 'home')
+    setArmorReturn(false)
   }
 
   const openSafeTunnel = () => {
     setView(isSafeUnlocked() ? 'safe' : 'safe-gate')
+  }
+
+  const openVaultPanel = (panel: 'face' | 'shards' | 'whitelist' | 'settings') => {
+    setArmorReturn(true)
+    setVaultStart(panel)
+    openSafeTunnel()
+  }
+
+  const openArmorSetting = (item: ArmorSettingId) => {
+    setSettingsArmorItem(item)
+    setSettingsStartPage(null)
+    setSettingsBack('home')
+    setView('settings')
+  }
+
+  const jumpArmor = (id: ArmorItemId) => {
+    if (id === 'face' || id === 'shards' || id === 'whitelist') {
+      openVaultPanel(id)
+      return
+    }
+    if (id === 'dark-line') {
+      openVaultPanel('settings')
+      return
+    }
+    if (id === 'decoy') {
+      setArmorReturn(true)
+      setView('robbery-decoy')
+      return
+    }
+    if (id === 'shared-key') {
+      setSettingsArmorItem(null)
+      setSettingsStartPage('shared-key')
+      setView('settings')
+      return
+    }
+    openArmorSetting(id)
   }
 
   const lazyPending =
@@ -272,13 +322,24 @@ export default function Home({
   if (shown === 'dapp') {
     page = <DappBrowser onBack={() => setView('home')} />
   } else if (shown === 'receive') {
-    page = <Receive onBack={() => setView('home')} />
+    page = (
+      <Receive
+        onBack={() => {
+          setView(armorReturn ? 'armor' : 'home')
+          setArmorReturn(false)
+        }}
+      />
+    )
   } else if (shown === 'transfer') {
     page = <Transfer vault={transferBack === 'safe'} onBack={() => setView(transferBack)} />
   } else if (shown === 'safe-gate') {
     page = (
       <SafeGate
-        onBack={() => setView('home')}
+        onBack={() => {
+          setVaultStart(undefined)
+          setView(armorReturn ? 'armor' : 'home')
+          setArmorReturn(false)
+        }}
         onUnlock={() => setView('safe')}
       />
     )
@@ -292,6 +353,7 @@ export default function Home({
           setView('transfer')
         }}
         onChecks={() => setView('checks')}
+        startPanel={vaultStart}
       />
     )
   } else if (shown === 'safe-receive') {
@@ -303,6 +365,12 @@ export default function Home({
       <Settings
         onBack={() => {
           setFiat(loadFiat())
+          setSettingsArmorItem(null)
+          setSettingsStartPage(null)
+          if (settingsArmorItem || settingsStartPage) {
+            setView('armor')
+            return
+          }
           setView(settingsBack)
         }}
         tunnelVisible={tunnelVisible}
@@ -311,6 +379,10 @@ export default function Home({
         onSubscribe={() => setView('subscribe')}
         onRobberyAdd={() => setView('robbery-decoy')}
         onOpenMessages={() => setView('messages')}
+        onOpenArmor={() => setView('armor')}
+        onHideNumbers={hidden => setBalVisible(!hidden)}
+        startArmorItem={settingsArmorItem}
+        startPage={settingsStartPage}
         fiat={fiat}
         onFiatChange={setFiat}
       />
@@ -338,7 +410,33 @@ export default function Home({
   } else if (shown === 'subscribe') {
     page = <Subscribe onBack={() => setView('home')} />
   } else if (shown === 'robbery-decoy') {
-    page = <VaultList onBack={() => setView('settings')} />
+    page = (
+      <VaultList
+        onBack={() => {
+          if (armorReturn) {
+            setArmorReturn(false)
+            setView('armor')
+            return
+          }
+          setView('settings')
+        }}
+      />
+    )
+  } else if (shown === 'armor') {
+    page = (
+      <ArmorScore
+        onBack={() => {
+          setSettingsBack('home')
+          setView('settings')
+        }}
+        onOpenVault={() => {
+          setArmorReturn(true)
+          setVaultStart(undefined)
+          openSafeTunnel()
+        }}
+        onJump={jumpArmor}
+      />
+    )
   }
 
   const openAction = (action: 'receive' | 'send' | 'acquire' | 'flow' | 'power' | 'more') => {
@@ -367,6 +465,8 @@ export default function Home({
       return
     }
     if (action === 'more') {
+      setSettingsArmorItem(null)
+      setSettingsStartPage(null)
       setSettingsBack('home')
       setView('settings')
     }
@@ -438,7 +538,10 @@ export default function Home({
               <button
                 type="button"
                 className="fiat-line fiat-eye"
-                onClick={() => setBalVisible(v => !v)}
+                onClick={() => {
+                  setBalVisible(false)
+                  saveHideNumbers(true)
+                }}
                 aria-label={t('hideBalance')}
               >
                 <span>{formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}</span>
@@ -448,7 +551,10 @@ export default function Home({
               <button
                 type="button"
                 className="fiat-line fiat-eye"
-                onClick={() => setBalVisible(true)}
+                onClick={() => {
+                  setBalVisible(true)
+                  saveHideNumbers(false)
+                }}
                 aria-label={t('showBalance')}
               >
                 <Eye open={false} />
@@ -592,6 +698,8 @@ export default function Home({
       onCard={() => setView('profile')}
       onExplore={() => setView('dapp')}
       onSettings={() => {
+        setSettingsArmorItem(null)
+        setSettingsStartPage(null)
         setSettingsBack(shown === 'profile' ? 'profile' : 'home')
         setView('settings')
       }}

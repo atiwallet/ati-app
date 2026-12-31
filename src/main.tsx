@@ -14,6 +14,8 @@ import { I18nProvider } from './components/I18nProvider'
 import { applyLang, ensureLangPack, loadLang } from './lib/i18n'
 import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
+import { loadCurtain } from './lib/armorSettings'
+import { enableScreenshotProtection } from './lib/screenshot'
 import { persistStorage, registerWorker } from './lib/pwa'
 import { enforceHttps } from './lib/httpsGuard'
 import { installScreenShareHook } from './lib/envCheck'
@@ -23,6 +25,7 @@ installScreenShareHook()
 persistStorage()
 registerWorker()
 initSentry()
+if (loadCurtain()) enableScreenshotProtection()
 applyTheme(loadTheme())
 applyQuantum(loadQuantum())
 const bootLang = loadLang()

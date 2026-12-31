@@ -44,6 +44,7 @@ import { appendVaultLog } from '../lib/vaultLog'
 import AddressBook from './AddressBook'
 import SharedKeyGate from '../components/SharedKeyGate'
 import { loadSharedKey, thresholdMet } from '../lib/sharedKey'
+import { loadTimeLock } from '../lib/armorSettings'
 
 type Props = {
   onBack: () => void
@@ -129,6 +130,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const [bookTick, setBookTick] = useState(0)
   const [lockedVerifyPhrase, setLockedVerifyPhrase] = useState<string | null>(null)
   const [sharedApproved, setSharedApproved] = useState<string[]>([])
+  const [timeLockLeft, setTimeLockLeft] = useState(0)
   const sharedKey = vault ? null : loadSharedKey()
   const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
@@ -150,6 +152,24 @@ export default function Transfer({ onBack, vault = false }: Props) {
     return false
   }, [network.kind, recipient, chainTrusted])
   const channels = boundChannelCount()
+
+  useEffect(() => {
+    if (step !== 'review' || !loadTimeLock()) {
+      setTimeLockLeft(0)
+      return
+    }
+    setTimeLockLeft(10)
+    const timer = window.setInterval(() => {
+      setTimeLockLeft(left => {
+        if (left <= 1) {
+          window.clearInterval(timer)
+          return 0
+        }
+        return left - 1
+      })
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [step])
 
   useEffect(() => {
     if (isNativeChain) {
@@ -543,12 +563,15 @@ export default function Transfer({ onBack, vault = false }: Props) {
               lead={t('sharedKeyRule', { m: sharedKey.m })}
             />
           ) : null}
+          {timeLockLeft > 0 ? (
+            <p className="settings-hint" data-testid="transfer-time-lock">{t('armorTimeLock')} {timeLockLeft}s</p>
+          ) : null}
           <p className="settings-hint">{t('transferReviewLead')}</p>
           <button
             className="lock-btn"
             type="button"
             data-testid="transfer-confirm-send"
-            disabled={sending || !feeReady || Boolean(feeError) || Boolean(sharedKey && !thresholdMet(sharedKey, sharedApproved))}
+            disabled={sending || timeLockLeft > 0 || !feeReady || Boolean(feeError) || Boolean(sharedKey && !thresholdMet(sharedKey, sharedApproved))}
             onClick={finishReview}
           >
             {sending ? '发送中…' : canUseTestnetBroadcast || canUseNativeBroadcast ? '确认并发送' : t('done')}

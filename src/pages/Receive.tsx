@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { loadFreshReceive } from '../lib/armorSettings'
+import { reserveEvmReceiveAddress } from '../lib/evmAccounts'
 import HeaderLogo from '../components/HeaderLogo'
 import ReceiveAddress from '../components/ReceiveAddress'
 import TokenNetworkPicker, { useAssetSelection } from '../components/TokenNetworkPicker'
@@ -15,13 +17,22 @@ export default function Receive({ onBack }: Props) {
   const { networkId, token, network, selectNetwork, selectToken } = useAssetSelection()
   const evmAccountIndex = readActiveEvmIndex()
   const isNativeChain = network.kind === 'solana' || network.kind === 'bitcoin'
-  const address = walletDisplayAddress(networkId, network.kind)
+  const [freshAddress, setFreshAddress] = useState<string | null>(null)
+  const address = freshAddress ?? walletDisplayAddress(networkId, network.kind)
   const [qr, setQr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!loadFreshReceive() || network.kind !== 'evm') {
+      setFreshAddress(null)
+      return
+    }
+    setFreshAddress(reserveEvmReceiveAddress())
+  }, [networkId, network.kind])
   const chainId = networkChainId(networkId)
 
   useEffect(() => {
     let alive = true
-    const display = walletDisplayAddress(networkId, network.kind)
+    const display = freshAddress ?? walletDisplayAddress(networkId, network.kind)
     if (!display) {
       setQr(null)
       return
@@ -32,7 +43,7 @@ export default function Receive({ onBack }: Props) {
       if (alive) setQr(null)
     })
     return () => { alive = false }
-  }, [networkId, network.kind, chainId, isNativeChain, evmAccountIndex])
+  }, [networkId, network.kind, chainId, isNativeChain, evmAccountIndex, freshAddress])
 
   return (
     <div className="subpage">
