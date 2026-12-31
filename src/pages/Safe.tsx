@@ -35,6 +35,7 @@ type Panel = 'wallet' | 'settings' | 'backup' | 'import-mnemonic' | 'private-key
 
 type Props = {
   onBack: () => void
+  onOpenDrawer: () => void
   onReceive: () => void
   onTransfer: () => void
   onChecks: () => void
@@ -128,7 +129,7 @@ function noteSettings() {
   appendVaultLog('settings')
 }
 
-export default function Safe({ onBack, onReceive, onTransfer, onChecks, onSubscribe, startPanel }: Props) {
+export default function Safe({ onBack, onOpenDrawer, onReceive, onTransfer, onChecks, onSubscribe, startPanel }: Props) {
   const { t, lang } = useI18n()
   const [showBal, setShowBal] = useState(true)
   const [sendOpen, setSendOpen] = useState(false)
@@ -402,9 +403,14 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks, onSubscr
       <div className="qw-beam" aria-hidden />
       <header className="qw-top">
         <div className="qw-brand">ATI</div>
-        <button type="button" className="qw-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
-          <MenuBars />
-        </button>
+        <div className="qw-top-actions">
+          <button type="button" className="qw-menu" onClick={onOpenDrawer} aria-label={t('openMenu')}>
+            <MenuBars />
+          </button>
+          <button type="button" className="qw-vault-menu" onClick={() => setMenuOpen(true)} aria-label={t('vaultMenu')}>
+            {t('vaultMenu')}
+          </button>
+        </div>
       </header>
 
       <main className="qw-main">

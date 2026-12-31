@@ -15,9 +15,12 @@ import {
 import { LANGS, langLabel } from '../lib/i18n'
 import {
   applyTheme,
+  loadDefaultHome,
   loadTheme,
+  saveDefaultHome,
   saveTheme,
   saveTunnelVisible,
+  type DefaultHome,
   type ThemeMode,
 } from '../lib/ui'
 import type { Fiat } from '../lib/fiat'
@@ -82,6 +85,7 @@ export default function Settings({
   const { t, lang, setLang } = useI18n()
   const [hidden, setHidden] = useState(!tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
+  const [defaultHome, setDefaultHome] = useState<DefaultHome>(() => loadDefaultHome())
   const [page, setPage] = useState<Page>(startArmorItem ? 'armor-item' : startPage ?? 'settings')
   const armorItem = startArmorItem
   const [crash, setCrash] = useState(false)
@@ -288,6 +292,25 @@ export default function Settings({
           <Caret size={14} />
         </button>
         <MoreDefensePanel variant="settings" onSubscribe={onSubscribe} onRobberyAdd={onRobberyAdd} />
+
+        <div className="settings-group">
+          <div className="settings-group-title">{t('general')}</div>
+          <label className="settings-row">
+            <span className="settings-row-label">{t('defaultHome')}</span>
+            <select
+              className="settings-select"
+              data-testid="default-home"
+              value={defaultHome}
+              onChange={e => {
+                const next = e.target.value === 'vault' ? 'vault' : 'main'
+                setDefaultHome(saveDefaultHome(next))
+              }}
+            >
+              <option value="main">{t('defaultHomeMain')}</option>
+              <option value="vault">{t('defaultHomeVault')}</option>
+            </select>
+          </label>
+        </div>
 
         <div className="settings-group">
           <div className="settings-group-title">{t('currency')}</div>

@@ -6,7 +6,7 @@ import {
 import { Sheet } from '../components/Sheet'
 import AtiDrawer from '../components/AtiDrawer'
 import { clearSafe, isSafeUnlocked } from '../lib/safe'
-import { loadTunnelVisible } from '../lib/ui'
+import { loadDefaultHome, loadTunnelVisible } from '../lib/ui'
 import { loadHideNumbers, saveHideNumbers } from '../lib/armorSettings'
 import type { ArmorItemId } from '../lib/armorScore'
 import type { ArmorSettingId } from './ArmorItemSettings'
@@ -123,10 +123,10 @@ export default function Home({
     const params = new URLSearchParams(window.location.search)
     if (params.get('poison') === '1') return 'transfer'
     if (params.get('dappUnknown') === '1' || params.get('dappKnown') === '1') return 'dapp'
-    return 'home'
+    return loadDefaultHome() === 'vault' ? 'safe-gate' : 'home'
   })
   const [transferBack, setTransferBack] = useState<'home' | 'safe'>('home')
-  const [settingsBack, setSettingsBack] = useState<'home' | 'profile'>('home')
+  const [settingsBack, setSettingsBack] = useState<'home' | 'profile' | 'safe' | 'safe-gate'>('home')
   const [watchSendBlocked, setWatchSendBlocked] = useState(false)
   const [lazyReady, setLazyReady] = useState({
     transfer: false,
@@ -258,8 +258,15 @@ export default function Home({
   const leaveSafe = () => {
     clearSafe()
     setVaultStart(undefined)
-    setView(armorReturn ? 'armor' : 'home')
+    setView(armorReturn ? 'armor' : loadDefaultHome() === 'vault' ? 'safe-gate' : 'home')
     setArmorReturn(false)
+  }
+
+  const openMainHome = () => {
+    clearSafe()
+    setVaultStart(undefined)
+    setArmorReturn(false)
+    setView('home')
   }
 
   const openSafeTunnel = () => {
@@ -337,16 +344,26 @@ export default function Home({
       <SafeGate
         onBack={() => {
           setVaultStart(undefined)
-          setView(armorReturn ? 'armor' : 'home')
-          setArmorReturn(false)
+          if (armorReturn) {
+            setView('armor')
+            setArmorReturn(false)
+            return
+          }
+          if (loadDefaultHome() === 'vault') {
+            setDrawerOpen(true)
+            return
+          }
+          setView('home')
         }}
         onUnlock={() => setView('safe')}
+        onOpenDrawer={() => setDrawerOpen(true)}
       />
     )
   } else if (shown === 'safe') {
     page = (
       <Safe
         onBack={leaveSafe}
+        onOpenDrawer={() => setDrawerOpen(true)}
         onReceive={() => setView('safe-receive')}
         onTransfer={() => {
           setTransferBack('safe')
@@ -691,21 +708,22 @@ export default function Home({
       onAccount={() => {
         if (canUseEvmAccounts()) setAccountPickerOpen(true)
         else {
-          setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+          setSettingsBack(shown === 'profile' || shown === 'safe' || shown === 'safe-gate' ? shown : 'home')
           setView('settings')
         }
       }}
+      onMain={openMainHome}
       onTunnel={openSafeTunnel}
       onCard={() => setView('profile')}
       onExplore={() => setView('dapp')}
       onSettings={() => {
         setSettingsArmorItem(null)
         setSettingsStartPage(null)
-        setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+        setSettingsBack(shown === 'profile' || shown === 'safe' || shown === 'safe-gate' ? shown : 'home')
         setView('settings')
       }}
       onHelp={() => {
-        setSettingsBack(shown === 'profile' ? 'profile' : 'home')
+        setSettingsBack(shown === 'profile' || shown === 'safe' || shown === 'safe-gate' ? shown : 'home')
         setView('messages')
       }}
       onLogout={onLock}
