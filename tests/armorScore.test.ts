@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ARMOR_ITEMS, ARMOR_SCORE_CAP, armorItemDone, armorRawScore, armorScore } from '../src/lib/armorScore'
+import { ARMOR_ITEMS, ARMOR_SCORE_CAP, armorGroup, armorItemDone, armorRawScore, armorScore } from '../src/lib/armorScore'
 import {
   saveChosenRoute,
   saveCurtain,
@@ -27,6 +27,23 @@ class MemoryStorage implements Storage {
 describe('armor score', () => {
   beforeEach(() => {
     Object.defineProperty(globalThis, 'localStorage', { value: new MemoryStorage(), configurable: true })
+  })
+
+  it('keeps available actions and enabled protections in two groups', () => {
+    expect(armorGroup('available').map(item => item.id)).toEqual(['fresh-address', 'chosen-route', 'dark-line'])
+    expect(armorGroup('enabled').map(item => item.id)).toEqual([
+      'face',
+      'hide-numbers',
+      'curtain',
+      'whitelist',
+      'decoy',
+      'shared-key',
+      'time-lock',
+      'shards',
+      'keys-on-device',
+      'no-account',
+      'no-analytics',
+    ])
   })
 
   it('lists the requested items and points', () => {

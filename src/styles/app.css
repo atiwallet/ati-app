@@ -4451,6 +4451,14 @@ button.icon-hit {
   padding-top: 16px;
 }
 
+.armor-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
 .armor-vault-entry {
   display: inline-flex;
   align-items: center;
@@ -4464,11 +4472,24 @@ button.icon-hit {
   font-weight: 600;
 }
 
+.armor-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.armor-score strong {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 .armor-ring {
-  position: relative;
-  width: 220px;
-  height: 220px;
-  margin: 28px auto 12px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .armor-ring-track {
@@ -4477,28 +4498,6 @@ button.icon-hit {
 
 .armor-ring-value {
   stroke: var(--gold, #c8aa6e);
-}
-
-.armor-ring-copy {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.armor-ring-copy strong {
-  font-size: 56px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.armor-ring-copy span {
-  color: var(--mute);
-  font-size: 13px;
 }
 
 .armor-group {
@@ -4532,26 +4531,15 @@ button.icon-hit {
   font-weight: 600;
 }
 
-.armor-row-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
 .armor-row-points {
   color: var(--gold, #c8aa6e);
   font-size: 14px;
   font-weight: 600;
 }
 
-.armor-row-state {
-  color: var(--mute);
-  font-size: 13px;
-}
-
-.armor-row-state.is-done {
-  color: var(--text);
+.armor-row-check {
+  color: var(--gold, #c8aa6e);
+  flex-shrink: 0;
 }
 
 .shard-price-card {
