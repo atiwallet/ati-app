@@ -19,6 +19,8 @@ import { appendVaultLog, clearVaultLog, formatVaultLogTime, readVaultLog } from 
 import { requestFaceId } from '../lib/faceId'
 import { isVaultFaceDone, markVaultFaceDone } from '../lib/vaultFace'
 import { loadShardFlags, markShardBacked, shardBackupCount } from '../lib/vaultShards'
+import ShardPriceCard from '../components/ShardPriceCard'
+import { shardFlowUnlocked } from '../lib/ui'
 import { addWhitelistAddress, loadWhitelist } from '../lib/vaultWhitelist'
 import {
   bindChannel,
@@ -134,6 +136,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPan
   const [faceDone, setFaceDone] = useState(() => isVaultFaceDone())
   const [faceBusy, setFaceBusy] = useState(false)
   const [shardFlags, setShardFlags] = useState(() => loadShardFlags())
+  const [shardOpen, setShardOpen] = useState(() => shardFlowUnlocked())
   const [whitelist, setWhitelist] = useState(() => loadWhitelist())
   const [whitelistDraft, setWhitelistDraft] = useState('')
   const [channels, setChannels] = useState(() => loadBoundChannels())
@@ -212,6 +215,8 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPan
     return (
       <VaultPage title={t('shardBackup')} onBack={() => (startPanel === 'shards' ? onBack() : setPanel('settings'))} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
+          {!shardOpen ? <ShardPriceCard onUnlocked={() => setShardOpen(true)} /> : (
+          <>
           <p className="safe-sub">{t('shardBackupLead')}</p>
           <p className="vault-copy-line">{t('shardsBacked', { n: shards })}</p>
           {shards < 2 ? <p className="vault-status-hint">{t('shardOffsiteHint')}</p> : null}
@@ -232,6 +237,8 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPan
               <span className="settings-row-value">{shardFlags[index] ? t('done') : t('markBacked')}</span>
             </button>
           ))}
+          </>
+          )}
         </main>
       </VaultPage>
     )
