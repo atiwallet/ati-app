@@ -45,10 +45,21 @@ import AddressBook from './AddressBook'
 import SharedKeyGate from '../components/SharedKeyGate'
 import { loadSharedKey, thresholdMet } from '../lib/sharedKey'
 import { loadTimeLock } from '../lib/armorSettings'
+import { loadPro } from '../lib/ui'
+import { FREE_DAILY_USDT } from '../lib/subscription'
+import {
+  amountToUsdt,
+  commitLocalQuota,
+  localQuotaExceeded,
+  localQuotaUsed,
+  releaseSendQuota,
+  reserveSendQuota,
+} from '../lib/sendQuota'
 
 type Props = {
   onBack: () => void
   vault?: boolean
+  onSubscribe?: () => void
 }
 
 type Step = 'form' | 'confirm-unknown' | 'review' | 'receipt'
@@ -111,7 +122,7 @@ function TransferShell({
   )
 }
 
-export default function Transfer({ onBack, vault = false }: Props) {
+export default function Transfer({ onBack, vault = false, onSubscribe }: Props) {
   const { t } = useI18n()
   const poisonDemo = demoPoisonAddress()
   const { networkId, token, network, selectNetwork, selectToken } = useAssetSelection()
@@ -131,6 +142,12 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const [lockedVerifyPhrase, setLockedVerifyPhrase] = useState<string | null>(null)
   const [sharedApproved, setSharedApproved] = useState<string[]>([])
   const [timeLockLeft, setTimeLockLeft] = useState(0)
+  const [pendingUsdt, setPendingUsdt] = useState<number | null>(null)
+  const [quotaTick, setQuotaTick] = useState(0)
+  const [serverQuotaSpent, setServerQuotaSpent] = useState(false)
+  const quotaSpent = !loadPro() && (serverQuotaSpent || localQuotaUsed() >= FREE_DAILY_USDT)
+  const quotaBlocked = quotaSpent || (pendingUsdt != null && localQuotaExceeded(pendingUsdt))
+  void quotaTick
   const sharedKey = vault ? null : loadSharedKey()
   const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
@@ -152,6 +169,62 @@ export default function Transfer({ onBack, vault = false }: Props) {
     return false
   }, [network.kind, recipient, chainTrusted])
   const channels = boundChannelCount()
+
+  useEffect(() => {
+    if (loadPro()) {
+      setPendingUsdt(null)
+      return
+    }
+    const value = Number(amount)
+    if (!amount.trim() || !Number.isFinite(value) || value <= 0) {
+      setPendingUsdt(null)
+      return
+    }
+    let alive = true
+    void amountToUsdt(token.symbol, value).then(usdt => {
+      if (alive) setPendingUsdt(usdt)
+    })
+    return () => { alive = false }
+  }, [amount, token.symbol])
+
+  const quotaBanner = quotaBlocked ? (
+    <button
+      type="button"
+      className="quota-banner"
+      data-testid="quota-banner"
+      onClick={() => onSubscribe?.()}
+    >
+      {t('dailyQuotaSpent')}
+    </button>
+  ) : null
+
+  const guardQuota = async () => {
+    if (loadPro()) return true
+    const value = Number(amount)
+    const usdt = pendingUsdt ?? await amountToUsdt(token.symbol, value)
+    if (usdt == null) {
+      setSendError(t('quotaCheckFailed'))
+      setSignError(t('quotaCheckFailed'))
+      return false
+    }
+    setPendingUsdt(usdt)
+    if (localQuotaExceeded(usdt)) {
+      setQuotaTick(tick => tick + 1)
+      return false
+    }
+    const reserved = await reserveSendQuota(usdt)
+    if (reserved === 'exceeded') {
+      setServerQuotaSpent(true)
+      setQuotaTick(tick => tick + 1)
+      setSendError(null)
+      return false
+    }
+    if (reserved !== 'ok') {
+      setSendError(t('quotaCheckFailed'))
+      return false
+    }
+    return usdt
+  }
 
   useEffect(() => {
     if (step !== 'review' || !loadTimeLock()) {
@@ -313,58 +386,75 @@ export default function Transfer({ onBack, vault = false }: Props) {
       setSendError(t('sharedKeyNeedThreshold'))
       return
     }
-    if (canUseNativeBroadcast) {
+    const willBroadcast = canUseNativeBroadcast || (canUseTestnetBroadcast && routePlan && verifiedFee && recipientAddress)
+    if (!willBroadcast) {
+      if (!canUseTestnetBroadcast || !routePlan || !verifiedFee || !recipientAddress) {
+        if (vault) {
+          appendVaultLog('transfer')
+          setStep('receipt')
+          return
+        }
+        onBack()
+      }
+      return
+    }
+    void (async () => {
+      const reservedUsdt = await guardQuota()
+      if (reservedUsdt === false) return
+      const settle = (ok: boolean) => {
+        if (typeof reservedUsdt !== 'number') return
+        if (ok) commitLocalQuota(reservedUsdt)
+        else void releaseSendQuota(reservedUsdt)
+      }
+      if (canUseNativeBroadcast) {
+        setSending(true)
+        setSendError(null)
+        const testnet = chainTrusted === 'testnet'
+        const send =
+          network.kind === 'solana'
+            ? sendNativeSol(recipient.trim(), amount, testnet)
+            : sendNativeBtc(recipient.trim(), amount, testnet)
+        void send
+          .then(hash => {
+            settle(true)
+            setTxHashes([hash])
+            if (vault) appendVaultLog('transfer')
+            setStep('receipt')
+          })
+          .catch(error => {
+            settle(false)
+            setSendError(error instanceof Error ? error.message : '发送失败')
+          })
+          .finally(() => setSending(false))
+        return
+      }
+      if (!getAccount()) {
+        settle(false)
+        setSendError('请先解锁钱包后再发送')
+        return
+      }
       setSending(true)
       setSendError(null)
-      const testnet = chainTrusted === 'testnet'
-      const send =
-        network.kind === 'solana'
-          ? sendNativeSol(recipient.trim(), amount, testnet)
-          : sendNativeBtc(recipient.trim(), amount, testnet)
-      void send
-        .then(hash => {
-          setTxHashes([hash])
+      const tokenAddress = token.native ? null : token.address as `0x${string}`
+      void executeTestnetSend({
+        tokenAddress,
+        recipient: recipientAddress!,
+        plan: routePlan!,
+        feeAddress: getAddress(verifiedFee!.feeAddress),
+      })
+        .then(result => {
+          settle(true)
+          setTxHashes(result.hashes)
           if (vault) appendVaultLog('transfer')
           setStep('receipt')
         })
         .catch(error => {
-          setSendError(error instanceof Error ? error.message : '发送失败')
+          settle(false)
+          const message = error instanceof Error ? error.message : '发送失败'
+          setSendError(message === APPROVE_FAILED_MESSAGE ? APPROVE_FAILED_MESSAGE : message)
         })
         .finally(() => setSending(false))
-      return
-    }
-    if (!canUseTestnetBroadcast || !routePlan || !verifiedFee || !recipientAddress) {
-      if (vault) {
-        appendVaultLog('transfer')
-        setStep('receipt')
-        return
-      }
-      onBack()
-      return
-    }
-    if (!getAccount()) {
-      setSendError('请先解锁钱包后再发送')
-      return
-    }
-    setSending(true)
-    setSendError(null)
-    const tokenAddress = token.native ? null : token.address as `0x${string}`
-    void executeTestnetSend({
-      tokenAddress,
-      recipient: recipientAddress,
-      plan: routePlan,
-      feeAddress: getAddress(verifiedFee.feeAddress),
-    })
-      .then(result => {
-        setTxHashes(result.hashes)
-        if (vault) appendVaultLog('transfer')
-        setStep('receipt')
-      })
-      .catch(error => {
-        const message = error instanceof Error ? error.message : '发送失败'
-        setSendError(message === APPROVE_FAILED_MESSAGE ? APPROVE_FAILED_MESSAGE : message)
-      })
-      .finally(() => setSending(false))
+    })()
   }
 
   if (bookOpen) {
@@ -379,11 +469,34 @@ export default function Transfer({ onBack, vault = false }: Props) {
           setBookOpen(false)
           setBookTick(value => value + 1)
         }}
+        onSubscribe={onSubscribe}
       />
     )
   }
 
   const continueTransfer = () => {
+    if (!recipient.trim() || !amount.trim() || !sendEnabled) return
+    if (!loadPro()) {
+      const value = Number(amount)
+      void (async () => {
+        const usdt = pendingUsdt ?? await amountToUsdt(token.symbol, value)
+        if (usdt == null) {
+          setSignError(t('quotaCheckFailed'))
+          return
+        }
+        setPendingUsdt(usdt)
+        if (localQuotaExceeded(usdt) || localQuotaUsed() >= FREE_DAILY_USDT || serverQuotaSpent) {
+          setQuotaTick(tick => tick + 1)
+          return
+        }
+        continueAfterQuota()
+      })()
+      return
+    }
+    continueAfterQuota()
+  }
+
+  const continueAfterQuota = () => {
     if (!recipient.trim() || !amount.trim() || !sendEnabled) return
     setLockedVerifyPhrase(addressVerificationPhrase(recipient))
     if (isNativeChain) {
@@ -426,6 +539,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
         backLabel={t('back')}
       >
         <main className="sub-body">
+          {quotaBanner}
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
           {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
           <p className="whitelist-warn" data-testid="not-in-whitelist">未在白名单</p>
@@ -517,6 +631,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
         backLabel={t('back')}
       >
         <main className="sub-body">
+          {quotaBanner}
           {feeError ? <p className="sub-placeholder" role="alert">{feeError}</p> : null}
           {signError ? <p className="poison-warning" role="alert">{signError}</p> : null}
           {entry ? (
@@ -589,6 +704,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
       backLabel={t('back')}
     >
       <main className="sub-body">
+        {quotaBanner}
         {vaultIsWatch(load(getActiveVaultKind() === 'decoy' ? 'decoy' : 'main') as StoredVault | null) ? (
           <p className="settings-hint" role="alert">{t('watchCannotSend')}</p>
         ) : null}
@@ -670,7 +786,7 @@ export default function Transfer({ onBack, vault = false }: Props) {
               className="lock-btn"
               type="button"
               data-testid="transfer-continue"
-              disabled={!recipient.trim() || !amount.trim() || !sendEnabled}
+              disabled={!recipient.trim() || !amount.trim() || !sendEnabled || quotaBlocked}
               onClick={continueTransfer}
             >
               {t('continueTransfer')}

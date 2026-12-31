@@ -11,16 +11,18 @@ import {
   renameEvmAccount,
   switchEvmAccount,
 } from '../lib/evmAccounts'
+import { cloneLimitReached } from '../lib/subscription'
 
 type Props = {
   open: boolean
   onClose: () => void
   onSwitched: (address: string) => void
+  onSubscribe: () => void
 }
 
 const LONG_PRESS_MS = 500
 
-export default function AccountPickerSheet({ open, onClose, onSwitched }: Props) {
+export default function AccountPickerSheet({ open, onClose, onSwitched, onSubscribe }: Props) {
   const { t } = useI18n()
   const [activeIndex, setActiveIndex] = useState(() => readActiveEvmIndex())
   const [slots, setSlots] = useState(() => readEvmSlotIndices())
@@ -56,7 +58,14 @@ export default function AccountPickerSheet({ open, onClose, onSwitched }: Props)
     onClose()
   }
 
+  const cloneLocked = cloneLimitReached(slots.length)
+
   const onNew = () => {
+    if (cloneLocked) {
+      onClose()
+      onSubscribe()
+      return
+    }
     if (slots.length >= MAX_EVM_ACCOUNTS) return
     const created = addEvmAccount()
     if (!created) return
@@ -99,7 +108,7 @@ export default function AccountPickerSheet({ open, onClose, onSwitched }: Props)
     <Sheet open={open} onClose={onClose} label={t('wallet')}>
       <div className="account-picker">
         <button type="button" className="account-picker-new" onClick={onNew}>
-          + {t('newAccount')}
+          {cloneLocked ? t('subscribeUnlock') : `+ ${t('newAccount')}`}
         </button>
         <p className="account-picker-hint">{t('accountPickerHint')}</p>
         <ul className="account-picker-list" role="listbox" aria-label={t('wallet')}>

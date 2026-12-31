@@ -17,6 +17,7 @@ import {
   type SharedKeyRole,
   type SharedKeySigner,
 } from '../lib/sharedKey'
+import { sharedKeyComboAllowed } from '../lib/subscription'
 
 const ROLE_KEY: Record<SharedKeyRole, 'sharedKeyDevice' | 'sharedKeyGuardian' | 'sharedKeyAti'> = {
   device: 'sharedKeyDevice',
@@ -46,6 +47,7 @@ export default function SharedKeySettings({ onBack }: { onBack: () => void }) {
   }, [selected, signers])
 
   const pickCombo = (id: string) => {
+    if (!sharedKeyComboAllowed(id)) return
     const next = comboById(id)
     if (!next) return
     setCombo(id)
@@ -99,19 +101,25 @@ export default function SharedKeySettings({ onBack }: { onBack: () => void }) {
       <main className="sub-body settings-body">
         <p className="settings-hint">{t('sharedKeyLead')}</p>
         <div className="shared-key-combos" role="listbox" aria-label={t('sharedKey')}>
-          {SHARED_KEY_COMBOS.map(item => (
+          {SHARED_KEY_COMBOS.map(item => {
+            const locked = !sharedKeyComboAllowed(item.id)
+            return (
             <button
               key={item.id}
               type="button"
               role="option"
               aria-selected={combo === item.id}
-              className={`shared-key-combo${combo === item.id ? ' is-selected' : ''}`}
+              aria-disabled={locked}
+              disabled={locked}
+              className={`shared-key-combo${combo === item.id ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`}
               data-testid={`shared-key-combo-${item.id.replace('/', '-')}`}
               onClick={() => pickCombo(item.id)}
             >
+              {locked ? <span className="shared-key-lock" aria-hidden>🔒</span> : null}
               {item.id}
             </button>
-          ))}
+            )
+          })}
         </div>
         {selected ? (
           <p className="settings-hint" data-testid="shared-key-rule">

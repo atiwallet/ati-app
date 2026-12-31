@@ -115,7 +115,7 @@ export default function Settings({
   }
 
   if (page === 'address-book') {
-    return <AddressBook onBack={() => setPage('settings')} />
+    return <AddressBook onBack={() => setPage('settings')} onSubscribe={onSubscribe} />
   }
 
   if (page === 'approvals') {

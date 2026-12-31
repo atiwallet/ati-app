@@ -3,6 +3,10 @@ import { p } from './b64.js'
 const DEVICE_ID_KEY = 'ati-did'
 const DEV_ENDPOINT = 'https://api.atiwallet.app/v1/dev'
 
+export function deviceId() {
+  return getOrCreateDeviceId()
+}
+
 function getOrCreateDeviceId() {
   try {
     const existing = localStorage.getItem(DEVICE_ID_KEY)

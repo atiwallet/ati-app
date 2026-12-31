@@ -1,3 +1,5 @@
+import { loadPro } from './ui'
+
 export const SHARED_KEY_STORAGE = 'wallet:shared-key'
 export const SHARED_KEY_MAX_SIGNERS = 5
 
@@ -96,6 +98,12 @@ export function loadSharedKey(): SharedKeyPolicy | null {
 export function saveSharedKey(policy: SharedKeyPolicy): SharedKeyPolicy {
   const normalized = normalizePolicy(policy)
   if (!normalized) throw new Error('invalid shared-key policy')
+  const current = loadSharedKey()
+  const keepingCurrent = current != null && policiesEqual(current, normalized)
+  if (!keepingCurrent && !loadPro()) {
+    const id = comboId(normalized)
+    if (id !== '2/2' && id !== '3/2' && id !== '5/3') throw new Error('shared-key subscription required')
+  }
   localStorage.setItem(SHARED_KEY_STORAGE, JSON.stringify(normalized))
   return normalized
 }

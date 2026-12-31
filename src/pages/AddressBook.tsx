@@ -8,13 +8,15 @@ import {
   updateAddressBookEntry,
   type AddressBookEntry,
 } from '../lib/addressBook'
+import { whitelistLimitReached } from '../lib/subscription'
 
 type Props = {
   onBack: () => void
   onPick?: (entry: AddressBookEntry) => void
+  onSubscribe?: () => void
 }
 
-export default function AddressBook({ onBack, onPick }: Props) {
+export default function AddressBook({ onBack, onPick, onSubscribe }: Props) {
   const { t } = useI18n()
   const [entries, setEntries] = useState(() => listAddressBook())
   const [editing, setEditing] = useState<AddressBookEntry | null>(null)
@@ -31,7 +33,13 @@ export default function AddressBook({ onBack, onPick }: Props) {
     setErr('')
   }
 
+  const addLocked = !editing && whitelistLimitReached(entries.length)
+
   const save = () => {
+    if (addLocked) {
+      onSubscribe?.()
+      return
+    }
     try {
       if (editing) updateAddressBookEntry(editing.id, name, address)
       else addAddressBookEntry(name, address)
@@ -73,8 +81,14 @@ export default function AddressBook({ onBack, onPick }: Props) {
           spellCheck={false}
         />
         {err ? <div className="lock-err">{err}</div> : null}
-        <button className="lock-btn" type="button" disabled={!name.trim() || !address.trim()} onClick={save}>
-          {editing ? t('saveAddress') : t('addAddress')}
+        <button
+          className="lock-btn"
+          type="button"
+          data-testid="address-book-save"
+          disabled={!addLocked && (!name.trim() || !address.trim())}
+          onClick={save}
+        >
+          {addLocked ? t('subscribeUnlock') : editing ? t('saveAddress') : t('addAddress')}
         </button>
         {editing ? (
           <button className="gate-text-btn" type="button" onClick={resetForm}>{t('cancel')}</button>
