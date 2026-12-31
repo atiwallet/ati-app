@@ -42,6 +42,8 @@ import { guardSign, PreSignError } from '../lib/preSignGuard'
 import { boundChannelCount } from '../lib/vaultChannels'
 import { appendVaultLog } from '../lib/vaultLog'
 import AddressBook from './AddressBook'
+import SharedKeyGate from '../components/SharedKeyGate'
+import { loadSharedKey, thresholdMet } from '../lib/sharedKey'
 
 type Props = {
   onBack: () => void
@@ -126,6 +128,8 @@ export default function Transfer({ onBack, vault = false }: Props) {
   const [verifiedFee, setVerifiedFee] = useState<FeeConfig | null>(null)
   const [bookTick, setBookTick] = useState(0)
   const [lockedVerifyPhrase, setLockedVerifyPhrase] = useState<string | null>(null)
+  const [sharedApproved, setSharedApproved] = useState<string[]>([])
+  const sharedKey = vault ? null : loadSharedKey()
   const entry = useMemo(() => findAddressBookEntry(recipient), [recipient, bookTick])
   const typed = recipient.trim().length > 0
   const whitelisted = typed && isWhitelistedAddress(recipient)
@@ -285,6 +289,10 @@ export default function Transfer({ onBack, vault = false }: Props) {
   }
 
   const finishReview = () => {
+    if (sharedKey && !thresholdMet(sharedKey, sharedApproved)) {
+      setSendError(t('sharedKeyNeedThreshold'))
+      return
+    }
     if (canUseNativeBroadcast) {
       setSending(true)
       setSendError(null)
@@ -527,12 +535,20 @@ export default function Transfer({ onBack, vault = false }: Props) {
             </>
           ) : null}
           {sendError ? <p className="poison-warning" role="alert">{sendError}</p> : null}
+          {sharedKey ? (
+            <SharedKeyGate
+              policy={sharedKey}
+              approved={sharedApproved}
+              onApproved={setSharedApproved}
+              lead={t('sharedKeyRule', { m: sharedKey.m })}
+            />
+          ) : null}
           <p className="settings-hint">{t('transferReviewLead')}</p>
           <button
             className="lock-btn"
             type="button"
             data-testid="transfer-confirm-send"
-            disabled={sending || !feeReady || Boolean(feeError)}
+            disabled={sending || !feeReady || Boolean(feeError) || Boolean(sharedKey && !thresholdMet(sharedKey, sharedApproved))}
             onClick={finishReview}
           >
             {sending ? '发送中…' : canUseTestnetBroadcast || canUseNativeBroadcast ? '确认并发送' : t('done')}

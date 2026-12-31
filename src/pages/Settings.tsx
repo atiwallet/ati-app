@@ -29,6 +29,7 @@ import PrivateKey from './PrivateKey'
 import VaultList from './VaultList'
 import AddressBook from './AddressBook'
 import TokenApprovals from './TokenApprovals'
+import SharedKeySettings from './SharedKeySettings'
 import MoreDefensePanel from '../components/MoreDefensePanel'
 import { getActiveVaultKind } from '../lib/session'
 import { load } from '../lib/store'
@@ -46,7 +47,7 @@ type Props = {
   onFiatChange: (fiat: Fiat) => void
 }
 
-type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals'
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals' | 'shared-key'
 
 function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
@@ -180,6 +181,10 @@ export default function Settings({
     )
   }
 
+  if (page === 'shared-key') {
+    return <SharedKeySettings onBack={() => setPage('security')} />
+  }
+
   if (page === 'security') {
     return (
       <div className="subpage">
@@ -213,6 +218,10 @@ export default function Settings({
           </button>
           <button type="button" className="settings-row" onClick={() => setPage('approvals')}>
             <span className="settings-row-label">{t('tokenApprovals')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" data-testid="shared-key-entry" onClick={() => setPage('shared-key')}>
+            <span className="settings-row-label">{t('sharedKey')}</span>
             <Caret size={14} />
           </button>
           <button type="button" className="settings-crash" onClick={() => setCrash(true)}>
