@@ -4,6 +4,7 @@ type Props = {
   open: boolean
   onClose: () => void
   onAccount: () => void
+  onMain: () => void
   onTunnel: () => void
   onCard: () => void
   onExplore: () => void
@@ -16,6 +17,7 @@ export default function AtiDrawer({
   open,
   onClose,
   onAccount,
+  onMain,
   onTunnel,
   onCard,
   onExplore,
@@ -26,7 +28,8 @@ export default function AtiDrawer({
   const { t } = useI18n()
   const rows = [
     { key: 'account', label: t('account'), onClick: onAccount },
-    { key: 'tunnel', label: t('quantumTunnel'), onClick: onTunnel },
+    { key: 'main', label: t('defaultHomeMain'), onClick: onMain },
+    { key: 'tunnel', label: t('defaultHomeVault'), onClick: onTunnel },
     { key: 'card', label: t('card'), onClick: onCard },
     { key: 'explore', label: t('explore'), onClick: onExplore },
     { key: 'settings', label: t('settings'), onClick: onSettings },

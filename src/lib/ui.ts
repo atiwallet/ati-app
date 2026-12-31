@@ -4,6 +4,9 @@ const QUANTUM_KEY = 'ui:quantum'
 const PRO_KEY = 'ui:pro'
 const SHAMIR_KEY = 'ui:shamir'
 const TUNNEL_ORB_KEY = 'ui:tunnel-orb'
+const DEFAULT_HOME_KEY = 'ui:default-home'
+
+export type DefaultHome = 'main' | 'vault'
 
 export type ThemeMode = 'dark' | 'light' | 'system' | 'gray' | 'blush'
 export type TunnelOrbStyle = 'ati' | 'badger'
@@ -29,6 +32,15 @@ export function saveShamirPurchased(on: boolean) {
 
 export function shardFlowUnlocked() {
   return loadPro() || loadShamirPurchased()
+}
+
+export function loadDefaultHome(): DefaultHome {
+  return localStorage.getItem(DEFAULT_HOME_KEY) === 'vault' ? 'vault' : 'main'
+}
+
+export function saveDefaultHome(value: DefaultHome) {
+  localStorage.setItem(DEFAULT_HOME_KEY, value === 'vault' ? 'vault' : 'main')
+  return loadDefaultHome()
 }
 
 export function loadTunnelVisible(): boolean {

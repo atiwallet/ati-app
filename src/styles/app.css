@@ -1579,6 +1579,35 @@ button.icon-hit {
   pointer-events: none;
 }
 
+.qw-top-actions {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  display: flex;
+  gap: 4px;
+}
+
+.qw-top-actions .qw-menu {
+  position: static;
+}
+
+.qw-vault-menu {
+  border: 0;
+  background: transparent;
+  color: #B8B3A8;
+  font-size: 13px;
+  padding: 0 6px;
+}
+
+.vault-top-menu {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  padding: 8px;
+}
+
 .qw-menu {
   position: absolute;
   top: 52px;
@@ -3883,6 +3912,10 @@ button.icon-hit {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.vault-top-trail {
+  margin-left: auto;
 }
 
 .vault-lock-icon {

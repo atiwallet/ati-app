@@ -28,9 +28,10 @@ import { appendVaultLog } from '../lib/vaultLog'
 type Props = {
   onBack: () => void
   onUnlock: () => void
+  onOpenDrawer?: () => void
 }
 
-export default function SafeGate({ onBack, onUnlock }: Props) {
+export default function SafeGate({ onBack, onUnlock, onOpenDrawer }: Props) {
   const { t } = useI18n()
   const [pw, setPw] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -262,6 +263,11 @@ export default function SafeGate({ onBack, onUnlock }: Props) {
       backLabel={t('back')}
       className="safe-gate-page"
       watermark
+      trailing={onOpenDrawer ? (
+        <button type="button" className="vault-top-menu" onClick={onOpenDrawer} aria-label={t('openMenu')}>
+          ☰
+        </button>
+      ) : null}
     >
       <main className="sub-body safe-gate">
         <ol className="vault-ceremony-steps" aria-label={t('vaultCeremony')}>
