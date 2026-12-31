@@ -4,6 +4,8 @@ import { VaultPage } from '../components/VaultChrome'
 import MnemonicBackup from '../components/MnemonicBackup'
 import PinPad from '../components/PinPad'
 import ShamirPanel from '../components/ShamirPanel'
+import ShardPriceCard from '../components/ShardPriceCard'
+import { shardFlowUnlocked } from '../lib/ui'
 import { useI18n } from '../components/I18nProvider'
 import { splitMnemonic } from '../lib/mnemonic'
 import { hasSafe, isSafeUnlocked, peekSafeMnemonic, readSafeMnemonic } from '../lib/safe'
@@ -40,6 +42,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
   const [shamir, setShamir] = useState(false)
   const [shamirMnemonic, setShamirMnemonic] = useState<string | null>(null)
   const [wantShamir, setWantShamir] = useState(false)
+  const [shardOpen, setShardOpen] = useState(() => shardFlowUnlocked())
   const title = kind === 'main' ? t('backupMnemonic') : t('backupSafeMnemonic')
   const vault = kind === 'safe' ? null : loadSpendingVault(kind)
   const privateKeyWallet = kind !== 'safe' && vault != null && vaultSecretKind(vault) === 'privateKey'
@@ -95,6 +98,45 @@ export default function VaultBackup({ kind, onBack }: Props) {
     } finally {
       setBusy(false)
     }
+  }
+
+  if (shamir && !shardOpen) {
+    return (
+      <div className="subpage">
+        <header className="sub-top">
+          <HeaderLogo />
+          <button
+            type="button"
+            className="sub-back"
+            onClick={() => {
+              setShamir(false)
+              setShamirMnemonic(null)
+            }}
+            aria-label={t('back')}
+          >
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <h1 className="sub-title">{t('shamirTitle')}</h1>
+        </header>
+        <main className="sub-body safe-gate">
+          <ShardPriceCard
+            onUnlocked={() => {
+              setShardOpen(true)
+              setShamir(false)
+              setShamirMnemonic(null)
+              if (pinMode || safePin8) {
+                setWantShamir(true)
+                setPw('')
+                return
+              }
+              void openShamir()
+            }}
+          />
+        </main>
+      </div>
+    )
   }
 
   if (shamir) {
@@ -192,7 +234,13 @@ export default function VaultBackup({ kind, onBack }: Props) {
               type="button"
               disabled={busy}
               onClick={() => {
-                if (pinMode) {
+                if (!shardFlowUnlocked()) {
+                  setShamir(true)
+                  setShamirMnemonic(null)
+                  return
+                }
+                setShardOpen(true)
+                if (pinMode || safePin8) {
                   setWantShamir(true)
                   setPw('')
                   setErr('')
@@ -206,7 +254,7 @@ export default function VaultBackup({ kind, onBack }: Props) {
           </>
         )}
         {kind !== 'safe' && !privateKeyWallet ? (
-          <ShamirPanel mnemonic={null} />
+          shardOpen ? <ShamirPanel mnemonic={null} /> : <ShardPriceCard onUnlocked={() => setShardOpen(true)} />
         ) : null}
       </main>
   )

@@ -2,6 +2,7 @@ const TUNNEL_KEY = 'ui:tunnel'
 const THEME_KEY = 'ui:theme'
 const QUANTUM_KEY = 'ui:quantum'
 const PRO_KEY = 'ui:pro'
+const SHAMIR_KEY = 'ui:shamir'
 const TUNNEL_ORB_KEY = 'ui:tunnel-orb'
 
 export type ThemeMode = 'dark' | 'light' | 'system' | 'gray' | 'blush'
@@ -10,6 +11,24 @@ export type QuantumTheme = 'silver' | 'green'
 
 export function loadPro(): boolean {
   return localStorage.getItem(PRO_KEY) === '1'
+}
+
+export function savePro(on: boolean) {
+  localStorage.setItem(PRO_KEY, on ? '1' : '0')
+  return on
+}
+
+export function loadShamirPurchased(): boolean {
+  return localStorage.getItem(SHAMIR_KEY) === '1'
+}
+
+export function saveShamirPurchased(on: boolean) {
+  localStorage.setItem(SHAMIR_KEY, on ? '1' : '0')
+  return on
+}
+
+export function shardFlowUnlocked() {
+  return loadPro() || loadShamirPurchased()
 }
 
 export function loadTunnelVisible(): boolean {

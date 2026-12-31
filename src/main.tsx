@@ -16,6 +16,7 @@ import { applyQuantum, applyTheme, loadQuantum, loadTheme } from './lib/ui'
 import { initSentry } from './lib/sentry'
 import { loadCurtain } from './lib/armorSettings'
 import { enableScreenshotProtection } from './lib/screenshot'
+import { initPurchases } from './lib/purchases'
 import { persistStorage, registerWorker } from './lib/pwa'
 import { enforceHttps } from './lib/httpsGuard'
 import { installScreenShareHook } from './lib/envCheck'
@@ -25,6 +26,7 @@ installScreenShareHook()
 persistStorage()
 registerWorker()
 initSentry()
+void initPurchases()
 if (loadCurtain()) enableScreenshotProtection()
 applyTheme(loadTheme())
 applyQuantum(loadQuantum())

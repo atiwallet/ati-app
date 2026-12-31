@@ -4501,3 +4501,27 @@ button.icon-hit {
   color: var(--text);
 }
 
+.shard-price-card {
+  margin: 12px 0 20px;
+  padding: 18px 16px 14px;
+  border: 1px solid var(--line);
+  background: rgba(18, 16, 14, 0.88);
+}
+
+.shard-price-buy {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--gold, #c8aa6e);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.shard-price-foot {
+  margin: 8px 0 0;
+  color: var(--mute);
+  font-size: 12px;
+}
+
