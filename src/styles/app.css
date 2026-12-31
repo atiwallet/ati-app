@@ -4348,3 +4348,49 @@ button.icon-hit {
   color: #EDEAE4;
 }
 
+.shared-key-combos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.shared-key-combo {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.shared-key-combo.is-selected {
+  border-color: #c3aa74;
+  color: #c3aa74;
+}
+
+.shared-key-warn {
+  margin: 8px 0 4px;
+  color: #f5c518;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+
+.shared-key-signers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shared-key-progress {
+  margin: 0 0 4px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.shared-key-device {
+  margin-top: 12px;
+}
+

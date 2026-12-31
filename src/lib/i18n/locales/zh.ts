@@ -432,7 +432,24 @@ const pack: Partial<Record<MsgKey, string>> = {
     "browse": "浏览",
     "profile": "Profile",
     "openMenu": "打开菜单",
-    "menu": "菜单"
+    "menu": "菜单",
+    "save": "保存",
+    "sharedKey": "共钥",
+    "sharedKeyLead": "选择转出前需要同意的签名人数，上限 5 人。",
+    "sharedKeyRule": "至少 {m} 人同意才能转出",
+    "sharedKeyUnanimous": "全部签名人缺一不可，建议同时做碎钥备份",
+    "sharedKeySigner": "签名人 {n}",
+    "sharedKeyDevice": "设备",
+    "sharedKeyGuardian": "监护人",
+    "sharedKeyAti": "ATI",
+    "sharedKeyNeedSigners": "请为每个席位选择签名人。",
+    "sharedKeyNeedThreshold": "需要先通过当前门槛。",
+    "sharedKeyChangeLead": "更改配置需要当前至少 {m} 人同意。",
+    "sharedKeyProgress": "已同意 {count} / {need}",
+    "sharedKeyAgree": "同意",
+    "sharedKeyAgreed": "已同意",
+    "sharedKeyDeviceLead": "请用钱包密码确认本设备。",
+    "sharedKeyDeviceFailed": "钱包密码不正确。"
   }
 
 export default pack

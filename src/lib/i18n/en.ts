@@ -431,6 +431,23 @@ export const en = {
   profile: 'Profile',
   menu: 'Menu',
   openMenu: 'Open menu',
+  save: 'Save',
+  sharedKey: 'Shared key',
+  sharedKeyLead: 'Choose how many signers must agree before a transfer. Up to 5 signers.',
+  sharedKeyRule: 'At least {m} signers must agree before funds can move.',
+  sharedKeyUnanimous: 'Every signer is required. Back up the key shares as well.',
+  sharedKeySigner: 'Signer {n}',
+  sharedKeyDevice: 'Device',
+  sharedKeyGuardian: 'Guardian',
+  sharedKeyAti: 'ATI',
+  sharedKeyNeedSigners: 'Choose a signer for every seat.',
+  sharedKeyNeedThreshold: 'The current threshold must agree before this can continue.',
+  sharedKeyChangeLead: 'Changing this setup needs agreement from at least {m} current signers.',
+  sharedKeyProgress: '{count} of {need} agreed',
+  sharedKeyAgree: 'Agree',
+  sharedKeyAgreed: 'Agreed',
+  sharedKeyDeviceLead: 'Confirm this device with the wallet password.',
+  sharedKeyDeviceFailed: 'Wallet password is incorrect.',
 } as const
 
 export type MsgKey = keyof typeof en
