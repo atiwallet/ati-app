@@ -28,14 +28,15 @@ import {
   type VaultChannelId,
 } from '../lib/vaultChannels'
 
+type Panel = 'wallet' | 'settings' | 'backup' | 'import-mnemonic' | 'private-key' | 'face' | 'shards' | 'whitelist'
+
 type Props = {
   onBack: () => void
   onReceive: () => void
   onTransfer: () => void
   onChecks: () => void
+  startPanel?: Panel
 }
-
-type Panel = 'wallet' | 'settings' | 'backup' | 'import-mnemonic' | 'private-key' | 'face' | 'shards' | 'whitelist'
 
 function Eye({ open }: { open: boolean }) {
   return (
@@ -123,12 +124,12 @@ function noteSettings() {
   appendVaultLog('settings')
 }
 
-export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props) {
+export default function Safe({ onBack, onReceive, onTransfer, onChecks, startPanel }: Props) {
   const { t, lang } = useI18n()
   const [showBal, setShowBal] = useState(true)
   const [sendOpen, setSendOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [panel, setPanel] = useState<Panel>('wallet')
+  const [panel, setPanel] = useState<Panel>(startPanel ?? 'wallet')
   const [quantum, setQuantum] = useState<QuantumTheme>(() => loadQuantum())
   const [faceDone, setFaceDone] = useState(() => isVaultFaceDone())
   const [faceBusy, setFaceBusy] = useState(false)
@@ -179,7 +180,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'face') {
     return (
-      <VaultPage title={t('faceSetup')} onBack={() => setPanel('settings')} backLabel={t('back')}>
+      <VaultPage title={t('faceSetup')} onBack={() => (startPanel === 'face' ? onBack() : setPanel('settings'))} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('faceSetupLead')}</p>
           {faceDone ? <p className="vault-copy-line">{t('faceReady')}</p> : null}
@@ -209,7 +210,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'shards') {
     return (
-      <VaultPage title={t('shardBackup')} onBack={() => setPanel('settings')} backLabel={t('back')}>
+      <VaultPage title={t('shardBackup')} onBack={() => (startPanel === 'shards' ? onBack() : setPanel('settings'))} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('shardBackupLead')}</p>
           <p className="vault-copy-line">{t('shardsBacked', { n: shards })}</p>
@@ -238,7 +239,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'whitelist') {
     return (
-      <VaultPage title={t('whitelist')} onBack={() => setPanel('settings')} backLabel={t('back')}>
+      <VaultPage title={t('whitelist')} onBack={() => (startPanel === 'whitelist' ? onBack() : setPanel('settings'))} backLabel={t('back')}>
         <main className="sub-body vault-settings-body">
           <p className="safe-sub">{t('whitelistLead')}</p>
           <input
@@ -273,7 +274,7 @@ export default function Safe({ onBack, onReceive, onTransfer, onChecks }: Props)
 
   if (panel === 'settings') {
     return (
-      <VaultPage title={t('vaultSettings')} onBack={() => setPanel('wallet')} backLabel={t('back')} className="qw-settings">
+      <VaultPage title={t('vaultSettings')} onBack={() => (startPanel === 'settings' ? onBack() : setPanel('wallet'))} backLabel={t('back')} className="qw-settings">
         <main className="sub-body settings-body vault-settings-body">
           <VaultStatusCard onJump={jump} />
           <div className="settings-row">

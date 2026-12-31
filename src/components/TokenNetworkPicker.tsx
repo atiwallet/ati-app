@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Caret, Plus } from './Icons'
 import { Sheet } from './Sheet'
 import { useI18n } from './I18nProvider'
+import { loadChosenRoute, saveChosenRoute } from '../lib/armorSettings'
 import {
   DEFAULT_CUSTOM_DECIMALS,
   DEFAULT_NETWORK_ID,
@@ -27,10 +28,12 @@ type Props = {
 }
 
 export function useAssetSelection() {
-  const [networkId, setNetworkId] = useState<NetworkId>(DEFAULT_NETWORK_ID)
-  const [token, setToken] = useState<TokenInfo>(() => defaultToken(DEFAULT_NETWORK_ID))
+  const initialNetwork = loadChosenRoute() ?? DEFAULT_NETWORK_ID
+  const [networkId, setNetworkId] = useState<NetworkId>(initialNetwork)
+  const [token, setToken] = useState<TokenInfo>(() => defaultToken(initialNetwork))
 
   const selectNetwork = (next: NetworkId) => {
+    saveChosenRoute(next)
     setNetworkId(next)
     setToken(current => pickTokenForNetwork(next, current))
   }

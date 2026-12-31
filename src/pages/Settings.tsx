@@ -30,6 +30,7 @@ import VaultList from './VaultList'
 import AddressBook from './AddressBook'
 import TokenApprovals from './TokenApprovals'
 import SharedKeySettings from './SharedKeySettings'
+import ArmorItemSettings, { type ArmorSettingId } from './ArmorItemSettings'
 import MoreDefensePanel from '../components/MoreDefensePanel'
 import { getActiveVaultKind } from '../lib/session'
 import { load } from '../lib/store'
@@ -43,11 +44,15 @@ type Props = {
   onSubscribe: () => void
   onRobberyAdd: () => void
   onOpenMessages: () => void
+  onOpenArmor: () => void
+  onHideNumbers?: (hidden: boolean) => void
+  startArmorItem?: ArmorSettingId | null
+  startPage?: 'shared-key' | null
   fiat: Fiat
   onFiatChange: (fiat: Fiat) => void
 }
 
-type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals' | 'shared-key'
+type Page = 'settings' | 'fiat' | 'backup-main' | 'security' | 'hide-tunnel' | 'language' | 'private-key' | 'vaults' | 'address-book' | 'approvals' | 'shared-key' | 'armor-item'
 
 function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
@@ -67,13 +72,18 @@ export default function Settings({
   onSubscribe,
   onRobberyAdd,
   onOpenMessages,
+  onOpenArmor,
+  onHideNumbers,
+  startArmorItem = null,
+  startPage = null,
   fiat,
   onFiatChange,
 }: Props) {
   const { t, lang, setLang } = useI18n()
   const [hidden, setHidden] = useState(!tunnelVisible)
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
-  const [page, setPage] = useState<Page>('settings')
+  const [page, setPage] = useState<Page>(startArmorItem ? 'armor-item' : startPage ?? 'settings')
+  const armorItem = startArmorItem
   const [crash, setCrash] = useState(false)
   const [devOpen, setDevOpen] = useState(() => loadDevOpen())
   const [devOn, setDevOn] = useState(() => loadDevOn())
@@ -182,7 +192,27 @@ export default function Settings({
   }
 
   if (page === 'shared-key') {
-    return <SharedKeySettings onBack={() => setPage('security')} />
+    return (
+      <SharedKeySettings
+        onBack={() => {
+          if (startPage === 'shared-key') onBack()
+          else setPage('security')
+        }}
+      />
+    )
+  }
+
+  if (page === 'armor-item' && armorItem) {
+    return (
+      <ArmorItemSettings
+        item={armorItem}
+        onBack={() => {
+          if (startArmorItem) onBack()
+          else setPage('security')
+        }}
+        onHideNumbers={onHideNumbers}
+      />
+    )
   }
 
   if (page === 'security') {
@@ -218,6 +248,10 @@ export default function Settings({
           </button>
           <button type="button" className="settings-row" onClick={() => setPage('approvals')}>
             <span className="settings-row-label">{t('tokenApprovals')}</span>
+            <Caret size={14} />
+          </button>
+          <button type="button" className="settings-row" data-testid="armor-entry" onClick={onOpenArmor}>
+            <span className="settings-row-label">{t('armorTitle')}</span>
             <Caret size={14} />
           </button>
           <button type="button" className="settings-row" data-testid="shared-key-entry" onClick={() => setPage('shared-key')}>
@@ -296,6 +330,10 @@ export default function Settings({
 
         <div className="settings-group">
           <div className="settings-group-title">{t('security')}</div>
+          <button type="button" className="settings-row" data-testid="armor-settings-entry" onClick={onOpenArmor}>
+            <span className="settings-row-label">{t('armorTitle')}</span>
+            <Caret size={14} />
+          </button>
           <button type="button" className="settings-row" onClick={() => setPage('security')}>
             <span className="settings-row-label">{t('security')}</span>
             <Caret size={14} />

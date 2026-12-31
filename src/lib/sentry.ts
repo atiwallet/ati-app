@@ -58,7 +58,25 @@ function scrubEvent<T>(event: T): T {
   return copy
 }
 
+export function analyticsDisabled() {
+  try {
+    return localStorage.getItem('armor:no-analytics') === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setAnalyticsDisabled(disabled: boolean) {
+  localStorage.setItem('armor:no-analytics', disabled ? '1' : '0')
+  if (disabled) {
+    void Sentry.close()
+    return
+  }
+  initSentry()
+}
+
 export function initSentry() {
+  if (analyticsDisabled()) return
   const dsn = sentryDsn()
   if (!dsn) return
   Sentry.init({

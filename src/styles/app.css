@@ -4394,3 +4394,110 @@ button.icon-hit {
   margin-top: 12px;
 }
 
+.armor-body {
+  padding-top: 16px;
+}
+
+.armor-vault-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--gold, #c8aa6e);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.armor-ring {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 28px auto 12px;
+}
+
+.armor-ring-track {
+  stroke: var(--line);
+}
+
+.armor-ring-value {
+  stroke: var(--gold, #c8aa6e);
+}
+
+.armor-ring-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.armor-ring-copy strong {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.armor-ring-copy span {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.armor-group {
+  margin-top: 22px;
+}
+
+.armor-group-title {
+  margin: 0 0 4px;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.armor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+}
+
+.armor-row-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.armor-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.armor-row-points {
+  color: var(--gold, #c8aa6e);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.armor-row-state {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.armor-row-state.is-done {
+  color: var(--text);
+}
+

@@ -114,6 +114,19 @@ export function addEvmAccount(): { index: number; account: Account } | null {
   return account ? { index: next, account } : null
 }
 
+/** Reserve the next unused address index for a one-time receive address. Active account stays put. */
+export function reserveEvmReceiveAddress(): `0x${string}` | null {
+  const session = getMnemonicSession()
+  if (!session) return null
+  const slots = readEvmSlotIndices()
+  if (slots.length >= MAX_EVM_ACCOUNTS) return null
+  let next = 0
+  while (slots.includes(next) && next < MAX_EVM_ACCOUNTS) next += 1
+  if (next >= MAX_EVM_ACCOUNTS) return null
+  writeSlots([...slots, next])
+  return deriveEvmAccount(session.mnemonic, session.passphrase, next).address
+}
+
 export function canUseEvmAccounts(): boolean {
   return getMnemonicSession() != null
 }
