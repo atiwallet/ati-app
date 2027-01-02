@@ -564,6 +564,56 @@ html.is-pulling textarea {
   color: var(--home-mute);
 }
 
+.balance-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.balance-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.balance-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.balance-round {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--home-text);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.balance-round-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+
+.balance-round-icon svg {
+  width: 24px;
+  height: 24px;
+  color: var(--gold);
+}
+
 .bal-label {
   margin-top: 0;
   display: inline-flex;

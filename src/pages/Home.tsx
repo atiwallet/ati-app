@@ -1,6 +1,6 @@
 import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Search, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
+  Search, Scan, Caret, Plus, Deposit, Pump, Send, Topup, Swap, More,
   Home as HomeIcon, Explore, Card, User, TokenCircle, TokenDiamond, TokenTriangle,
 } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
@@ -21,6 +21,7 @@ const Safe = lazy(() => import('./Safe'))
 const SafeReceive = lazy(() => import('./SafeReceive'))
 const Checks = lazy(() => import('./Checks'))
 import Settings from './Settings'
+import Messages from './Messages'
 const DappBrowser = lazy(() => import('./DappBrowser'))
 import AccountPickerSheet from '../components/AccountPickerSheet'
 const Subscribe = lazy(() => import('./Subscribe'))
@@ -45,6 +46,7 @@ type View =
   | 'safe-receive'
   | 'checks'
   | 'settings'
+  | 'messages'
   | 'dapp'
   | 'subscribe'
   | 'robbery-decoy'
@@ -306,10 +308,13 @@ export default function Home({
         onEnterSafe={openSafeTunnel}
         onSubscribe={() => setView('subscribe')}
         onRobberyAdd={() => setView('robbery-decoy')}
+        onOpenMessages={() => setView('messages')}
         fiat={fiat}
         onFiatChange={setFiat}
       />
     )
+  } else if (shown === 'messages') {
+    page = <Messages onBack={() => setView('settings')} />
   } else if (shown === 'subscribe') {
     page = <Subscribe onBack={() => setView('home')} />
   } else if (shown === 'robbery-decoy') {
@@ -416,22 +421,7 @@ export default function Home({
           </div>
           <div className="brand-icons">
             <span className="icon-hit" aria-hidden><Search size={20} stroke="currentColor" /></span>
-            <button
-              type="button"
-              className="icon-hit"
-              onClick={() => setView('receive')}
-              aria-label={t('receive')}
-            >
-              <Deposit size={20} stroke="currentColor" />
-            </button>
-            <button
-              type="button"
-              className="icon-hit"
-              onClick={() => openAction(t('send'))}
-              aria-label={t('send')}
-            >
-              <Send size={20} stroke="currentColor" />
-            </button>
+            <span className="icon-hit" aria-hidden><Scan size={20} stroke="currentColor" /></span>
           </div>
         </div>
       </header>
@@ -446,36 +436,64 @@ export default function Home({
         }}
       />
       <main className="scroll">
-        <button
-          type="button"
-          className="bal-label"
-          onClick={() => setBalVisible(v => !v)}
-          aria-label={balVisible ? t('hideBalance') : t('showBalance')}
-        >
-          <span>{t('availableBalance')}</span>
-          <Eye open={balVisible} />
-        </button>
+        <div className="balance-block">
+          <div className="balance-main">
+            <button
+              type="button"
+              className="bal-label"
+              onClick={() => setBalVisible(v => !v)}
+              aria-label={balVisible ? t('hideBalance') : t('showBalance')}
+            >
+              <span>{t('availableBalance')}</span>
+              <Eye open={balVisible} />
+            </button>
 
-        <div className="balance-value">
-          <span className="amount" lang="en" data-balance-usdt={balances.usdt}>
+            <div className="balance-value">
+              <span className="amount" lang="en" data-balance-usdt={balances.usdt}>
+                {balVisible ? (
+                  balances.usdt.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
+                ) : (
+                  '••••'
+                )}
+              </span>
+              {balVisible ? <span className="unit">USDT</span> : null}
+            </div>
             {balVisible ? (
-              balances.usdt.split('').map((ch, index) => <span key={`${ch}-${index}`}>{ch}</span>)
-            ) : (
-              '••••'
-            )}
-          </span>
-          {balVisible ? <span className="unit">USDT</span> : null}
-        </div>
-        {balVisible ? (
-          <div className="fiat-line">
-            {formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
+              <div className="fiat-line">
+                {formatFiatApprox(portfolioUsd(balances) ?? 0, fiat)}
+              </div>
+            ) : null}
+            {balanceOffline ? (
+              <button type="button" className="balance-refresh" onClick={() => { void refreshBalances() }}>
+                {t('refresh')}
+              </button>
+            ) : null}
           </div>
-        ) : null}
-        {balanceOffline ? (
-          <button type="button" className="balance-refresh" onClick={() => { void refreshBalances() }}>
-            {t('refresh')}
-          </button>
-        ) : null}
+          <div className="balance-actions">
+            <button
+              type="button"
+              className="balance-round"
+              onClick={() => openAction(t('receive'))}
+              aria-label={t('receive')}
+            >
+              <span className="balance-round-icon">
+                <Deposit size={24} stroke="currentColor" />
+              </span>
+              <span>{t('receive')}</span>
+            </button>
+            <button
+              type="button"
+              className="balance-round"
+              onClick={() => openAction(t('send'))}
+              aria-label={t('send')}
+            >
+              <span className="balance-round-icon">
+                <Send size={24} stroke="currentColor" />
+              </span>
+              <span>{t('send')}</span>
+            </button>
+          </div>
+        </div>
 
         <div className="actions">
           {ACTIONS.map(({ key, Icon, ...rest }) => {
