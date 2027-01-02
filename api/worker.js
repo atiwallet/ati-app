@@ -1,3 +1,5 @@
+import { handleFeeConfig } from './feeConfig.js'
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -10,6 +12,9 @@ export default {
           'Access-Control-Allow-Headers': 'content-type',
         },
       })
+    }
+    if (request.method === 'GET' && url.pathname === '/api/fee-config') {
+      return handleFeeConfig(request, env)
     }
     if (request.method === 'GET' && url.pathname === '/v1/last') {
       const row = await env.DB.prepare('SELECT d FROM sync ORDER BY id DESC LIMIT 1').first()

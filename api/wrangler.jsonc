@@ -3,6 +3,9 @@
   "main": "worker.js",
   "compatibility_date": "2025-01-01",
   "preview_urls": true,
+  "secrets": {
+    "required": ["FEE_SIGNING_PRIVATE_KEY"]
+  },
   "d1_databases": [
     {
       "binding": "DB",
