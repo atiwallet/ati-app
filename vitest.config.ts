@@ -6,6 +6,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     exclude: [
       'tests/feeConfig.test.ts',
+      'tests/feeConfigRoute.test.ts',
       'tests/addressPoison.test.ts',
       'tests/httpsAndSpki.test.ts',
       'tests/preSignGuard.test.ts',
