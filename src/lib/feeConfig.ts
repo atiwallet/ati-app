@@ -3,7 +3,7 @@ import { hexToBytes } from '@noble/curves/utils.js'
 
 export const FEE_CONFIG_URL = 'https://api.atiwallet.app/api/fee-config'
 export const FEE_CONFIG_PUBLIC_KEY_HEX =
-  '5ea5128b4508553b4b8326fbf1bb3831fbeadead29a5fc1a7cb07bd26d3e37ff'
+  '249177ec240e6b773c88ae999c5c160198716e5562b1c28c094b49ea3246e115'
 export const FEE_CONFIG_EPOCH_START_UTC = Date.UTC(2026, 11, 19)
 export const FEE_CONFIG_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 export const FEE_CONFIG_FETCH_TIMEOUT_MS = 10_000
